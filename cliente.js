@@ -1,0 +1,416 @@
+import {
+  sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
+  iniciais, mascaraTel, soDigitos, waLink, IC, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
+} from './lib.js';
+
+const S = {}; // estado da tela do cliente
+const PASSO = 30; // minutos entre horários oferecidos
+
+export async function cliente(slug) {
+  loading();
+  const { data: barb, error } = await sb.from('barbearias')
+    .select('id,slug,nome,endereco,whatsapp,capa_url,logo_url,horarios,teste_ate,assinatura_ativa')
+    .eq('slug', slug).maybeSingle();
+  if (error) throw error;
+  if (!barb) { mount(`<div class="loading"><h2>Barbearia não encontrada</h2><p class="muted">Confira o link com a barbearia.</p></div>`); return; }
+  document.title = barb.nome + ' · Agende seu horário';
+  Object.assign(S, { barb, svc: null, pro: null, day: 0, time: null, ocup: [], flipped: false, ultimo: null, emailEnviado: false });
+  const [{ data: servicos, error: e1 }, { data: pros, error: e2 }] = await Promise.all([
+    sb.from('servicos').select('id,nome,duracao_min,preco,imagem_url,icone').eq('barbearia_id', barb.id).eq('ativo', true).order('ordem').order('nome'),
+    sb.rpc('profissionais', { p_barbearia: barb.id })
+  ]);
+  if (e1) throw e1; if (e2) throw e2;
+  S.servicos = servicos || []; S.pros = pros || [];
+  S.ativo = barb.assinatura_ativa || new Date(barb.teste_ate) > new Date();
+  await carregarUsuario();
+  S.step = S.user ? (S.cli ? 'home' : 'perfil') : 'welcome';
+  render();
+  bind();
+}
+
+async function carregarUsuario() {
+  S.user = await usuario();
+  S.cli = null;
+  if (S.user) {
+    const { data } = await sb.from('clientes').select('*').eq('barbearia_id', S.barb.id).eq('user_id', S.user.id).maybeSingle();
+    S.cli = data;
+  }
+}
+
+// ---------- telas ----------
+function topo() {
+  const u = S.user;
+  const dir = u
+    ? `<button class="avatar" data-a="meus" aria-label="Meus horários">${fotoDoUsuario(u) ? `<img src="${e(fotoDoUsuario(u))}" alt="">` : e(iniciais(S.cli?.nome || nomeDoUsuario(u)))}</button>`
+    : (S.step === 'welcome' ? '' : `<button class="btn btn-sm" data-a="welcome">Entrar</button>`);
+  return `<header class="top"><a class="wordmark" href="#/b/${e(S.barb.slug)}" data-a="home">Hora<span>H</span></a>${dir}</header>`;
+}
+
+function poleDryer() {
+  return `
+  <div class="stage" id="stage"><div class="stage-in" id="stageIn"><div class="sway">
+    <div class="spark" style="left:30px;top:200px;width:6px;height:6px;background:#C9A45C;transform:translateZ(70px)"></div>
+    <div class="spark" style="left:120px;top:220px;width:4px;height:4px;background:#F4EFE6;animation-delay:-1.2s;transform:translateZ(110px)"></div>
+    <div class="spark" style="left:200px;top:190px;width:5px;height:5px;background:#C9A45C;animation-delay:-2.1s;transform:translateZ(40px)"></div>
+    <div class="spark" style="left:90px;top:160px;width:3px;height:3px;background:#E2C27E;animation-delay:-3s;transform:translateZ(130px)"></div>
+    <div class="ring" style="left:30px;bottom:10px;width:200px;height:200px;border:1px solid rgba(201,164,92,.6);box-shadow:0 0 40px rgba(201,164,92,.25)"></div>
+    <div class="ring" style="left:65px;bottom:45px;width:130px;height:130px;border:1px solid rgba(244,239,230,.25);animation-delay:-2.5s"></div>
+    <div style="position:absolute;left:118px;top:70px;width:140px;height:140px;transform:translateZ(90px) rotateZ(-10deg)">
+      <div class="floaty" style="position:relative;width:140px;height:140px;animation-delay:-2.5s"><div class="blow">
+        <div style="position:absolute;left:44px;top:38px;width:26px;height:82px;border-radius:10px 10px 12px 12px;background:linear-gradient(90deg,#9E978A,#F4EFE6 40%,#CFC8BA 70%,#8A8377);transform:rotate(-12deg);transform-origin:50% 0"></div>
+        <div style="position:absolute;left:46px;top:92px;width:26px;height:8px;background:#C9A45C;transform:rotate(-12deg);transform-origin:50% -54px"></div>
+        <div style="position:absolute;left:16px;top:8px;width:98px;height:50px;border-radius:25px 8px 8px 25px;background:linear-gradient(180deg,#FFFFFF,#E7E0D3 45%,#A59E91);box-shadow:0 14px 30px rgba(0,0,0,.5)"></div>
+        <div style="position:absolute;left:110px;top:16px;width:20px;height:34px;border-radius:3px 7px 7px 3px;background:linear-gradient(180deg,#2A2A2E,#0B0B0C);border:1px solid #C9A45C"></div>
+        <div style="position:absolute;left:4px;top:2px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#E2C27E,#C9A45C 45%,#7A5F2C);box-shadow:inset 0 0 0 9px rgba(11,11,12,.15)"></div>
+        <div style="position:absolute;left:18px;top:16px;width:34px;height:34px;border-radius:50%;border:2px solid rgba(11,11,12,.45)"></div>
+        <div style="position:absolute;left:28px;top:26px;width:14px;height:14px;border-radius:50%;border:2px solid rgba(11,11,12,.45)"></div>
+        <div class="air" style="left:136px;top:22px;width:26px;background:#F4EFE6"></div>
+        <div class="air" style="left:136px;top:32px;width:34px;background:#C9A45C;animation-delay:-.4s"></div>
+        <div class="air" style="left:136px;top:42px;width:22px;background:#F4EFE6;animation-delay:-.8s"></div>
+      </div></div>
+    </div>
+    <div class="pole-wrap floaty" style="left:44px;top:10px;transform:translateZ(50px)">
+      <div class="pole-cap" style="width:50px;height:16px;border-radius:8px 8px 4px 4px"></div>
+      <div class="pole" style="width:38px;height:190px;border-radius:6px"><div class="st"></div><div class="sh"></div></div>
+      <div class="pole-cap" style="width:50px;height:16px;border-radius:4px 4px 8px 8px"></div>
+    </div>
+  </div></div></div>`;
+}
+
+function telaWelcome() {
+  return `<div class="step pad" style="flex:1;display:flex;flex-direction:column;padding-bottom:28px">
+    ${poleDryer()}
+    <div class="eyebrow">${e(S.barb.nome)}</div>
+    <h1 class="hero-title">Seu horário em três toques.</h1>
+    <p class="lead">Entre com o Google e seu cadastro fica pronto para todos os próximos agendamentos.</p>
+    ${S.ativo ? '' : '<p class="err">A agenda online desta barbearia está pausada no momento.</p>'}
+    <div class="stack">
+      <button class="btn btn-light btn-lg" data-a="google">${IC.google} Continuar com Google</button>
+      <button class="btn" data-a="email">Entrar com e-mail</button>
+      <button class="btn btn-ghost" data-a="ver" style="text-decoration:underline">Só quero ver os serviços</button>
+    </div>
+    <div class="foot-link"><a href="#/entrar">Acesso à área do negócio</a></div>
+  </div>`;
+}
+
+function telaEmail() {
+  if (S.emailEnviado) return `<div class="step pad stack" style="gap:16px;padding-top:24px">
+    <div class="avatar" style="width:56px;height:56px;border-radius:18px">${IC.mail}</div>
+    <h2 style="font-size:22px">Confira seu e-mail</h2>
+    <p class="muted" style="margin:0;line-height:1.5">Enviamos um link de acesso para <b style="color:var(--tx)">${e(S.emailEnviado)}</b>. Abra o link <b style="color:var(--tx)">neste mesmo aparelho e navegador</b> para entrar.</p>
+    <button class="btn" data-a="welcome">Voltar</button></div>`;
+  return `<form class="step pad stack" style="gap:16px;padding-top:12px" id="fEmail">
+    <button type="button" class="back" data-a="welcome">← Voltar</button>
+    <h2 style="font-size:22px">Entrar com e-mail</h2>
+    <p class="muted" style="margin:0">Você recebe um link de acesso. Sem senha.</p>
+    <div class="field"><label for="em">Seu e-mail</label><input class="inp" id="em" type="email" required autocomplete="email" placeholder="voce@email.com"></div>
+    <button class="btn btn-gold btn-lg" type="submit">Enviar link</button>
+  </form>`;
+}
+
+function telaPerfil() {
+  const u = S.user;
+  return `<form class="step pad stack" style="gap:16px;padding-top:12px;padding-bottom:32px" id="fPerfil">
+    <div class="row" style="padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid rgba(201,164,92,.35);flex-wrap:nowrap">
+      <div class="avatar" style="width:40px;height:40px;font-size:12px">${fotoDoUsuario(u) ? `<img src="${e(fotoDoUsuario(u))}" alt="">` : e(iniciais(nomeDoUsuario(u)))}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">Conectado</div><div class="small muted" style="overflow:hidden;text-overflow:ellipsis">${e(u.email)}</div></div>${IC.ok}
+    </div>
+    <h2 style="font-size:22px;font-weight:500;margin-top:6px">Falta pouco${nomeDoUsuario(u) ? ', ' + e(nomeDoUsuario(u).split(' ')[0]) : ''}.</h2>
+    <p class="muted" style="margin:0">Só mais alguns dados, uma vez só.</p>
+    <div class="field"><label for="pn">Nome</label><input class="inp" id="pn" required value="${e(nomeDoUsuario(u))}" autocomplete="name"></div>
+    <div class="field"><label for="pt">Celular (WhatsApp)</label><input class="inp" id="pt" type="tel" required placeholder="(00) 0 0000-0000" autocomplete="tel" inputmode="tel"></div>
+    <div class="field"><label for="pd">Data de nascimento</label><input class="inp" id="pd" type="date"><span class="small muted">No seu aniversário a barbearia pode te mandar um presente.</span></div>
+    <button class="btn btn-gold btn-lg" type="submit" style="margin-top:6px">Concluir e agendar</button>
+    <button class="btn btn-ghost" type="button" data-a="sair">Usar outra conta</button>
+  </form>`;
+}
+
+function telaHome() {
+  const b = S.barb;
+  return `<div class="step" style="display:flex;flex-direction:column">
+    ${S.cli ? `<div class="pad muted" style="padding-bottom:12px;font-size:15px">Olá, <span style="color:var(--tx);font-weight:600">${e(S.cli.nome.split(' ')[0])}</span>. Bom te ver por aqui.</div>` : ''}
+    <div style="padding:0 16px;perspective:900px" id="coverBox">
+      <div class="cover" id="cover">
+        ${b.capa_url ? `<img src="${e(b.capa_url)}" alt="">` : '<div class="stripes"></div>'}
+        <div class="info">
+          <div class="eyebrow">Agende seu horário</div>
+          <div class="bname">${e(b.nome)}</div>
+          <div class="small" style="color:var(--tx2)">${e(horarioHoje())}${b.endereco ? ' · ' + e(b.endereco) : ''}</div>
+        </div>
+      </div>
+    </div>
+    <div id="quick"></div>
+    ${S.ativo ? '' : '<p class="err pad" style="margin-top:14px">A agenda online desta barbearia está pausada no momento.</p>'}
+    <div class="sec-h"><h2>Escolha o serviço</h2><span class="small muted">1 de 3</span></div>
+    ${S.servicos.length ? `<div class="svc-grid">${S.servicos.map((s) => `
+      <button class="svc tilt ${S.svc === s.id ? 'on' : ''}" data-a="svc" data-id="${s.id}" aria-pressed="${S.svc === s.id}">
+        <div class="img">${s.imagem_url ? `<img src="${e(s.imagem_url)}" alt="">` : `<div class="ic">${IC[s.icone] || IC.tesoura}</div>`}
+          ${S.svc === s.id ? `<div class="check">${IC.check}</div>` : ''}</div>
+        <div class="txt"><div class="nm">${e(s.nome)}</div><div class="mt">${s.duracao_min} min${Number(s.preco) > 0 ? ' · ' + money(s.preco) : ''}</div></div>
+      </button>`).join('')}</div>` : '<p class="pad muted">Esta barbearia ainda não cadastrou serviços.</p>'}
+    <div class="cta-bar"><button class="btn btn-gold btn-lg btn-block" data-a="toPro" ${S.svc ? '' : 'disabled'}>${S.svc ? 'Continuar · ' + e(svcAtual().nome) : 'Escolha um serviço'}</button></div>
+  </div>`;
+}
+
+function telaPro() {
+  const s = svcAtual();
+  const lista = [{ id: 'any', nome: 'Sem preferência', especialidade: 'O primeiro livre' }, ...S.pros];
+  return `<div class="step pad stack" style="gap:12px;padding-bottom:130px">
+    <button class="back" data-a="home">← Voltar</button>
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:17px;font-weight:500">Com quem?</h2><span class="small muted">2 de 3</span></div>
+    <div class="small muted">${e(s.nome)} · ${s.duracao_min} min${Number(s.preco) > 0 ? ' · ' + money(s.preco) : ''}</div>
+    ${lista.map((p) => `<button class="pro tilt ${S.pro === p.id ? 'on' : ''}" data-a="pro" data-id="${p.id}" aria-pressed="${S.pro === p.id}">
+      <div class="ini ic">${p.foto_url ? `<img src="${e(p.foto_url)}" alt="">` : (p.id === 'any' ? '?' : e(iniciais(p.nome)))}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">${e(p.nome)}</div>${p.especialidade ? `<div class="small muted" style="margin-top:3px">${e(p.especialidade)}</div>` : ''}</div>
+    </button>`).join('')}
+  </div>
+  <div class="cta-bar"><button class="btn btn-gold btn-lg btn-block" data-a="toHora" ${S.pro ? '' : 'disabled'}>${S.pro ? 'Continuar' : 'Escolha o profissional'}</button></div>`;
+}
+
+function telaHora() {
+  const base = startOfDay(new Date());
+  const dias = [...Array(14)].map((_, i) => addDays(base, i));
+  const slots = horariosLivres();
+  return `<div class="step pad stack" style="gap:14px;padding-bottom:40px">
+    <button class="back" data-a="toPro">← Voltar</button>
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:17px;font-weight:500">Quando?</h2><span class="small muted">3 de 3</span></div>
+    <div class="days">${dias.map((d, i) => {
+      const fechado = !S.barb.horarios?.[String(d.getDay())];
+      return `<button class="day tilt ${S.day === i ? 'on' : ''} ${fechado ? 'off' : ''}" data-a="day" data-i="${i}" aria-pressed="${S.day === i}" ${fechado ? 'aria-label="Fechado"' : ''}>
+        <small>${i === 0 ? 'Hoje' : WD[d.getDay()]}</small><b>${d.getDate()}</b></button>`;
+    }).join('')}</div>
+    <div id="slots">${S.carregandoSlots ? '<div class="loading" style="min-height:120px"><div class="spin"></div></div>'
+      : slots === null ? '<p class="muted">Fechado neste dia.</p>'
+      : slots.length ? `<div class="times">${slots.map((t) => `<button class="time ${S.time === t.label ? 'on' : ''}" data-a="time" data-t="${t.label}" aria-pressed="${S.time === t.label}">${t.label}</button>`).join('')}</div>`
+      : '<p class="muted">Sem horários livres neste dia. Tente outro.</p>'}</div>
+    <div class="card stack" style="margin-top:6px;border-color:rgba(201,164,92,.35)">
+      <div class="small" style="color:var(--tx2)">${e(resumo())}</div>
+      ${S.user && S.cli
+        ? `<button class="btn btn-gold btn-lg" data-a="confirmar" ${S.time && S.ativo ? '' : 'disabled'}>Confirmar agendamento</button>`
+        : S.user ? `<button class="btn btn-gold btn-lg" data-a="perfil">Completar cadastro</button>`
+        : `<div class="small muted">Para confirmar, entre com sua conta. É uma vez só.</div>
+           <button class="btn btn-light btn-lg" data-a="google" ${S.time ? '' : 'disabled'}>${IC.google} Continuar com Google</button>
+           <button class="btn" data-a="email" ${S.time ? '' : 'disabled'}>Entrar com e-mail</button>`}
+    </div>
+  </div>`;
+}
+
+function telaOk() {
+  const a = S.ultimo; const d = new Date(a.inicio);
+  return `<div class="step pad stack" style="align-items:center;gap:18px;padding-top:24px;padding-bottom:40px">
+    <div class="eyebrow">Horário confirmado</div>
+    <div class="ticket-wrap"><div class="flip ${S.flipped ? 'on' : ''}">
+      <div class="face front">
+        <div class="row" style="justify-content:space-between"><div class="wordmark" style="font-size:16px;color:#0B0B0C">Hora<span style="color:#8C6B2A">H</span></div><div class="small" style="color:#5E584E">${e(S.barb.nome)}</div></div>
+        <div class="tk-time">${hhmm(d)}</div>
+        <div style="font-size:15px;color:#3D3830;margin-top:4px">${e(dataLonga(d))}</div>
+        <div style="margin:24px 0;border-top:2px dashed rgba(11,11,12,.2)"></div>
+        <div class="stack">
+          <div class="tk-row"><span>Serviço</span><span>${e(a.servico)}</span></div>
+          <div class="tk-row"><span>Profissional</span><span>${e(a.pro)}</span></div>
+          ${Number(a.preco) > 0 ? `<div class="tk-row"><span>Valor</span><span>${money(a.preco)}</span></div>` : ''}
+        </div>
+        <button class="btn" data-a="flip" style="margin-top:auto;color:#0B0B0C;border-color:rgba(11,11,12,.25)">Virar o ticket</button>
+      </div>
+      <div class="face back">
+        <h2 style="font-size:20px;font-weight:500">Te esperamos</h2>
+        <div class="small" style="color:var(--tx2);line-height:1.5">Se precisar, dá pra cancelar em "Meus horários". Se algo mudar, a barbearia fala com você pelo WhatsApp.</div>
+        <a class="btn btn-gold" style="margin-top:auto" target="_blank" rel="noopener" href="${e(linkAgenda(a))}">Adicionar à agenda</a>
+        ${S.barb.whatsapp ? `<a class="btn" target="_blank" rel="noopener" href="${e(waLink(S.barb.whatsapp, `Olá! Agendei ${a.servico} para ${dataLonga(d)} às ${hhmm(d)}.`))}">${IC.wa} Falar com a barbearia</a>` : ''}
+        <button class="btn btn-ghost" data-a="flip">Virar de volta</button>
+      </div>
+    </div></div>
+    <div class="row" style="justify-content:center"><button class="btn" data-a="meus">Meus horários</button><button class="btn btn-ghost" data-a="novo">Fazer outro agendamento</button></div>
+  </div>`;
+}
+
+function telaMeus() {
+  return `<div class="step pad stack" style="gap:12px;padding-bottom:40px">
+    <button class="back" data-a="home">← Voltar</button>
+    <h2 style="font-size:20px;font-weight:500">Meus horários</h2>
+    <div id="meusLista"><div class="loading" style="min-height:120px"><div class="spin"></div></div></div>
+    <button class="btn btn-ghost" data-a="sair" style="margin-top:12px">Sair da conta</button>
+  </div>`;
+}
+
+function render() {
+  const telas = { welcome: telaWelcome, email: telaEmail, perfil: telaPerfil, home: telaHome, pro: telaPro, hora: telaHora, ok: telaOk, meus: telaMeus };
+  mount(`<div class="phone">${topo()}${telas[S.step]()}</div>`);
+  if (S.step === 'welcome') tiltStage('stage', 'stageIn');
+  if (S.step === 'home') { tiltStage('coverBox', 'cover'); proximoLivre(); }
+  if (S.step === 'meus') carregarMeus();
+  const f = $('#pt'); if (f) f.addEventListener('input', () => (f.value = mascaraTel(f.value)));
+}
+
+function tiltStage(boxId, elId) {
+  const box = document.getElementById(boxId), el = document.getElementById(elId);
+  if (!box || !el) return;
+  box.addEventListener('mousemove', (ev) => {
+    const r = box.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `rotateX(${(-y * 12).toFixed(2)}deg) rotateY(${(x * 16).toFixed(2)}deg)`;
+  });
+  box.addEventListener('mouseleave', () => (el.style.transform = ''));
+}
+
+// ---------- ações ----------
+function bind() {
+  const root = app();
+  root.onclick = async (ev) => {
+    const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
+    const a = b.dataset.a;
+    if (a === 'home' && b.tagName === 'A') ev.preventDefault();
+    try {
+      if (a === 'welcome') { S.emailEnviado = false; go('welcome'); }
+      else if (a === 'google') await entrarGoogle();
+      else if (a === 'email') { S.emailEnviado = false; go('email'); }
+      else if (a === 'ver' || a === 'home' || a === 'novo') { if (a === 'novo') Object.assign(S, { svc: null, pro: null, time: null }); go(S.user && !S.cli ? 'perfil' : 'home'); }
+      else if (a === 'svc') { S.svc = b.dataset.id; S.time = null; render(); }
+      else if (a === 'toPro') { if (S.pros.length === 0) return toast('Esta barbearia ainda não tem profissionais na agenda.', true); go('pro'); }
+      else if (a === 'pro') { S.pro = b.dataset.id; S.time = null; render(); }
+      else if (a === 'toHora') { go('hora'); await carregarDia(); }
+      else if (a === 'day') { S.day = Number(b.dataset.i); S.time = null; await carregarDia(); }
+      else if (a === 'time') { S.time = b.dataset.t; render(); }
+      else if (a === 'confirmar') await confirmar(b);
+      else if (a === 'flip') { S.flipped = !S.flipped; $('.flip').classList.toggle('on', S.flipped); }
+      else if (a === 'meus') go('meus');
+      else if (a === 'perfil') go('perfil');
+      else if (a === 'cancelar') await cancelar(b.dataset.id);
+      else if (a === 'sair') { await sair(); }
+      else if (a === 'quick') { Object.assign(S, S.quick); go('hora'); await carregarDia(); }
+    } catch (err) { erro(err); }
+  };
+  root.onsubmit = async (ev) => {
+    ev.preventDefault();
+    const f = ev.target;
+    try {
+      if (f.id === 'fEmail') {
+        const em = $('#em').value.trim(); f.querySelector('button[type=submit]').disabled = true;
+        if (await entrarEmail(em)) { S.emailEnviado = em; render(); } else f.querySelector('button[type=submit]').disabled = false;
+      }
+      if (f.id === 'fPerfil') await salvarPerfil(f);
+    } catch (err) { erro(err); }
+  };
+}
+function go(step) { S.step = step; render(); }
+const svcAtual = () => S.servicos.find((s) => s.id === S.svc);
+
+async function salvarPerfil(f) {
+  const tel = soDigitos($('#pt').value);
+  if (tel.length < 10) return toast('Informe o celular com DDD.', true);
+  f.querySelector('button[type=submit]').disabled = true;
+  const { data, error } = await sb.from('clientes').insert({
+    barbearia_id: S.barb.id, user_id: S.user.id, nome: $('#pn').value.trim(), email: S.user.email,
+    telefone: mascaraTel(tel), nascimento: $('#pd').value || null
+  }).select().single();
+  if (error) { f.querySelector('button[type=submit]').disabled = false; throw error; }
+  S.cli = data;
+  toast('Cadastro pronto!');
+  go(S.time ? 'hora' : S.pro ? 'pro' : 'home');
+  if (S.step === 'hora') carregarDia();
+}
+
+// ---------- horários ----------
+function horarioHoje() {
+  const h = S.barb.horarios?.[String(new Date().getDay())];
+  return h ? `Aberto hoje · ${h[0]} às ${h[1]}` : 'Fechado hoje';
+}
+function diaSel() { return addDays(startOfDay(new Date()), S.day); }
+
+async function carregarDia() {
+  S.carregandoSlots = true; render();
+  const de = diaSel(), ate = addDays(de, 1);
+  const { data, error } = await sb.rpc('horarios_ocupados', { p_barbearia: S.barb.id, p_de: de.toISOString(), p_ate: ate.toISOString() });
+  S.carregandoSlots = false;
+  if (error) { erro(error); S.ocup = []; } else S.ocup = (data || []).map((o) => ({ pro: o.profissional_id, ini: new Date(o.inicio), fim: new Date(o.fim) }));
+  render();
+}
+
+function livre(proId, ini, fim) { return !S.ocup.some((o) => o.pro === proId && o.ini < fim && o.fim > ini); }
+
+function horariosLivres(dia = diaSel(), svc = svcAtual(), proSel = S.pro) {
+  const h = S.barb.horarios?.[String(dia.getDay())];
+  if (!h || !svc) return null;
+  const abre = toMin(h[0]), fecha = toMin(h[1]), dur = svc.duracao_min, agora = Date.now() + 10 * 60000;
+  const pros = proSel === 'any' ? S.pros.map((p) => p.id) : [proSel];
+  const out = [];
+  for (let m = abre; m + dur <= fecha; m += PASSO) {
+    const ini = new Date(dia); ini.setHours(0, m, 0, 0);
+    if (ini.getTime() < agora) continue;
+    const fim = new Date(ini.getTime() + dur * 60000);
+    const quem = pros.find((p) => livre(p, ini, fim));
+    if (quem) out.push({ label: hhmm(ini), ini, pro: quem });
+  }
+  return out;
+}
+
+function resumo() {
+  const s = svcAtual(); const p = S.pros.find((x) => x.id === S.pro);
+  let t = s ? s.nome : '';
+  if (p) t += ' com ' + p.nome; else if (S.pro === 'any') t += ' com o primeiro livre';
+  t += S.time ? ' · ' + dataLonga(diaSel()) + ' às ' + S.time : ' · escolha um horário';
+  return t;
+}
+
+async function confirmar(btn) {
+  const slot = (horariosLivres() || []).find((t) => t.label === S.time);
+  if (!slot) return toast('Esse horário não está mais livre. Escolha outro.', true);
+  btn.disabled = true; btn.textContent = 'Confirmando…';
+  const { error } = await sb.rpc('agendar', { p_barbearia: S.barb.id, p_servico: S.svc, p_profissional: slot.pro, p_inicio: slot.ini.toISOString() });
+  if (error) { btn.disabled = false; btn.textContent = 'Confirmar agendamento'; await carregarDia(); throw error; }
+  const s = svcAtual();
+  S.ultimo = { inicio: slot.ini.toISOString(), servico: s.nome, preco: s.preco, dur: s.duracao_min, pro: S.pros.find((p) => p.id === slot.pro)?.nome || '' };
+  S.flipped = false; Object.assign(S, { svc: null, pro: null, time: null });
+  go('ok');
+}
+
+function linkAgenda(a) {
+  const ini = new Date(a.inicio), fim = new Date(ini.getTime() + a.dur * 60000);
+  const f = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: `${a.servico} · ${S.barb.nome}`, dates: `${f(ini)}/${f(fim)}`, details: `Com ${a.pro}. Agendado pela HoraH.`, location: S.barb.endereco || S.barb.nome });
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+
+async function proximoLivre() {
+  const box = document.getElementById('quick');
+  if (!box || !S.ativo || !S.servicos.length || !S.pros.length) return;
+  const svc = S.servicos[0];
+  const de = startOfDay(new Date()), ate = addDays(de, 2);
+  const { data } = await sb.rpc('horarios_ocupados', { p_barbearia: S.barb.id, p_de: de.toISOString(), p_ate: ate.toISOString() });
+  const ocupAntigo = S.ocup;
+  S.ocup = (data || []).map((o) => ({ pro: o.profissional_id, ini: new Date(o.inicio), fim: new Date(o.fim) }));
+  let achou = null;
+  for (let i = 0; i < 2 && !achou; i++) {
+    const l = horariosLivres(addDays(de, i), svc, 'any');
+    if (l && l.length) achou = { i, t: l[0] };
+  }
+  S.ocup = ocupAntigo;
+  if (!achou || S.step !== 'home') return;
+  const pro = S.pros.find((p) => p.id === achou.t.pro);
+  S.quick = { svc: svc.id, pro: achou.t.pro, day: achou.i, time: achou.t.label };
+  box.innerHTML = `<button class="btn" data-a="quick" style="margin:14px 16px 0;width:calc(100% - 32px);height:auto;min-height:56px;padding:10px 16px;border-radius:18px;border:1px dashed rgba(201,164,92,.6);background:rgba(201,164,92,.08);justify-content:flex-start;white-space:normal;text-align:left">
+    ${IC.raio}<span style="flex:1;font-size:14px">Próximo livre: <b>${achou.i === 0 ? 'hoje' : 'amanhã'} ${achou.t.label}</b> · ${e(svc.nome)} com ${e(pro?.nome || '')}</span><span class="gold" style="font-weight:600;font-size:13px">Pegar</span></button>`;
+}
+
+async function carregarMeus() {
+  const box = document.getElementById('meusLista');
+  if (!S.cli) { box.innerHTML = '<p class="muted">Você ainda não tem cadastro nesta barbearia.</p>'; return; }
+  const { data, error } = await sb.from('agendamentos').select('id,inicio,status,servico_nome,preco,profissional_id')
+    .eq('cliente_id', S.cli.id).gte('inicio', startOfDay(new Date()).toISOString()).order('inicio');
+  if (error) { erro(error); return; }
+  const ativos = (data || []).filter((a) => a.status !== 'cancelado');
+  box.innerHTML = ativos.length ? `<div class="stack">${ativos.map((a) => {
+    const d = new Date(a.inicio); const p = S.pros.find((x) => x.id === a.profissional_id);
+    return `<div class="mine"><div style="text-align:center;min-width:52px"><div class="small muted">${sameDay(d, new Date()) ? 'Hoje' : WD[d.getDay()] + ' ' + d.getDate() + '/' + pad(d.getMonth() + 1)}</div><div style="font-family:var(--disp);font-size:18px">${hhmm(d)}</div></div>
+      <div style="flex:1;min-width:0"><div style="font-weight:600">${e(a.servico_nome)}</div><div class="small muted">${p ? 'com ' + e(p.nome) : ''}</div></div>
+      ${a.status === 'marcado' && d > new Date() ? `<button class="btn btn-sm" data-a="cancelar" data-id="${a.id}">Cancelar</button>` : `<span class="pill">${e(a.status)}</span>`}</div>`;
+  }).join('')}</div>` : '<p class="muted">Nenhum horário marcado. Que tal agendar agora?</p>';
+}
+
+async function cancelar(id) {
+  if (!confirm('Cancelar este horário?')) return;
+  const { error } = await sb.rpc('cancelar_meu_agendamento', { p_id: id });
+  if (error) throw error;
+  toast('Horário cancelado.');
+  carregarMeus();
+}
