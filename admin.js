@@ -1,0 +1,108 @@
+import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, usuario, sair, entrarGoogle, botaoTema, contar } from './lib.js';
+
+const A = { lista: [], busca: '', filtro: 'todas' };
+const data = (iso) => { const d = new Date(iso); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
+
+function situacao(b) {
+  const agora = new Date();
+  if (b.assinatura_ativa && (!b.pago_ate || new Date(b.pago_ate) > agora))
+    return { id: 'ativa', txt: b.pago_ate ? 'Ativa até ' + data(b.pago_ate) : 'Ativa sem prazo', cor: '#2FA866' };
+  if (new Date(b.teste_ate) > agora) {
+    const dias = Math.ceil((new Date(b.teste_ate) - agora) / 864e5);
+    return { id: 'teste', txt: `Em teste · ${dias} ${dias === 1 ? 'dia' : 'dias'}`, cor: '#C9A45C' };
+  }
+  return { id: 'pausada', txt: b.assinatura_ativa ? 'Pagamento vencido' : 'Pausada', cor: '#E8664A' };
+}
+
+export async function admin() {
+  document.title = 'HoraH · Administração';
+  loading();
+  const u = await usuario();
+  if (!u) {
+    mount(`<div class="loading"><div class="wordmark" style="font-size:26px">Hora<span>H</span></div><p class="muted">Administração da HoraH</p>
+      <button class="btn btn-light btn-lg" id="g">${IC.google} Entrar com Google</button></div>`);
+    $('#g').onclick = entrarGoogle;
+    return;
+  }
+  const { data: lista, error } = await sb.rpc('admin_listar');
+  if (error) {
+    mount(`<div class="loading">${IC.lock}<h2 style="font-size:22px">Acesso restrito</h2><p class="muted">${e(u.email)} não é administrador da HoraH.</p><button class="btn" id="s">Sair</button></div>`);
+    $('#s').onclick = sair;
+    return;
+  }
+  A.lista = lista || [];
+  desenhar();
+}
+
+function desenhar() {
+  const todas = A.lista.map((b) => ({ ...b, sit: situacao(b) }));
+  const cont = (id) => todas.filter((b) => b.sit.id === id).length;
+  const mrr = todas.filter((b) => b.sit.id === 'ativa').reduce((s, b) => s + (PLANOS[b.plano]?.preco || 0), 0);
+  const q = A.busca.trim().toLowerCase();
+  const vis = todas.filter((b) => (A.filtro === 'todas' || b.sit.id === A.filtro) &&
+    (!q || b.nome.toLowerCase().includes(q) || (b.dono_email || '').toLowerCase().includes(q) || b.slug.includes(q)));
+  const base = location.origin + location.pathname;
+  mount(`<div class="wrap" style="gap:24px">
+    <header class="row" style="justify-content:space-between">
+      <div><a class="wordmark" href="#/">Hora<span>H</span></a> <span class="pill" style="margin-left:8px">Administração</span></div>
+      <div class="row" style="gap:8px">${botaoTema()}<button class="btn btn-sm" data-a="sair">Sair</button></div>
+    </header>
+    <div class="kpis">
+      ${[['Barbearias', todas.length], ['Em teste', cont('teste')], ['Ativas', cont('ativa')], ['Pausadas', cont('pausada')], ['Receita mensal', money(mrr)]]
+        .map(([l, v], i) => `<div class="kpi tilt"><div class="small muted">${l}</div><div class="v" data-contar ${i === 4 ? 'style="color:var(--gold)"' : ''}>${v}</div></div>`).join('')}
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row" style="gap:6px">${[['todas', 'Todas'], ['teste', 'Em teste'], ['ativa', 'Ativas'], ['pausada', 'Pausadas']]
+        .map(([id, l]) => `<button class="btn btn-sm ${A.filtro === id ? 'btn-gold' : ''}" data-f="${id}">${l}</button>`).join('')}</div>
+      <input id="busca" class="inp" type="search" placeholder="Buscar nome, e-mail ou link" value="${e(A.busca)}" style="width:280px;height:42px">
+    </div>
+    <div class="stack stagger" style="gap:12px">
+      ${vis.length ? vis.map((b) => `<div class="card stack" style="gap:12px" data-id="${b.id}">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div style="min-width:0">
+            <div style="font-size:17px;font-weight:600">${e(b.nome)}</div>
+            <div class="small muted">${e(b.dono_nome || '')} · ${e(b.dono_email || 'sem dono')} · criada em ${data(b.criado_em)}</div>
+            <a class="small" href="${e(base + '#/b/' + b.slug)}" target="_blank" rel="noopener">#/b/${e(b.slug)}</a>
+          </div>
+          <span class="pill" style="background:${b.sit.cor}22;color:${b.sit.cor}">${e(b.sit.txt)}</span>
+        </div>
+        <div class="small muted">${b.profissionais} profissionais · ${b.clientes} clientes · ${b.agendamentos_30d} agendamentos nos últimos 30 dias</div>
+        <div class="row" style="gap:8px">
+          <select class="inp" data-plano style="width:auto;height:40px" aria-label="Plano">${Object.entries(PLANOS).map(([id, p]) => `<option value="${id}" ${b.plano === id ? 'selected' : ''}>${p.nome} · R$ ${p.preco}</option>`).join('')}</select>
+          <button class="btn btn-sm btn-gold" data-a="mes">Ativar +30 dias</button>
+          <button class="btn btn-sm" data-a="sem_prazo">Ativar sem prazo</button>
+          <button class="btn btn-sm" data-a="teste7">Teste +7 dias</button>
+          <button class="btn btn-sm btn-ghost" data-a="pausar" style="color:#F0A08C">Pausar</button>
+        </div>
+        <input class="inp" data-obs value="${e(b.obs_admin || '')}" placeholder="Anotação interna (ex.: pagou via Pix em 10/12)" style="height:42px">
+      </div>`).join('') : '<p class="muted">Nenhuma barbearia aqui.</p>'}
+    </div>
+  </div>`);
+  const root = app();
+  if (!A.contou) { contar(root); A.contou = true; }
+  const b = $('#busca');
+  b.oninput = () => { A.busca = b.value; const p = b.selectionStart; desenhar(); const nb = $('#busca'); nb.focus(); nb.setSelectionRange(p, p); };
+  root.onclick = async (ev) => {
+    const f = ev.target.closest('[data-f]'); if (f) { A.filtro = f.dataset.f; desenhar(); return; }
+    const a = ev.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'sair') return sair();
+    const id = ev.target.closest('[data-id]')?.dataset.id; if (!id) return;
+    const nome = A.lista.find((x) => x.id === id)?.nome;
+    if (a === 'pausar' && !confirm(`Pausar ${nome}? A agenda online dela para de aceitar horários.`)) return;
+    await acao(id, a, null, null, { mes: 'Ativada por mais 30 dias.', sem_prazo: 'Ativada sem prazo.', teste7: 'Teste estendido em 7 dias.', pausar: 'Barbearia pausada.' }[a]);
+  };
+  root.onchange = async (ev) => {
+    const id = ev.target.closest('[data-id]')?.dataset.id; if (!id) return;
+    if (ev.target.matches('[data-plano]')) await acao(id, 'plano', ev.target.value, null, 'Plano atualizado.');
+    if (ev.target.matches('[data-obs]')) await acao(id, 'obs', null, ev.target.value, 'Anotação salva.');
+  };
+}
+
+async function acao(id, a, plano, obs, msg) {
+  try {
+    const { error } = await sb.rpc('admin_definir', { p_id: id, p_acao: a, p_plano: plano, p_obs: obs });
+    if (error) throw error;
+    const { data, error: e2 } = await sb.rpc('admin_listar'); if (e2) throw e2;
+    A.lista = data || []; toast(msg); desenhar();
+  } catch (err) { erro(err); }
+}

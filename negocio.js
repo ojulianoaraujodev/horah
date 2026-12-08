@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, IC, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos } from './lib.js';
+import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos } from './lib.js';
 
 export const BARB_KEY = 'horah_barb';
 
@@ -7,9 +7,9 @@ function ladoEsquerdo() {
     <a class="wordmark" href="#/" style="font-size:22px">Hora<span>H</span> <span style="font-family:var(--font);font-weight:500;font-size:13px;color:var(--tx3);margin-left:8px">para negócios</span></a>
     <div style="flex:1;display:flex;align-items:center;justify-content:center;perspective:1200px;min-height:340px">
       <div class="hover"><div class="iso">
-        <div class="c1" style="background:#18181B;border:1px solid rgba(244,239,230,.12);transform:translateZ(0);box-shadow:0 40px 60px rgba(0,0,0,.6)"><div class="small muted">Faturamento do dia</div><div style="margin-top:10px;font-family:var(--disp);font-size:26px">R$ ••••</div></div>
-        <div class="c2" style="background:#1D1D21;border:1px solid rgba(244,239,230,.16);transform:translateZ(60px)"><div class="small muted">Equipe</div><div class="row" style="margin-top:12px;gap:8px">${['RA', 'DI', 'CA'].map((x) => `<div class="avatar" style="width:38px;height:38px;font-size:11px">${x}</div>`).join('')}</div></div>
-        <div class="c3" style="background:var(--tx);color:#0B0B0C;transform:translateZ(120px);box-shadow:0 0 0 1px rgba(201,164,92,.6)"><div class="small" style="color:#5E584E">Próximo cliente</div><div style="margin-top:8px;font-family:var(--disp);font-size:30px;font-weight:700">14:15</div><div style="margin-top:4px;font-size:14px">Corte</div></div>
+        <div class="c1" style="background:var(--card);border:1px solid var(--line);transform:translateZ(0);box-shadow:0 40px 60px var(--shadow)"><div class="small muted">Faturamento do dia</div><div style="margin-top:10px;font-family:var(--disp);font-size:26px">R$ ••••</div></div>
+        <div class="c2" style="background:var(--card2);border:1px solid var(--line2);transform:translateZ(60px)"><div class="small muted">Equipe</div><div class="row" style="margin-top:12px;gap:8px">${['RA', 'DI', 'CA'].map((x) => `<div class="avatar" style="width:38px;height:38px;font-size:11px">${x}</div>`).join('')}</div></div>
+        <div class="c3" style="background:var(--paper);color:#0B0B0C;transform:translateZ(120px);box-shadow:0 0 0 1px rgba(201,164,92,.6)"><div class="small" style="color:#5E584E">Próximo cliente</div><div style="margin-top:8px;font-family:var(--disp);font-size:30px;font-weight:700">14:15</div><div style="margin-top:4px;font-size:14px">Corte</div></div>
       </div></div>
     </div>
     <p class="muted" style="margin:0;max-width:420px;line-height:1.55">Agenda, equipe, clientes e caixa da sua barbearia ou salão num lugar só. Cada pessoa vê só o que o papel dela permite.</p>
@@ -18,7 +18,7 @@ function ladoEsquerdo() {
 
 function formLogin(titulo, sub) {
   return `<div class="step stack" style="gap:16px">
-    <a class="wordmark split-mobile" href="#/" style="margin-bottom:8px">Hora<span>H</span></a>
+    <div class="row" style="justify-content:space-between"><a class="wordmark split-mobile" href="#/">Hora<span>H</span></a><span></span>${botaoTema()}</div>
     <h1 style="font-size:30px;font-weight:700">${titulo}</h1>
     <p class="muted" style="margin:0 0 6px">${sub}</p>
     <button class="btn btn-light btn-lg" data-a="google">${IC.google} Entrar com Google</button>
@@ -53,7 +53,7 @@ export async function entrar() {
   loading();
   const u = await usuario();
   if (!u) {
-    mount(`<div class="split">${ladoEsquerdo()}<div class="split-r"><div>
+    mount(`${figuras(6)}<div class="split">${ladoEsquerdo()}<div class="split-r"><div>
       ${formLogin('Área do negócio', 'Para donos, administradores, barbeiros e recepção.')}
       <div class="card grid2" style="margin-top:4px;gap:12px 16px">
         ${[['dono', 'Tudo, inclusive financeiro'], ['admin', 'Gestão, sem financeiro'], ['barbeiro', 'A própria agenda'], ['recepcao', 'Agenda de todos e clientes']]
@@ -68,7 +68,7 @@ export async function entrar() {
   const { data: barbs, error } = await sb.rpc('minhas_barbearias');
   if (error) throw error;
   if (!barbs || barbs.length === 0) {
-    mount(`<div class="split">${ladoEsquerdo()}<div class="split-r"><div class="step stack" style="gap:16px">
+    mount(`${figuras(6)}<div class="split">${ladoEsquerdo()}<div class="split-r"><div class="step stack" style="gap:16px">
       <h1 style="font-size:26px">Nenhuma barbearia ligada a esta conta</h1>
       <p class="muted" style="margin:0;line-height:1.5">Você entrou como <b style="color:var(--tx)">${e(u.email)}</b>. Se você trabalha numa barbearia, peça ao Dono para te convidar com este e-mail. Se é o dono, crie a sua agora.</p>
       <a class="btn btn-gold btn-lg" href="#/criar">Criar minha barbearia</a>
@@ -78,7 +78,7 @@ export async function entrar() {
     return;
   }
   if (barbs.length === 1) { escolher(barbs[0].id); return; }
-  mount(`<div class="split">${ladoEsquerdo()}<div class="split-r"><div class="step stack" style="gap:12px">
+  mount(`${figuras(6)}<div class="split">${ladoEsquerdo()}<div class="split-r"><div class="step stack" style="gap:12px">
     <h1 style="font-size:26px">Qual barbearia?</h1>
     ${barbs.map((b) => `<button class="pro tilt" data-id="${b.id}"><div class="ini">${e(b.nome.slice(0, 2).toUpperCase())}</div><div style="flex:1"><div style="font-weight:600">${e(b.nome)}</div><div class="small muted">${PAPEIS[b.papel]}</div></div></button>`).join('')}
     <button class="btn btn-ghost" data-a="sair">Sair</button>
@@ -99,7 +99,7 @@ export async function criar(planoInicial) {
   loading();
   const u = await usuario();
   if (!u) {
-    mount(`<div class="split">${ladoEsquerdo()}<div class="split-r"><div>
+    mount(`${figuras(6)}<div class="split">${ladoEsquerdo()}<div class="split-r"><div>
       ${formLogin('Crie a conta da sua barbearia', `Entre com sua conta para começar o teste grátis de ${DIAS_TESTE} dias. Você será o Dono.`)}
       <p class="small muted" style="margin:6px 0 0">Já tem conta? <a href="#/entrar">Entrar na área do negócio</a></p>
     </div></div></div></div>`);
@@ -107,7 +107,7 @@ export async function criar(planoInicial) {
     return;
   }
   const plano = PLANOS[planoInicial] ? planoInicial : 'essencial';
-  mount(`<div class="split">${ladoEsquerdo()}<div class="split-r"><div>
+  mount(`${figuras(6)}<div class="split">${ladoEsquerdo()}<div class="split-r"><div>
     <form id="fCriar" class="step stack" style="gap:16px">
       <h1 style="font-size:28px">Sua barbearia</h1>
       <p class="muted" style="margin:0">Teste grátis por ${DIAS_TESTE} dias. Dá para mudar tudo depois.</p>

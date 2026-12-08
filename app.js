@@ -1,4 +1,5 @@
-import { sb, destinoPendente, loading, mount, e } from './lib.js';
+import { sb, destinoPendente, loading, mount, e, iniciarTema } from './lib.js';
+iniciarTema();
 
 const rotas = [
   [/^#?\/?$/, () => import('./landing.js').then((m) => m.landing())],
@@ -6,6 +7,7 @@ const rotas = [
   [/^#\/entrar$/, () => import('./negocio.js').then((m) => m.entrar())],
   [/^#\/criar(?:\?plano=(\w+))?$/, (p) => import('./negocio.js').then((m) => m.criar(p[1]))],
   [/^#\/painel$/, () => import('./painel.js').then((m) => m.painel())],
+  [/^#\/admin$/, () => import('./admin.js').then((m) => m.admin())],
   [/^#\/b\/([a-z0-9-]+)$/, (p) => import('./cliente.js').then((m) => m.cliente(p[1]))]
 ];
 

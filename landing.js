@@ -1,4 +1,4 @@
-import { mount, e, PLANOS, DIAS_TESTE } from './lib.js';
+import { mount, e, PLANOS, DIAS_TESTE, botaoTema, figuras } from './lib.js';
 
 const FEATURES = [
   'Link de agendamento com a marca da sua barbearia',
@@ -13,11 +13,11 @@ const ck = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" f
 
 export function landing() {
   document.title = 'HoraH · Agendamento para barbearias e salões';
-  mount(`
+  mount(`${figuras(11)}
   <div class="wrap">
     <header class="row" style="justify-content:space-between">
       <a class="wordmark" href="#/">Hora<span>H</span></a>
-      <a class="btn btn-sm" href="#/entrar">Já sou cliente · Entrar</a>
+      <div class="row" style="gap:8px">${botaoTema()}<a class="btn btn-sm" href="#/entrar">Já sou cliente · Entrar</a></div>
     </header>
 
     <section class="row step" style="gap:32px;align-items:center">
@@ -30,12 +30,12 @@ export function landing() {
       <div style="flex:1 1 320px;min-width:0;height:280px;perspective:900px;display:flex;align-items:center;justify-content:center">
         <div class="sway" style="position:relative;inset:auto;display:flex;flex-direction:column;align-items:center">
           <div class="big3d">${DIAS_TESTE}</div>
-          <div style="margin-top:6px;padding:8px 18px;border-radius:20px;background:var(--tx);color:#0B0B0C;font-size:15px;font-weight:600;transform:translateZ(40px)">dias grátis</div>
+          <div style="margin-top:6px;padding:8px 18px;border-radius:20px;background:var(--btnl-bg);color:var(--btnl-fg);font-size:15px;font-weight:600;transform:translateZ(40px)">dias grátis</div>
         </div>
       </div>
     </section>
 
-    <section class="plans" aria-label="Planos">
+    <section class="plans stagger" aria-label="Planos">
       ${Object.entries(PLANOS).map(([id, p]) => `
       <div class="plan tilt">
         <div class="row" style="justify-content:space-between">

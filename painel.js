@@ -1,6 +1,6 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
-  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, usuario, sair
+  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar
 } from './lib.js';
 import { BARB_KEY } from './negocio.js';
 
@@ -46,10 +46,16 @@ const profissionais = () => P.membros.filter((m) => m.atende && m.ativo && (can(
 const linkCliente = () => location.origin + location.pathname + '#/b/' + P.barb.slug;
 
 function avisoPlano() {
-  const b = P.barb; if (b.assinatura_ativa) return '';
-  const fim = new Date(b.teste_ate); const dias = Math.ceil((fim - new Date()) / 86400000);
-  const pl = PLANOS[b.plano];
-  if (dias <= 0) return `<div class="banner" style="background:rgba(232,102,74,.14);color:#F0A08C">Seu teste grátis terminou. A agenda online está pausada para os clientes. Para ativar o plano ${e(pl.nome)} (R$ ${pl.preco}/mês), fale com a HoraH.</div>`;
+  const b = P.barb, pl = PLANOS[b.plano], agora = new Date();
+  if (b.assinatura_ativa) {
+    if (!b.pago_ate) return '';
+    const v = new Date(b.pago_ate), dv = Math.ceil((v - agora) / 86400000);
+    if (dv > 5) return '';
+    if (dv > 0) return `<div class="banner">Sua assinatura vence em ${dv} ${dv === 1 ? 'dia' : 'dias'} (${v.getDate()}/${pad(v.getMonth() + 1)}). Renove para a agenda online não pausar.</div>`;
+    return `<div class="banner" style="background:var(--errbg);color:var(--err2)">Sua assinatura venceu e a agenda online está pausada para os clientes. Renove o plano ${e(pl.nome)} (R$ ${pl.preco}/mês) para reativar.</div>`;
+  }
+  const fim = new Date(b.teste_ate); const dias = Math.ceil((fim - agora) / 86400000);
+  if (dias <= 0) return `<div class="banner" style="background:var(--errbg);color:var(--err2)">Seu teste grátis terminou. A agenda online está pausada para os clientes. Para ativar o plano ${e(pl.nome)} (R$ ${pl.preco}/mês), fale com a HoraH.</div>`;
   return `<div class="banner">Teste grátis: ${dias} ${dias === 1 ? 'dia restante' : 'dias restantes'} (até ${fim.getDate()}/${pad(fim.getMonth() + 1)}) · plano ${e(pl.nome)}, R$ ${pl.preco}/mês depois.</div>`;
 }
 
@@ -69,7 +75,7 @@ function desenhar() {
         <div class="small gold" style="word-break:break-all;margin:4px 0 10px">${e(linkCliente().replace(/^https?:\/\//, ''))}</div>
         <div class="row" style="gap:8px"><button class="btn btn-sm" data-a="copiar">Copiar</button><a class="btn btn-sm btn-ghost" href="#/b/${e(P.barb.slug)}" target="_blank" rel="noopener">Abrir</a></div>
       </div>
-      <button class="nav" data-a="sair" style="flex-shrink:0"><i style="background:transparent"></i>Sair</button>
+      <div class="row" style="gap:8px;flex-wrap:nowrap">${botaoTema()}<button class="nav" data-a="sair" style="flex:1"><i style="background:transparent"></i>Sair</button></div>
     </nav>
     <main class="main">
       <div><h1 style="font-size:26px;font-weight:700">${titulos[0]}</h1><div class="muted" style="margin-top:4px;font-size:14px">${titulos[1]}</div></div>
@@ -132,7 +138,7 @@ function desenharAgenda() {
       </div>
       ${podeNovo ? '<button class="btn btn-gold btn-sm" data-a="novo">+ Novo horário</button>' : ''}
     </div>
-    <div class="kpis">${kpis.map(([l, v], i) => `<div class="kpi tilt"><div class="small muted">${l}</div><div class="v" ${i === 2 ? 'style="color:var(--gold)"' : ''}>${v}</div></div>`).join('')}</div>
+    <div class="kpis stagger">${kpis.map(([l, v], i) => `<div class="kpi tilt"><div class="small muted">${l}</div><div class="v" data-contar ${i === 2 ? 'style="color:var(--gold)"' : ''}>${v}</div></div>`).join('')}</div>
     ${sel ? detalhe(sel) : ''}
     ${pros.length === 0 ? `<div class="card muted">Nenhum profissional atende na agenda ainda. ${can('equipe') ? 'Vá em <b>Equipe e permissões</b> e marque quem atende.' : ''}</div>` : `
     <div class="cal"><div class="cal-in">
@@ -152,6 +158,7 @@ function desenharAgenda() {
     </div></div>`}
   </div>`;
 
+  contar($('#tab'));
   const tab = $('#tab');
   tab.onkeydown = (ev) => { const ap = ev.target.closest('[data-ap]'); if (ap && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ap.click(); } };
   $('#diaPick').onchange = (ev) => { const [y, m, dd] = ev.target.value.split('-').map(Number); if (y) { P.dia = new Date(y, m - 1, dd); P.sel = null; abaAgenda().catch(erro); } };
@@ -281,7 +288,7 @@ async function abaClientes() {
     can('caixa') ? sb.from('agendamentos').select('inicio,preco,profissional_id,status').eq('barbearia_id', P.barb.id).gte('inicio', ini.toISOString()).lt('inicio', fimM.toISOString()).in('status', ['marcado', 'concluido']) : { data: [] }
   ]);
   if (cl.error) throw cl.error; if (ag.error) throw ag.error;
-  P.clientes = cl.data || []; P.mes = ag.data || [];
+  P.clientes = cl.data || []; P.mes = ag.data || []; P.contouCli = false;
   desenharClientes();
 }
 
@@ -308,7 +315,7 @@ function desenharClientes() {
     <div class="stack" style="flex:2 1 320px;min-width:0;gap:14px">
       ${can('caixa') ? `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         ${[['Hoje', soma(P.mes.filter((a) => sameDay(new Date(a.inicio), hoje)))], ['Semana', soma(P.mes.filter((a) => new Date(a.inicio) >= seg && new Date(a.inicio) < addDays(seg, 7)))], ['Mês', soma(P.mes)]]
-          .map(([l, v]) => `<div class="kpi tilt" style="padding:14px"><div class="small muted">${l}</div><div class="v" style="font-size:16px">${money(v)}</div></div>`).join('')}
+          .map(([l, v]) => `<div class="kpi tilt" style="padding:14px"><div class="small muted">${l}</div><div class="v" data-contar style="font-size:16px">${money(v)}</div></div>`).join('')}
       </div>
       <div class="card stack" style="gap:14px"><div style="font-weight:600">Previsto no mês por profissional</div>
         ${porPro.length ? porPro.map((x) => `<div class="stack" style="gap:6px"><div class="row small" style="justify-content:space-between"><span>${e(x.nome)}</span><span class="gold">${money(x.v)}</span></div><div class="bar"><div style="width:${Math.round((x.v / max) * 100)}%"></div></div></div>`).join('') : '<p class="muted small">Sem profissionais.</p>'}
@@ -316,6 +323,7 @@ function desenharClientes() {
       </div>` : `<div class="card stack" style="border-style:dashed">${IC.lock}<div style="font-weight:600">Caixa restrito</div><div class="small muted">O Dono decide quem vê o caixa, na aba Equipe e permissões.</div></div>`}
     </div>
   </div>`;
+  if (!P.contouCli) { contar($('#tab')); P.contouCli = true; }
   const b = $('#busca');
   if (b) b.oninput = () => { P.busca = b.value; const pos = b.selectionStart; desenharClientes(); const nb = $('#busca'); nb.focus(); nb.setSelectionRange(pos, pos); };
 }
@@ -444,19 +452,23 @@ async function abaPersonalizar() {
       </div>` : ''}
       <button class="btn btn-gold btn-lg">Salvar alterações</button>
     </form>` : ''}
-    ${can('servicos') ? `<div class="card stack" style="flex:2 1 460px;min-width:0;gap:6px">
-      <div class="row" style="justify-content:space-between;padding-bottom:6px"><div style="font-weight:600">Serviços</div><button class="btn btn-sm" data-a="addSvc" style="border-color:rgba(201,164,92,.6);color:var(--gold)">+ Serviço</button></div>
-      ${P.servicos.map((s) => `<div class="list-row" style="flex-wrap:wrap" data-svc="${s.id}">
+    ${can('servicos') ? `<div class="card stack" style="flex:2 1 520px;min-width:0;gap:6px">
+      <div class="row" style="justify-content:space-between;padding-bottom:6px"><div style="font-weight:600">Serviços <span class="small muted">(${P.servicos.length})</span></div>
+        <div class="row" style="gap:8px"><button class="btn btn-sm btn-gold" data-a="lista">+ Escolher da lista</button><button class="btn btn-sm" data-a="addSvc">+ Personalizado</button></div></div>
+      ${P.servicos.length ? gruposServicos().map(([cat, lista]) => `
+        <div class="small gold" style="padding:14px 0 2px;letter-spacing:1px;text-transform:uppercase">${e(cat)}</div>
+        ${lista.map((s) => `<div class="list-row" style="flex-wrap:wrap" data-svc="${s.id}">
         <label class="thumb" style="cursor:pointer" title="Trocar foto">${s.imagem_url ? `<img src="${e(s.imagem_url)}" alt="">` : IC[s.icone] || IC.tesoura}<input type="file" accept="image/*" class="sr" data-foto="${s.id}"></label>
-        <input class="inp" data-f="nome" value="${e(s.nome)}" style="flex:1 1 160px;height:40px" aria-label="Nome do serviço">
-        <input class="inp" data-f="duracao_min" type="number" min="5" max="600" step="5" value="${s.duracao_min}" style="width:90px;height:40px" aria-label="Duração em minutos"><span class="small muted">min</span>
-        <input class="inp" data-f="preco" type="number" min="0" step="0.01" value="${Number(s.preco)}" style="width:100px;height:40px" aria-label="Preço em reais"><span class="small muted">R$</span>
-        <select class="inp" data-f="icone" style="width:auto;height:40px" aria-label="Ícone padrão">${[['tesoura', 'Tesoura'], ['navalha', 'Navalha'], ['brilho', 'Brilho']].map(([v, l]) => `<option value="${v}" ${s.icone === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <input class="inp" data-f="nome" value="${e(s.nome)}" style="flex:1 1 170px;height:40px" aria-label="Nome do serviço">
+        <select class="inp" data-f="categoria" style="width:auto;height:40px" aria-label="Categoria">${CATEGORIAS.map((c) => `<option ${(s.categoria || 'Outros') === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <input class="inp" data-f="duracao_min" type="number" min="5" max="600" step="5" value="${s.duracao_min}" style="width:82px;height:40px" aria-label="Duração em minutos"><span class="small muted">min</span>
+        <input class="inp" data-f="preco" type="number" min="0" step="0.01" value="${Number(s.preco)}" style="width:92px;height:40px" aria-label="Preço em reais"><span class="small muted">R$</span>
+        <select class="inp" data-f="icone" style="width:auto;height:40px" aria-label="Ícone padrão">${ICONES.map(([v, l]) => `<option value="${v}" ${s.icone === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <button type="button" class="sw" role="switch" aria-checked="${s.ativo}" data-f="ativo" aria-label="Serviço ativo"><span></span></button>
-        ${s.imagem_url ? `<button class="btn btn-sm btn-ghost" data-a="semFoto">Usar imagem padrão</button>` : ''}
+        ${s.imagem_url ? `<button class="btn btn-sm btn-ghost" data-a="semFoto">Usar ícone padrão</button>` : ''}
         <button class="btn btn-sm btn-ghost" data-a="delSvc">Excluir</button>
-      </div>`).join('') || '<p class="muted">Nenhum serviço ainda.</p>'}
-      <div class="small muted" style="padding-top:8px">As mudanças nos serviços salvam sozinhas. Sem foto, o serviço usa o ícone padrão da HoraH.</div>
+      </div>`).join('')}`).join('') : '<p class="muted">Nenhum serviço ainda. Comece pela lista pronta.</p>'}
+      <div class="small muted" style="padding-top:8px">As mudanças salvam sozinhas. Sem foto, o serviço usa o ícone escolhido. A chave desligada esconde o serviço dos clientes.</div>
     </div>` : ''}
   </div>`;
 
@@ -491,13 +503,15 @@ async function abaPersonalizar() {
       if (f === 'preco') v = Math.max(0, Number(v) || 0);
       if (f === 'nome' && !v.trim()) return toast('O serviço precisa de um nome.', true);
       await salvarSvc(id, { [f]: v }); toast('Salvo.');
+      if (f === 'icone' || f === 'categoria') abaPersonalizar();
     } catch (err) { erro(err); }
   };
   tab.onclick = async (ev) => {
     const a = ev.target.closest('[data-a]')?.dataset.a, row = ev.target.closest('[data-svc]');
     try {
+      if (a === 'lista') return abrirCatalogo();
       if (a === 'addSvc') {
-        const { data, error } = await sb.from('servicos').insert({ barbearia_id: P.barb.id, nome: 'Novo serviço', duracao_min: 30, preco: 0, ordem: P.servicos.length + 1 }).select().single();
+        const { data, error } = await sb.from('servicos').insert({ barbearia_id: P.barb.id, nome: 'Novo serviço', duracao_min: 30, preco: 0, categoria: 'Outros', ordem: P.servicos.length + 1 }).select().single();
         if (error) throw error; P.servicos.push(data); abaPersonalizar();
       }
       if (!row) return;
@@ -512,6 +526,47 @@ async function abaPersonalizar() {
       }
     } catch (err) { erro(err); }
   };
+}
+
+function gruposServicos() {
+  const ordem = (c) => { const i = CATEGORIAS.indexOf(c); return i < 0 ? 99 : i; };
+  const mapa = new Map();
+  P.servicos.forEach((s) => { const c = s.categoria || 'Outros'; if (!mapa.has(c)) mapa.set(c, []); mapa.get(c).push(s); });
+  return [...mapa.entries()].sort((a, b) => ordem(a[0]) - ordem(b[0]));
+}
+
+function abrirCatalogo() {
+  const tem = new Set(P.servicos.map((s) => s.nome.toLowerCase()));
+  const dlg = document.createElement('dialog');
+  dlg.style.width = 'min(720px,94vw)';
+  dlg.innerHTML = `<form method="dialog" class="stack" style="gap:14px">
+    <h2 style="font-size:20px">Escolher serviços da lista</h2>
+    <p class="small muted" style="margin:0">Marque os que você oferece. Depois é só ajustar preço e tempo.</p>
+    <div style="max-height:60vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;padding-right:6px">
+      ${Object.entries(CATALOGO).map(([cat, itens]) => `<fieldset style="border:0;padding:0;margin:0" class="stack">
+        <legend class="small gold" style="letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">${cat}</legend>
+        ${itens.map(([n, min, ic], i) => { const ja = tem.has(n.toLowerCase()); return `<label class="row small" style="gap:10px;flex-wrap:nowrap;min-height:34px;${ja ? 'opacity:.45' : ''}">
+          <input type="checkbox" data-cat="${e(cat)}" data-i="${i}" ${ja ? 'disabled' : ''} style="width:18px;height:18px;accent-color:#C9A45C">
+          <span class="gold" style="display:flex;transform:scale(.75)">${IC[ic]}</span><span style="flex:1">${e(n)}<span class="muted"> · ${min} min${ja ? ' · já tem' : ''}</span></span></label>`; }).join('')}
+      </fieldset>`).join('')}
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel">Cancelar</button><button class="btn btn-gold" value="ok">Adicionar selecionados</button></div>
+  </form>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  dlg.addEventListener('close', async () => {
+    const marcados = [...dlg.querySelectorAll('input[type=checkbox]:checked')].map((c) => [c.dataset.cat, CATALOGO[c.dataset.cat][Number(c.dataset.i)]]);
+    const ok = dlg.returnValue === 'ok'; dlg.remove();
+    if (!ok || !marcados.length) return;
+    try {
+      let ordem = P.servicos.length;
+      const novos = marcados.map(([cat, [nome, min, ic]]) => ({ barbearia_id: P.barb.id, nome, duracao_min: min, preco: 0, icone: ic, categoria: cat, ordem: ++ordem }));
+      const { data, error } = await sb.from('servicos').insert(novos).select();
+      if (error) throw error;
+      P.servicos.push(...data);
+      toast(`${data.length} ${data.length === 1 ? 'serviço adicionado' : 'serviços adicionados'}. Agora coloque os preços.`);
+      abaPersonalizar();
+    } catch (err) { erro(err); }
+  });
 }
 
 async function salvarBarb(mud) {

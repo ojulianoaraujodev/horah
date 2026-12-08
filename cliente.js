@@ -1,6 +1,6 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
-  iniciais, mascaraTel, soDigitos, waLink, IC, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
+  iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
 } from './lib.js';
 
 const S = {}; // estado da tela do cliente
@@ -9,19 +9,19 @@ const PASSO = 30; // minutos entre horários oferecidos
 export async function cliente(slug) {
   loading();
   const { data: barb, error } = await sb.from('barbearias')
-    .select('id,slug,nome,endereco,whatsapp,capa_url,logo_url,horarios,teste_ate,assinatura_ativa')
+    .select('id,slug,nome,endereco,whatsapp,capa_url,logo_url,horarios,teste_ate,assinatura_ativa,pago_ate')
     .eq('slug', slug).maybeSingle();
   if (error) throw error;
   if (!barb) { mount(`<div class="loading"><h2>Barbearia não encontrada</h2><p class="muted">Confira o link com a barbearia.</p></div>`); return; }
   document.title = barb.nome + ' · Agende seu horário';
   Object.assign(S, { barb, svc: null, pro: null, day: 0, time: null, ocup: [], flipped: false, ultimo: null, emailEnviado: false });
   const [{ data: servicos, error: e1 }, { data: pros, error: e2 }] = await Promise.all([
-    sb.from('servicos').select('id,nome,duracao_min,preco,imagem_url,icone').eq('barbearia_id', barb.id).eq('ativo', true).order('ordem').order('nome'),
+    sb.from('servicos').select('id,nome,duracao_min,preco,imagem_url,icone,categoria').eq('barbearia_id', barb.id).eq('ativo', true).order('ordem').order('nome'),
     sb.rpc('profissionais', { p_barbearia: barb.id })
   ]);
   if (e1) throw e1; if (e2) throw e2;
   S.servicos = servicos || []; S.pros = pros || [];
-  S.ativo = barb.assinatura_ativa || new Date(barb.teste_ate) > new Date();
+  S.ativo = new Date(barb.teste_ate) > new Date() || (barb.assinatura_ativa && (!barb.pago_ate || new Date(barb.pago_ate) > new Date()));
   await carregarUsuario();
   S.step = S.user ? (S.cli ? 'home' : 'perfil') : 'welcome';
   render();
@@ -43,7 +43,7 @@ function topo() {
   const dir = u
     ? `<button class="avatar" data-a="meus" aria-label="Meus horários">${fotoDoUsuario(u) ? `<img src="${e(fotoDoUsuario(u))}" alt="">` : e(iniciais(S.cli?.nome || nomeDoUsuario(u)))}</button>`
     : (S.step === 'welcome' ? '' : `<button class="btn btn-sm" data-a="welcome">Entrar</button>`);
-  return `<header class="top"><a class="wordmark" href="#/b/${e(S.barb.slug)}" data-a="home">Hora<span>H</span></a>${dir}</header>`;
+  return `<header class="top"><a class="wordmark" href="#/b/${e(S.barb.slug)}" data-a="home">Hora<span>H</span></a><div class="row" style="gap:8px">${botaoTema()}${dir}</div></header>`;
 }
 
 function poleDryer() {
@@ -54,7 +54,7 @@ function poleDryer() {
     <div class="spark" style="left:200px;top:190px;width:5px;height:5px;background:#C9A45C;animation-delay:-2.1s;transform:translateZ(40px)"></div>
     <div class="spark" style="left:90px;top:160px;width:3px;height:3px;background:#E2C27E;animation-delay:-3s;transform:translateZ(130px)"></div>
     <div class="ring" style="left:30px;bottom:10px;width:200px;height:200px;border:1px solid rgba(201,164,92,.6);box-shadow:0 0 40px rgba(201,164,92,.25)"></div>
-    <div class="ring" style="left:65px;bottom:45px;width:130px;height:130px;border:1px solid rgba(244,239,230,.25);animation-delay:-2.5s"></div>
+    <div class="ring" style="left:65px;bottom:45px;width:130px;height:130px;border:1px solid var(--line2);animation-delay:-2.5s"></div>
     <div style="position:absolute;left:118px;top:70px;width:140px;height:140px;transform:translateZ(90px) rotateZ(-10deg)">
       <div class="floaty" style="position:relative;width:140px;height:140px;animation-delay:-2.5s"><div class="blow">
         <div style="position:absolute;left:44px;top:38px;width:26px;height:82px;border-radius:10px 10px 12px 12px;background:linear-gradient(90deg,#9E978A,#F4EFE6 40%,#CFC8BA 70%,#8A8377);transform:rotate(-12deg);transform-origin:50% 0"></div>
@@ -142,20 +142,27 @@ function telaHome() {
     <div id="quick"></div>
     ${S.ativo ? '' : '<p class="err pad" style="margin-top:14px">A agenda online desta barbearia está pausada no momento.</p>'}
     <div class="sec-h"><h2>Escolha o serviço</h2><span class="small muted">1 de 3</span></div>
-    ${S.servicos.length ? `<div class="svc-grid">${S.servicos.map((s) => `
+    ${S.servicos.length ? `<div class="svc-grid stagger">${gruposCliente().map(([cat, lista], gi, arr) => (arr.length > 1 ? `<div class="eyebrow" style="grid-column:1/-1;padding:${gi ? '14px' : '0'} 4px 0">${e(cat)}</div>` : '') + lista.map((s) => `
       <button class="svc tilt ${S.svc === s.id ? 'on' : ''}" data-a="svc" data-id="${s.id}" aria-pressed="${S.svc === s.id}">
         <div class="img">${s.imagem_url ? `<img src="${e(s.imagem_url)}" alt="">` : `<div class="ic">${IC[s.icone] || IC.tesoura}</div>`}
           ${S.svc === s.id ? `<div class="check">${IC.check}</div>` : ''}</div>
         <div class="txt"><div class="nm">${e(s.nome)}</div><div class="mt">${s.duracao_min} min${Number(s.preco) > 0 ? ' · ' + money(s.preco) : ''}</div></div>
-      </button>`).join('')}</div>` : '<p class="pad muted">Esta barbearia ainda não cadastrou serviços.</p>'}
+      </button>`).join('')).join('')}</div>` : '<p class="pad muted">Esta barbearia ainda não cadastrou serviços.</p>'}
     <div class="cta-bar"><button class="btn btn-gold btn-lg btn-block" data-a="toPro" ${S.svc ? '' : 'disabled'}>${S.svc ? 'Continuar · ' + e(svcAtual().nome) : 'Escolha um serviço'}</button></div>
   </div>`;
+}
+
+function gruposCliente() {
+  const ordem = (c) => { const i = CATEGORIAS.indexOf(c); return i < 0 ? 99 : i; };
+  const mapa = new Map();
+  S.servicos.forEach((s) => { const c = s.categoria || 'Outros'; if (!mapa.has(c)) mapa.set(c, []); mapa.get(c).push(s); });
+  return [...mapa.entries()].sort((a, b) => ordem(a[0]) - ordem(b[0]));
 }
 
 function telaPro() {
   const s = svcAtual();
   const lista = [{ id: 'any', nome: 'Sem preferência', especialidade: 'O primeiro livre' }, ...S.pros];
-  return `<div class="step pad stack" style="gap:12px;padding-bottom:130px">
+  return `<div class="step pad stack stagger" style="gap:12px;padding-bottom:130px">
     <button class="back" data-a="home">← Voltar</button>
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:17px;font-weight:500">Com quem?</h2><span class="small muted">2 de 3</span></div>
     <div class="small muted">${e(s.nome)} · ${s.duracao_min} min${Number(s.preco) > 0 ? ' · ' + money(s.preco) : ''}</div>
@@ -174,14 +181,14 @@ function telaHora() {
   return `<div class="step pad stack" style="gap:14px;padding-bottom:40px">
     <button class="back" data-a="toPro">← Voltar</button>
     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:17px;font-weight:500">Quando?</h2><span class="small muted">3 de 3</span></div>
-    <div class="days">${dias.map((d, i) => {
+    <div class="days stagger">${dias.map((d, i) => {
       const fechado = !S.barb.horarios?.[String(d.getDay())];
       return `<button class="day tilt ${S.day === i ? 'on' : ''} ${fechado ? 'off' : ''}" data-a="day" data-i="${i}" aria-pressed="${S.day === i}" ${fechado ? 'aria-label="Fechado"' : ''}>
         <small>${i === 0 ? 'Hoje' : WD[d.getDay()]}</small><b>${d.getDate()}</b></button>`;
     }).join('')}</div>
     <div id="slots">${S.carregandoSlots ? '<div class="loading" style="min-height:120px"><div class="spin"></div></div>'
       : slots === null ? '<p class="muted">Fechado neste dia.</p>'
-      : slots.length ? `<div class="times">${slots.map((t) => `<button class="time ${S.time === t.label ? 'on' : ''}" data-a="time" data-t="${t.label}" aria-pressed="${S.time === t.label}">${t.label}</button>`).join('')}</div>`
+      : slots.length ? `<div class="times stagger">${slots.map((t) => `<button class="time ${S.time === t.label ? 'on' : ''}" data-a="time" data-t="${t.label}" aria-pressed="${S.time === t.label}">${t.label}</button>`).join('')}</div>`
       : '<p class="muted">Sem horários livres neste dia. Tente outro.</p>'}</div>
     <div class="card stack" style="margin-top:6px;border-color:rgba(201,164,92,.35)">
       <div class="small" style="color:var(--tx2)">${e(resumo())}</div>
@@ -235,7 +242,7 @@ function telaMeus() {
 
 function render() {
   const telas = { welcome: telaWelcome, email: telaEmail, perfil: telaPerfil, home: telaHome, pro: telaPro, hora: telaHora, ok: telaOk, meus: telaMeus };
-  mount(`<div class="phone">${topo()}${telas[S.step]()}</div>`);
+  mount(`${S.step === 'welcome' ? '' : figuras(8)}<div class="phone">${topo()}${telas[S.step]()}</div>`);
   if (S.step === 'welcome') tiltStage('stage', 'stageIn');
   if (S.step === 'home') { tiltStage('coverBox', 'cover'); proximoLivre(); }
   if (S.step === 'meus') carregarMeus();
@@ -362,6 +369,7 @@ async function confirmar(btn) {
   S.ultimo = { inicio: slot.ini.toISOString(), servico: s.nome, preco: s.preco, dur: s.duracao_min, pro: S.pros.find((p) => p.id === slot.pro)?.nome || '' };
   S.flipped = false; Object.assign(S, { svc: null, pro: null, time: null });
   go('ok');
+  setTimeout(celebrar, 350);
 }
 
 function linkAgenda(a) {

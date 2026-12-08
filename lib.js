@@ -93,6 +93,15 @@ export const IC = {
   mail: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   wa: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1-1.2 2 .8c-.3 1.3-1.2 2-2.5 1.8-3-.6-5.6-3.2-6.2-6.2C7.6 7.9 8.4 7 9.6 6.8l.8 2z"/></svg>',
   lock: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A45C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  pente: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v4H3z"/><path d="M5 11v7M8 11v7M11 11v7M14 11v7M17 11v7M20 11v5"/></svg>',
+  pincel: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12l-2 2c-1.5 1.5-1 4 1 6 1.2-1.6 3.4-1.4 4-3"/><path d="M17 7l3-3"/></svg>',
+  sobrancelha: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11c4-5 11-5.5 18-1"/><path d="M5 16c2.5-2 5-2.6 7.5-2.6S17 14 19 16"/><circle cx="12" cy="16.5" r="1.2"/></svg>',
+  cilios: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13c3-4 6.5-6 10-6s7 2 10 6c-3 3-6.5 5-10 5s-7-2-10-5z"/><circle cx="12" cy="12.5" r="2.8"/><path d="M12 7V4M7 8.2 5.5 5.6M17 8.2l1.5-2.6M3.6 10.6 1.5 9M20.4 10.6 22.5 9"/></svg>',
+  secador: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h10a4.5 4.5 0 0 1 0 9H3z"/><circle cx="7" cy="9.5" r="1.6"/><path d="M8 14l-1 7h3l1.2-7"/><path d="M19 7h3M19 10h2.5M19 13h3"/></svg>',
+  cachos: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12.5a1.5 1.5 0 1 1 1.5-1.5 3.5 3.5 0 1 1-3.5 3.5 5.5 5.5 0 1 1 5.5-5.5A7.5 7.5 0 1 1 8 16"/></svg>',
+  unhas: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="10" width="11" height="11" rx="2.5"/><path d="M9.5 10V7h5v3"/><path d="M10.5 7V3h3v4"/><path d="M9.5 14h5"/></svg>',
+  gota: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></svg>',
+  maquiagem: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 21h7v-9h-7z"/><path d="M8.5 12V8.5L15.5 4v8"/><path d="M8.5 15h7"/></svg>',
   raio: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9A45C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'
 };
 
@@ -108,3 +117,111 @@ export const PLANOS = {
   profissional: { nome: 'Profissional', preco: 99, limite: '7 ou mais profissionais' }
 };
 export const DIAS_TESTE = 14;
+
+export const ICONES = [['tesoura', 'Tesoura'], ['navalha', 'Navalha'], ['pente', 'Pente'], ['secador', 'Secador'], ['pincel', 'Pincel (cor)'],
+  ['cachos', 'Cachos'], ['gota', 'Gota (tratamento)'], ['sobrancelha', 'Sobrancelha'], ['cilios', 'Cílios'], ['unhas', 'Unhas'],
+  ['maquiagem', 'Maquiagem'], ['brilho', 'Brilho']];
+export const CATEGORIAS = ['Cabelo', 'Barba', 'Química e cor', 'Tratamentos', 'Sobrancelha', 'Cílios', 'Unhas', 'Estética', 'Outros'];
+// Lista pronta: [nome, minutos, ícone]
+export const CATALOGO = {
+  'Cabelo': [['Corte masculino', 45, 'tesoura'], ['Corte feminino', 60, 'tesoura'], ['Corte infantil', 30, 'tesoura'], ['Escova', 45, 'secador'], ['Penteado', 60, 'pente'], ['Lavagem', 20, 'gota']],
+  'Barba': [['Barba', 30, 'navalha'], ['Corte + Barba', 75, 'navalha'], ['Pigmentação de barba', 40, 'pincel'], ['Pezinho', 15, 'navalha']],
+  'Química e cor': [['Pintura / coloração', 120, 'pincel'], ['Luzes / mechas', 180, 'pincel'], ['Platinado', 180, 'pincel'], ['Progressiva', 180, 'secador'], ['Selagem', 120, 'secador'], ['Permanente', 150, 'cachos'], ['Relaxamento', 120, 'pente']],
+  'Tratamentos': [['Hidratação', 45, 'gota'], ['Nutrição', 60, 'gota'], ['Reconstrução', 60, 'gota'], ['Cronograma capilar', 60, 'gota'], ['Finalização de cachos', 60, 'cachos'], ['Corte para cachos', 90, 'cachos']],
+  'Sobrancelha': [['Design de sobrancelha', 30, 'sobrancelha'], ['Ajuste de sobrancelha', 15, 'sobrancelha'], ['Sobrancelha com henna', 45, 'sobrancelha'], ['Brow lamination', 60, 'sobrancelha'], ['Micropigmentação', 120, 'pincel']],
+  'Cílios': [['Extensão de cílios', 120, 'cilios'], ['Manutenção de cílios', 60, 'cilios'], ['Lash lifting', 60, 'cilios'], ['Remoção de cílios', 30, 'cilios']],
+  'Unhas': [['Manicure', 45, 'unhas'], ['Pedicure', 45, 'unhas'], ['Mão e pé', 90, 'unhas'], ['Esmaltação em gel', 60, 'unhas'], ['Alongamento de unhas', 150, 'unhas'], ['Manutenção do alongamento', 90, 'unhas'], ['Spa dos pés', 60, 'gota']],
+  'Estética': [['Maquiagem', 60, 'maquiagem'], ['Depilação', 30, 'brilho'], ['Limpeza de pele', 60, 'gota'], ['Dia da noiva', 240, 'brilho']]
+};
+
+// ---------- tema claro / escuro ----------
+const TEMA = 'horah_tema';
+export function temaAtual() { return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; }
+export function aplicarTema(t) {
+  document.documentElement.dataset.theme = t;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#F7F4EE' : '#0B0B0C';
+}
+export function iniciarTema() {
+  let t = null; try { t = localStorage.getItem(TEMA); } catch (_) {}
+  if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  aplicarTema(t);
+}
+const SOL = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const LUA = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+export function botaoTema() {
+  const claro = temaAtual() === 'light';
+  return `<button class="theme-btn" data-tema aria-label="${claro ? 'Usar tema escuro' : 'Usar tema claro'}" title="${claro ? 'Tema escuro' : 'Tema claro'}">${claro ? LUA : SOL}</button>`;
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-tema]'); if (!b) return;
+  const novo = temaAtual() === 'light' ? 'dark' : 'light';
+  aplicarTema(novo); try { localStorage.setItem(TEMA, novo); } catch (_) {}
+  document.querySelectorAll('[data-tema]').forEach((x) => { x.outerHTML = botaoTema(); });
+});
+
+// ---------- figuras 3D flutuando no fundo ----------
+const FIG_ICONES = ['tesoura', 'pente', 'secador', 'navalha', 'unhas', 'cilios', 'pincel', 'cachos', 'sobrancelha', 'maquiagem', 'gota', 'brilho'];
+export function figuras(qtd = 9) {
+  const r = (a, b) => a + Math.random() * (b - a);
+  const lista = [...Array(qtd)].map((_, i) => {
+    const ic = FIG_ICONES[i % FIG_ICONES.length];
+    return `<div class="fig" style="left:${r(2, 92).toFixed(1)}%;top:${r(4, 90).toFixed(1)}%;--d:${r(16, 30).toFixed(1)}s;--dl:-${r(0, 20).toFixed(1)}s;--sd:${r(12, 26).toFixed(1)}s;--s:${Math.round(r(30, 64))}px">${IC[ic]}</div>`;
+  }).join('');
+  return `<div class="figs" aria-hidden="true"><div class="orb" style="width:340px;height:340px;left:-80px;top:10%;background:var(--gold)"></div><div class="orb" style="width:280px;height:280px;right:-60px;bottom:8%;background:var(--gold2);animation-delay:-9s"></div><div class="layer">${lista}</div></div>`;
+}
+document.addEventListener('pointermove', (ev) => {
+  const l = document.querySelector('.figs .layer'); if (l) {
+    l.style.setProperty('--px', ((ev.clientX / innerWidth - 0.5) * -24).toFixed(1) + 'px');
+    l.style.setProperty('--py', ((ev.clientY / innerHeight - 0.5) * -24).toFixed(1) + 'px');
+  }
+  // cartões 3D seguem o mouse, com brilho
+  const t = ev.target.closest && ev.target.closest('.tilt');
+  if (t) {
+    const b = t.getBoundingClientRect();
+    const x = (ev.clientX - b.left) / b.width, y = (ev.clientY - b.top) / b.height;
+    t.style.setProperty('--ry', ((x - 0.5) * 16).toFixed(1) + 'deg');
+    t.style.setProperty('--rx', ((0.5 - y) * 12).toFixed(1) + 'deg');
+    t.style.setProperty('--gx', (x * 100).toFixed(0) + '%');
+    t.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
+  }
+}, { passive: true });
+
+// ---------- comemoração (confete dourado com figuras) ----------
+export function celebrar() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cores = ['#C9A45C', '#E2C27E', '#F4EFE6', '#8C6B2A'];
+  const icones = ['tesoura', 'pente', 'secador', 'brilho', 'unhas', 'cilios'];
+  for (let i = 0; i < 46; i++) {
+    const el = document.createElement('div');
+    el.className = 'confete';
+    const fig = i < 8;
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.color = cores[i % cores.length];
+    if (fig) { el.innerHTML = IC[icones[i % icones.length]]; el.style.width = el.style.height = '26px'; }
+    else { const s = 6 + Math.random() * 8; el.style.width = s + 'px'; el.style.height = s * (Math.random() > .5 ? 1 : .45) + 'px'; el.style.background = el.style.color; el.style.borderRadius = Math.random() > .5 ? '50%' : '2px'; }
+    document.body.appendChild(el);
+    const dx = (Math.random() - .5) * 220, dur = 1800 + Math.random() * 1600;
+    el.animate([
+      { transform: 'translate3d(0,0,0) rotateX(0) rotateY(0)', opacity: 1 },
+      { transform: `translate3d(${dx}px,${innerHeight + 60}px,0) rotateX(${720 + Math.random() * 720}deg) rotateY(${360 + Math.random() * 540}deg)`, opacity: .9 }
+    ], { duration: dur, delay: Math.random() * 350, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).onfinish = () => el.remove();
+  }
+}
+
+// ---------- números que sobem contando ----------
+export function contar(raiz = document) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  raiz.querySelectorAll('[data-contar]').forEach((el) => {
+    const txt = el.textContent.trim(), m = txt.match(/^(R\$\s?)?([\d.]+)(,\d+)?$/);
+    if (!m) return;
+    const alvo = Number(m[2].replace(/\./g, '')), pre = m[1] || '';
+    if (!alvo) return;
+    const t0 = performance.now(), dur = 900;
+    const passo = (t) => {
+      const p = Math.min(1, (t - t0) / dur), v = Math.round(alvo * (1 - Math.pow(1 - p, 3)));
+      el.textContent = pre + v.toLocaleString('pt-BR') + (p === 1 && m[3] ? m[3] : '');
+      if (p < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  });
+}
