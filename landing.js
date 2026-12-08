@@ -60,6 +60,6 @@ export function landing() {
           .map(([t, d], i) => `<div class="card tilt" style="padding:22px"><div style="font-family:var(--disp);font-size:28px;color:var(--gold)">${i + 1}</div><div style="margin-top:10px;font-size:16px;font-weight:600">${t}</div><div class="small muted" style="margin-top:6px;line-height:1.5">${d}</div></div>`).join('')}
       </div>
     </section>
-    <footer class="small muted" style="text-align:center">HoraH · agendamento para barbearias e salões</footer>
+    <footer class="small muted" style="text-align:center">HoraH · agendamento para barbearias e salões · <a href="politica.html">Política de Privacidade</a></footer>
   </div>`);
 }
