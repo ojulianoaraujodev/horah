@@ -1,5 +1,5 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612082059';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612082120';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -88,11 +88,11 @@ export const IC = {
   navalha: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 15 5l4 4-9 9H5z"/><path d="M10 18l3 3M15 5l2-2 4 4-2 2"/></svg>',
   brilho: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
   check: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
-  ok: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A45C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  ok: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
   google: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12h8"/></svg>',
   mail: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   wa: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1-1.2 2 .8c-.3 1.3-1.2 2-2.5 1.8-3-.6-5.6-3.2-6.2-6.2C7.6 7.9 8.4 7 9.6 6.8l.8 2z"/></svg>',
-  lock: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A45C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  lock: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--gold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
   pente: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v4H3z"/><path d="M5 11v7M8 11v7M11 11v7M14 11v7M17 11v7M20 11v5"/></svg>',
   pincel: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12l-2 2c-1.5 1.5-1 4 1 6 1.2-1.6 3.4-1.4 4-3"/><path d="M17 7l3-3"/></svg>',
   sobrancelha: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11c4-5 11-5.5 18-1"/><path d="M5 16c2.5-2 5-2.6 7.5-2.6S17 14 19 16"/><circle cx="12" cy="16.5" r="1.2"/></svg>',
@@ -102,7 +102,7 @@ export const IC = {
   unhas: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="10" width="11" height="11" rx="2.5"/><path d="M9.5 10V7h5v3"/><path d="M10.5 7V3h3v4"/><path d="M9.5 14h5"/></svg>',
   gota: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></svg>',
   maquiagem: '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 21h7v-9h-7z"/><path d="M8.5 12V8.5L15.5 4v8"/><path d="M8.5 15h7"/></svg>',
-  raio: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9A45C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'
+  raio: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'
 };
 
 export const PERMS = [
@@ -226,4 +226,28 @@ export function contar(raiz = document) {
   });
 }
 
-export const VERSAO = '202612082059';
+// ---------- cor da marca de cada barbearia ----------
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const rgbHex = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const misturar = (c, alvo, t) => c.map((v, i) => v + (alvo[i] - v) * t);
+const luz = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const contraste = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+export const CORES_MARCA = ['#C9A45C', '#D4AF37', '#E8664A', '#E25C8A', '#B07CE8', '#4F8CF7', '#2FB5A5', '#5FB04F', '#F2F2F2'];
+export function aplicarMarca(hex) {
+  const r = document.documentElement;
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex) || hex.toUpperCase() === '#C9A45C') { r.removeAttribute('data-marca'); return; }
+  let c = hexRgb(hex);
+  const fundoEsc = [11, 11, 12], fundoCl = [247, 244, 238];
+  let d = c; for (let i = 0; i < 8 && contraste(d, fundoEsc) < 4.5; i++) d = misturar(d, [255, 255, 255], .15);   // legível no escuro
+  let l = c; for (let i = 0; i < 8 && contraste(l, fundoCl) < 4.5; i++) l = misturar(l, [0, 0, 0], .15);         // legível no claro
+  const tinta = (x) => (contraste(x, [11, 11, 12]) >= contraste(x, [255, 255, 255]) ? '#0B0B0C' : '#FFFFFF');
+  const s = r.style;
+  s.setProperty('--m-d', rgbHex(d)); s.setProperty('--m-d2', rgbHex(misturar(d, [255, 255, 255], .25)));
+  s.setProperty('--m-l', rgbHex(l)); s.setProperty('--m-l2', rgbHex(misturar(l, [0, 0, 0], .2)));
+  s.setProperty('--m-bg', `rgba(${d.map(Math.round).join(',')},.14)`); s.setProperty('--m-bgl', `rgba(${l.map(Math.round).join(',')},.12)`);
+  s.setProperty('--m-ink', tinta(d)); s.setProperty('--m-inkl', tinta(l));
+  r.setAttribute('data-marca', '');
+}
+export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
+
+export const VERSAO = '202612082120';

@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos } from './lib.js?v=202612082059';
+import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, aplicarMarca } from './lib.js?v=202612082120';
 
 export const BARB_KEY = 'horah_barb';
 
@@ -9,7 +9,7 @@ function ladoEsquerdo() {
       <div class="hover"><div class="iso">
         <div class="c1" style="background:var(--card);border:1px solid var(--line);transform:translateZ(0);box-shadow:0 40px 60px var(--shadow)"><div class="small muted">Faturamento do dia</div><div style="margin-top:10px;font-family:var(--disp);font-size:26px">R$ ••••</div></div>
         <div class="c2" style="background:var(--card2);border:1px solid var(--line2);transform:translateZ(60px)"><div class="small muted">Equipe</div><div class="row" style="margin-top:12px;gap:8px">${['RA', 'DI', 'CA'].map((x) => `<div class="avatar" style="width:38px;height:38px;font-size:11px">${x}</div>`).join('')}</div></div>
-        <div class="c3" style="background:var(--paper);color:#0B0B0C;transform:translateZ(120px);box-shadow:0 0 0 1px rgba(201,164,92,.6)"><div class="small" style="color:#5E584E">Próximo cliente</div><div style="margin-top:8px;font-family:var(--disp);font-size:30px;font-weight:700">14:15</div><div style="margin-top:4px;font-size:14px">Corte</div></div>
+        <div class="c3" style="background:var(--paper);color:#0B0B0C;transform:translateZ(120px);box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent)"><div class="small" style="color:#5E584E">Próximo cliente</div><div style="margin-top:8px;font-family:var(--disp);font-size:30px;font-weight:700">14:15</div><div style="margin-top:4px;font-size:14px">Corte</div></div>
       </div></div>
     </div>
     <p class="muted" style="margin:0;max-width:420px;line-height:1.55">Agenda, equipe, clientes e caixa da sua barbearia ou salão num lugar só. Cada pessoa vê só o que o papel dela permite.</p>
@@ -49,6 +49,7 @@ function bindLogin() {
 }
 
 export async function entrar() {
+  aplicarMarca(null);
   document.title = 'HoraH · Área do negócio';
   loading();
   const u = await usuario();
@@ -95,6 +96,7 @@ function escolher(id) {
 }
 
 export async function criar(planoInicial) {
+  aplicarMarca(null);
   document.title = 'HoraH · Criar minha barbearia';
   loading();
   const u = await usuario();
@@ -117,7 +119,7 @@ export async function criar(planoInicial) {
         <span class="small muted">Só letras minúsculas, números e hífen.</span></div>
       <div class="field"><label for="cw">WhatsApp da barbearia</label><input class="inp" id="cw" type="tel" placeholder="(00) 0 0000-0000" inputmode="tel"></div>
       <fieldset class="stack" style="border:0;padding:0;margin:0;gap:10px"><legend class="small" style="color:var(--tx2);margin-bottom:8px">Plano depois do teste</legend>
-        ${Object.entries(PLANOS).map(([id, p]) => `<label class="pro" style="cursor:pointer"><input type="radio" name="plano" value="${id}" ${id === plano ? 'checked' : ''} style="accent-color:#C9A45C;width:20px;height:20px">
+        ${Object.entries(PLANOS).map(([id, p]) => `<label class="pro" style="cursor:pointer"><input type="radio" name="plano" value="${id}" ${id === plano ? 'checked' : ''} style="accent-color:var(--gold);width:20px;height:20px">
           <div style="flex:1"><div style="font-weight:600">${p.nome} · R$ ${p.preco}/mês</div><div class="small muted">${p.limite}</div></div></label>`).join('')}
       </fieldset>
       <button class="btn btn-gold btn-lg" type="submit">Criar e abrir o painel</button>

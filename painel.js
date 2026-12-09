@@ -1,8 +1,8 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
-  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar
-} from './lib.js?v=202612082059';
-import { BARB_KEY } from './negocio.js?v=202612082059';
+  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA
+} from './lib.js?v=202612082120';
+import { BARB_KEY } from './negocio.js?v=202612082120';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -18,6 +18,7 @@ export async function painel() {
   if (!minha) { location.hash = '#/entrar'; return; }
   P.user = u;
   await recarregarBase(minha.id);
+  aplicarMarca(P.barb.cor);
   if (!podeTab(P.tab)) P.tab = 'agenda';
   desenhar();
 }
@@ -103,6 +104,11 @@ function faixaDoDia(d) {
   return [8 * 60, 20 * 60];
 }
 
+function minutosNoDia(t, dia) {
+  const diff = (t - dia) / 60000;
+  return Math.max(0, Math.min(24 * 60, diff));
+}
+
 async function abaAgenda() {
   const d = P.dia, de = d.toISOString(), ate = addDays(d, 1).toISOString();
   const { data, error } = await sb.from('agendamentos')
@@ -110,6 +116,8 @@ async function abaAgenda() {
     .eq('barbearia_id', P.barb.id).gte('inicio', de).lt('inicio', ate).neq('status', 'cancelado').order('inicio');
   if (error) throw error;
   P.ags = data || [];
+  const { data: bl } = await sb.from('bloqueios').select('id,profissional_id,inicio,fim,motivo').eq('barbearia_id', P.barb.id).lt('inicio', ate).gt('fim', de);
+  P.bloqs = bl || [];
   desenharAgenda();
 }
 
@@ -138,7 +146,7 @@ function desenharAgenda() {
         <input type="date" class="inp" id="diaPick" style="height:40px;width:auto" value="${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}" aria-label="Escolher dia">
         <span style="font-weight:600">${e(dataLonga(d).replace(/^./, (c) => c.toUpperCase()))}</span>
       </div>
-      ${podeNovo ? '<button class="btn btn-gold btn-sm" data-a="novo">+ Novo horário</button>' : ''}
+      <div class="row" style="gap:8px">${edit ? '<button class="btn btn-sm" data-a="bloquear">Bloquear período</button>' : ''}${podeNovo ? '<button class="btn btn-gold btn-sm" data-a="novo">+ Novo horário</button>' : ''}</div>
     </div>
     <div class="kpis stagger">${kpis.map(([l, v], i) => `<div class="kpi tilt"><div class="small muted">${l}</div><div class="v" data-contar ${i === 2 ? 'style="color:var(--gold)"' : ''}>${v}</div></div>`).join('')}</div>
     ${sel ? detalhe(sel) : ''}
@@ -154,6 +162,11 @@ function desenharAgenda() {
             const h = ((af - ai) / 1800000) * ROW;
             return `<div class="ap ${a.status}" role="button" tabindex="0" data-ap="${a.id}" draggable="${edit}" style="top:${top + 2}px;height:${Math.max(h - 4, 26)}px">
               ${h < 46 ? `<b class="one">${hhmm(ai)} · ${e(a.clientes?.nome || 'Cliente')} · ${e(a.servico_nome)}</b>` : `<b>${hhmm(ai)} · ${e(a.clientes?.nome || 'Cliente')}</b><span>${e(a.servico_nome)}${a.status !== 'marcado' ? ' · ' + e(a.status) : ''}</span>`}</div>`;
+          }).join('')}
+          ${P.barb.pausa ? (() => { const a = Math.max(ini, toMin(P.barb.pausa.inicio)), b = Math.min(fim, toMin(P.barb.pausa.fim)); return b > a ? `<div class="pausa-band" style="top:${((a - ini) / 30) * ROW}px;height:${((b - a) / 30) * ROW}px" title="Pausa"></div>` : ''; })() : ''}
+          ${(P.bloqs || []).filter((k) => !k.profissional_id || k.profissional_id === p.id).map((k) => {
+            const bi = Math.max(ini, minutosNoDia(new Date(k.inicio), d)), bf = Math.min(fim, minutosNoDia(new Date(k.fim), d));
+            return bf > bi ? `<div class="bloq" style="top:${((bi - ini) / 30) * ROW + 2}px;height:${Math.max(((bf - bi) / 30) * ROW - 4, 22)}px">${IC.lock} ${e(k.motivo || 'Bloqueado')}</div>` : '';
           }).join('')}
           ${sameDay(d, agora) && nowMin >= ini && nowMin <= fim ? `<div class="nowline" style="top:${((nowMin - ini) / 30) * ROW}px"></div>` : ''}
         </div></div>`).join('')}
@@ -176,6 +189,7 @@ function desenharAgenda() {
       if (a === 'status') { if (b.dataset.s === 'concluido') abrirPagamento(P.ags.find((x) => x.id === b.dataset.id)); else await mudarStatus(b.dataset.id, b.dataset.s); }
       if (a === 'wa') { const msg = $('#wamsg').value; window.open(waLink(b.dataset.tel, msg), '_blank', 'noopener'); }
       if (a === 'novo') novoHorario();
+      if (a === 'bloquear') novoBloqueio(() => abaAgenda().catch(erro), P.dia);
     } catch (err) { erro(err); }
   };
   if (!edit) return;
@@ -484,7 +498,7 @@ function abrirPagamento(a) {
     <p class="small muted" style="margin:0">${e(a.servico_nome)} · ${e(a.clientes?.nome || 'Cliente')}</p>
     <div class="field"><label for="pv">Valor recebido (R$)</label><input class="inp" id="pv" type="number" min="0" step="0.01" required value="${Number(a.preco || 0)}" inputmode="decimal"></div>
     <div class="field"><span class="small" style="color:var(--tx2)">Forma de pagamento</span>
-      <div class="row" style="gap:8px">${Object.entries(FORMAS).map(([k, v], i) => `<label class="btn btn-sm" style="cursor:pointer"><input type="radio" name="pf" value="${k}" ${i === 0 ? 'checked' : ''} style="accent-color:#C9A45C">${v}</label>`).join('')}</div></div>
+      <div class="row" style="gap:8px">${Object.entries(FORMAS).map(([k, v], i) => `<label class="btn btn-sm" style="cursor:pointer"><input type="radio" name="pf" value="${k}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--gold)">${v}</label>`).join('')}</div></div>
     <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-gold" value="ok">Concluir e registrar</button></div>
   </form>`;
   document.body.appendChild(dlg); dlg.showModal();
@@ -511,12 +525,13 @@ async function abaEquipe() {
   $('#tab').innerHTML = `<div class="step stack" style="gap:18px">
     <div class="card stack" style="gap:4px">
       ${P.membros.map((m) => `<div class="list-row" style="flex-wrap:wrap">
-        <div class="avatar" style="width:42px;height:42px;font-size:12px">${e(iniciais(m.nome))}</div>
+        <div class="avatar" style="width:42px;height:42px;font-size:12px">${m.foto_url ? `<img src="${e(m.foto_url)}" alt="">` : e(iniciais(m.nome))}</div>
         <div style="flex:1 1 180px;min-width:0"><div style="font-weight:600">${e(m.nome)} ${m.user_id ? '' : '<span class="pill" style="background:rgba(244,239,230,.08);color:var(--tx3)">convite pendente</span>'}</div><div class="small muted">${e(m.email)}</div></div>
         ${m.papel === 'dono' ? '<span class="pill">Dono</span>' : `<select class="inp" data-papel="${m.id}" style="width:auto;height:40px" aria-label="Papel de ${e(m.nome)}">${['admin', 'barbeiro', 'recepcao'].map((p) => `<option value="${p}" ${m.papel === p ? 'selected' : ''}>${PAPEIS[p]}</option>`).join('')}</select>`}
         <input class="inp" data-esp="${m.id}" value="${e(m.especialidade || '')}" placeholder="Especialidade" style="width:180px;height:40px" aria-label="Especialidade de ${e(m.nome)}">
         ${can('caixa') && m.atende ? `<label class="row small" style="gap:6px;flex-wrap:nowrap">Comissão <input class="inp" data-com="${m.id}" type="number" min="0" max="100" step="1" value="${Number(m.comissao_pct || 0)}" style="width:76px;height:40px" aria-label="Comissão de ${e(m.nome)} em porcentagem">%</label>` : ''}
         <label class="row small" style="gap:6px;flex-wrap:nowrap"><button type="button" class="sw" role="switch" aria-checked="${m.atende}" data-atende="${m.id}" aria-label="${e(m.nome)} atende na agenda"><span></span></button>Atende</label>
+        ${m.atende ? `<button class="btn btn-sm" data-perfil="${m.id}">Perfil e agenda</button>` : ''}
         ${m.papel !== 'dono' ? `<button class="btn btn-sm btn-ghost" data-remover="${m.id}">Remover</button>` : ''}
       </div>`).join('')}
       <div class="small muted" style="padding-top:8px">Profissionais na agenda: ${ativos}${limite ? ' de ' + limite + ' do plano Essencial' : ' (plano Profissional, sem limite)'}.</div>
@@ -527,7 +542,7 @@ async function abaEquipe() {
         <div class="field" style="flex:1 1 160px"><label for="cvn">Nome</label><input class="inp" id="cvn" required></div>
         <div class="field" style="flex:1 1 200px"><label for="cve">E-mail (o mesmo do Google dela)</label><input class="inp" id="cve" type="email" required></div>
         <div class="field" style="flex:0 1 160px"><label for="cvp">Papel</label><select class="inp" id="cvp"><option value="barbeiro">Barbeiro</option><option value="recepcao">Recepção</option><option value="admin">Administrador</option></select></div>
-        <label class="row small" style="gap:6px;height:48px"><input type="checkbox" id="cva" checked style="width:20px;height:20px;accent-color:#C9A45C">Atende na agenda</label>
+        <label class="row small" style="gap:6px;height:48px"><input type="checkbox" id="cva" checked style="width:20px;height:20px;accent-color:var(--gold)">Atende na agenda</label>
         <button class="btn btn-gold">Convidar</button>
       </div>
       <div class="small muted">A pessoa entra em <b style="color:var(--tx)">${e(location.host)}/#/entrar</b> com esse e-mail e já cai no painel com o papel escolhido.</div>
@@ -558,6 +573,8 @@ async function abaEquipe() {
         if (error) throw error;
         m.atende = !m.atende; abaEquipe();
       }
+      const pf = ev.target.closest('[data-perfil]');
+      if (pf) return perfilPro(P.membros.find((x) => x.id === pf.dataset.perfil));
       const rm = ev.target.closest('[data-remover]');
       if (rm) {
         const m = P.membros.find((x) => x.id === rm.dataset.remover);
@@ -590,6 +607,50 @@ async function abaEquipe() {
   };
 }
 
+function perfilPro(m) {
+  const pr = m.horarios != null, soAlguns = Array.isArray(m.servicos);
+  const dlg = document.createElement('dialog');
+  dlg.style.maxWidth = '640px';
+  dlg.innerHTML = `<form method="dialog" class="stack" style="gap:14px">
+    <div class="row" style="gap:14px;flex-wrap:nowrap">
+      <label class="avatar" style="width:72px;height:72px;font-size:18px;cursor:pointer;flex-shrink:0" title="Trocar foto">${m.foto_url ? `<img src="${e(m.foto_url)}" alt="">` : e(iniciais(m.nome))}<input type="file" accept="image/*" class="sr" id="ppFoto"></label>
+      <div><h2 style="font-size:20px">${e(m.nome)}</h2><div class="small muted">Toque na foto para trocar. Ela aparece para os clientes na hora de escolher o profissional.</div></div>
+    </div>
+    <div class="field"><label for="ppBio">Apresentação curta</label><textarea class="inp" id="ppBio" maxlength="200" placeholder="Ex.: Especialista em degradê e barba desenhada. 8 anos de experiência.">${e(m.bio || '')}</textarea></div>
+    <div class="card stack" style="gap:8px">
+      <label class="row" style="gap:10px"><input type="checkbox" id="ppHor" ${pr ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)"><span style="font-weight:600">Horário próprio</span><span class="small muted">(senão, usa o da barbearia)</span></label>
+      <div id="ppHorBox" style="${pr ? '' : 'display:none'}" class="stack">${horariosCampos(m.horarios || P.barb.horarios, 'p')}</div>
+    </div>
+    <div class="card stack" style="gap:8px">
+      <label class="row" style="gap:10px"><input type="checkbox" id="ppSv" ${soAlguns ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)"><span style="font-weight:600">Faz só alguns serviços</span><span class="small muted">(senão, faz todos)</span></label>
+      <div id="ppSvBox" class="chips" style="${soAlguns ? '' : 'display:none'}">${P.servicos.map((sv) => `<label class="chip ${!soAlguns || m.servicos.includes(sv.id) ? 'on' : ''}" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" value="${sv.id}" ${!soAlguns || m.servicos.includes(sv.id) ? 'checked' : ''} class="sr">${e(sv.nome)}</label>`).join('')}</div>
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-gold" value="ok">Salvar</button></div>
+  </form>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  let foto = m.foto_url;
+  $('#ppHor', dlg).onchange = (ev) => ($('#ppHorBox', dlg).style.display = ev.target.checked ? '' : 'none');
+  $('#ppSv', dlg).onchange = (ev) => ($('#ppSvBox', dlg).style.display = ev.target.checked ? '' : 'none');
+  $('#ppSvBox', dlg).onchange = (ev) => ev.target.closest('.chip')?.classList.toggle('on', ev.target.checked);
+  $('#ppFoto', dlg).onchange = async (ev) => {
+    try { toast('Enviando foto…'); foto = await enviarImagem(ev.target.files[0]); ev.target.closest('label').innerHTML = `<img src="${e(foto)}" alt="">` + ev.target.outerHTML; } catch (err) { erro(err); }
+  };
+  dlg.addEventListener('close', async () => {
+    if (dlg.returnValue !== 'ok') return dlg.remove();
+    try {
+      const mud = { bio: $('#ppBio', dlg).value.trim() || null, foto_url: foto || null };
+      mud.horarios = $('#ppHor', dlg).checked ? lerHorarios(dlg, 'p') : null;
+      if ($('#ppSv', dlg).checked) {
+        mud.servicos = [...dlg.querySelectorAll('#ppSvBox input:checked')].map((x) => x.value);
+        if (!mud.servicos.length) throw new Error('Marque pelo menos um serviço.');
+      } else mud.servicos = null;
+      const { error } = await sb.from('membros').update(mud).eq('id', m.id);
+      if (error) throw error;
+      Object.assign(m, mud); dlg.remove(); toast('Perfil salvo.'); abaEquipe();
+    } catch (err) { erro(err); dlg.returnValue = ''; dlg.showModal(); }
+  }, { once: false });
+}
+
 // =====================================================================
 // PERSONALIZAÇÃO
 // =====================================================================
@@ -603,32 +664,151 @@ async function enviarImagem(file) {
   return sb.storage.from('imagens').getPublicUrl(caminho).data.publicUrl;
 }
 
+const DIAS_NOME = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
+const CENAS = [['barbearia', 'Barbearia', 'Poste e secador'], ['salao', 'Salão de beleza', 'Secador e escova'], ['unhas', 'Unhas', 'Esmalte e lixa'], ['estetica', 'Estética e maquiagem', 'Pincel e batom']];
+const REGRAS_OPC = {
+  antecedencia_min: ['Antecedência mínima para agendar', [[0, 'Sem mínimo'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [180, '3 horas'], [720, '12 horas'], [1440, '1 dia']]],
+  dias_max: ['Até quantos dias à frente', [[7, '7 dias'], [15, '15 dias'], [30, '30 dias'], [60, '60 dias'], [90, '90 dias']]],
+  intervalo_min: ['Intervalo entre clientes', [[0, 'Sem intervalo'], [5, '5 minutos'], [10, '10 minutos'], [15, '15 minutos'], [20, '20 minutos'], [30, '30 minutos']]],
+  cancelar_ate_horas: ['Cliente pode cancelar até', [[0, 'A qualquer momento'], [1, '1 hora antes'], [2, '2 horas antes'], [3, '3 horas antes'], [6, '6 horas antes'], [12, '12 horas antes'], [24, '24 horas antes']]]
+};
+P.sub = P.sub || null;
+
+function horariosCampos(hs, pref) {
+  return ORDEM_DIAS.map((d) => { const h = hs?.[String(d)]; return `<div class="row" style="gap:10px;flex-wrap:nowrap">
+    <label class="row small" style="gap:8px;width:110px;flex-wrap:nowrap"><input type="checkbox" data-${pref}aberto="${d}" ${h ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)">${DIAS_NOME[d]}</label>
+    <input class="inp" type="time" data-${pref}abre="${d}" value="${h ? h[0] : '09:00'}" style="height:40px" aria-label="${DIAS_NOME[d]} abre">
+    <span class="muted small">às</span>
+    <input class="inp" type="time" data-${pref}fecha="${d}" value="${h ? h[1] : '19:00'}" style="height:40px" aria-label="${DIAS_NOME[d]} fecha"></div>`; }).join('');
+}
+function lerHorarios(raiz, pref) {
+  const out = {};
+  for (let d = 0; d < 7; d++) {
+    const aberto = $(`[data-${pref}aberto="${d}"]`, raiz).checked, a = $(`[data-${pref}abre="${d}"]`, raiz).value, f = $(`[data-${pref}fecha="${d}"]`, raiz).value;
+    if (aberto && toMin(f) <= toMin(a)) throw new Error(`${DIAS_NOME[d]}: o horário de fechar precisa ser depois do de abrir.`);
+    out[String(d)] = aberto ? [a, f] : null;
+  }
+  return out;
+}
+
 async function abaPersonalizar() {
-  const b = P.barb, dono = P.papel === 'dono';
-  const ordemDias = [1, 2, 3, 4, 5, 6, 0];
-  $('#tab').innerHTML = `<div class="step row" style="align-items:flex-start;gap:18px">
-    ${can('personalizar') ? `<form id="fBarb" class="stack" style="flex:1 1 360px;min-width:0;gap:14px">
-      <div class="cover tilt" style="height:200px">${b.capa_url ? `<img src="${e(b.capa_url)}" alt="">` : '<div class="stripes"></div>'}
-        <div class="info row" style="justify-content:space-between;transform:none"><div><div class="small muted">Foto de capa</div><div style="font-weight:600">${b.capa_url ? 'Trocar a foto' : 'Envie uma foto da barbearia'}</div></div>
-        <label class="btn btn-light btn-sm" style="cursor:pointer">Escolher foto<input type="file" accept="image/*" id="capaFile" class="sr"></label></div></div>
+  const subs = [
+    ['identidade', 'Identidade', can('personalizar')], ['agenda', 'Agenda e regras', can('personalizar')],
+    ['servicos', 'Serviços', can('servicos')], ['galeria', 'Galeria', can('personalizar')], ['folgas', 'Folgas e bloqueios', can('editar_agenda')]
+  ].filter((x) => x[2]);
+  if (!subs.some((x) => x[0] === P.sub)) P.sub = subs[0]?.[0];
+  const corpo = { identidade: subIdentidade, agenda: subAgenda, servicos: subServicos, galeria: subGaleria, folgas: subFolgas }[P.sub];
+  $('#tab').innerHTML = `<div class="stack" style="gap:18px">
+    <div class="chips">${subs.map(([k, l]) => `<button class="chip ${P.sub === k ? 'on' : ''}" data-sub="${k}">${l}</button>`).join('')}</div>
+    <div id="subtab"><div class="loading" style="min-height:160px"><div class="spin"></div></div></div>
+  </div>`;
+  $('#tab').querySelectorAll('[data-sub]').forEach((b) => (b.onclick = () => { P.sub = b.dataset.sub; abaPersonalizar(); }));
+  await corpo();
+}
+
+// ---------- Identidade ----------
+function subIdentidade() {
+  const b = P.barb, dono = P.papel === 'dono', cor = (b.cor || '#C9A45C').toUpperCase();
+  $('#subtab').innerHTML = `<form id="fIdent" class="step row" style="align-items:flex-start;gap:18px">
+    <div class="stack" style="flex:1 1 360px;min-width:0;gap:14px">
+      <div class="cover tilt" style="height:190px">${b.capa_url ? `<img src="${e(b.capa_url)}" alt="">` : '<div class="stripes"></div>'}
+        <div class="info row" style="justify-content:space-between;transform:none"><div><div class="small muted">Foto de capa</div><div style="font-weight:600">${b.capa_url ? 'Trocar a foto' : 'Envie uma foto do espaço'}</div></div>
+        <label class="btn btn-light btn-sm" style="cursor:pointer">Escolher foto<input type="file" accept="image/*" data-up="capa_url" class="sr"></label></div></div>
+      <div class="card row" style="gap:14px;flex-wrap:nowrap">
+        <div class="thumb" style="width:64px;height:64px;border-radius:18px">${b.logo_url ? `<img src="${e(b.logo_url)}" alt="Logo">` : `<span class="wordmark" style="font-size:14px">Hora<span>H</span></span>`}</div>
+        <div style="flex:1"><div style="font-weight:600">Logo</div><div class="small muted">Aparece no topo do app dos seus clientes. De preferência quadrada, com fundo transparente.</div></div>
+        <div class="stack" style="gap:6px"><label class="btn btn-sm" style="cursor:pointer">Enviar<input type="file" accept="image/*" data-up="logo_url" class="sr"></label>${b.logo_url ? '<button type="button" class="btn btn-sm btn-ghost" data-semlogo>Remover</button>' : ''}</div>
+      </div>
+      <div class="card stack" style="gap:12px">
+        <div style="font-weight:600">Cor da marca</div>
+        <div class="row" style="gap:10px">${CORES_MARCA.map((c) => `<button type="button" class="swatch ${c === cor ? 'on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}
+          <label class="row small" style="gap:8px">Outra <input type="color" id="corLivre" value="${cor}" style="width:44px;height:36px;border:0;background:transparent;padding:0"></label></div>
+        <div class="small muted">Os botões e destaques do app dos clientes e do painel passam a usar essa cor. O sistema ajusta o tom para ficar legível no tema claro e no escuro.</div>
+      </div>
+      <div class="card stack" style="gap:12px">
+        <div style="font-weight:600">Animação de boas-vindas</div>
+        <div class="grid2">${CENAS.map(([k, l, d]) => `<label class="pro" style="cursor:pointer;padding:12px"><input type="radio" name="cena" value="${k}" ${b.cena === k ? 'checked' : ''} style="accent-color:var(--gold);width:18px;height:18px"><div><div style="font-weight:600;font-size:14px">${l}</div><div class="small muted">${d}</div></div></label>`).join('')}</div>
+        <div class="field"><label for="tp">Tema do app dos clientes</label><select class="inp" id="tp">${[['auto', 'Seguir o celular do cliente'], ['dark', 'Sempre escuro'], ['light', 'Sempre claro']].map(([v, l]) => `<option value="${v}" ${b.tema_padrao === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="small muted">O cliente ainda pode trocar no botão de sol/lua.</span></div>
+      </div>
+    </div>
+    <div class="stack" style="flex:1 1 360px;min-width:0;gap:14px">
       <div class="card stack" style="gap:12px">
         <div class="field"><label for="bn">Nome</label><input class="inp" id="bn" value="${e(b.nome)}" required maxlength="80"></div>
+        <div class="field"><label for="bv">Mensagem de boas-vindas</label><textarea class="inp" id="bv" maxlength="280" placeholder="Ex.: Bem-vindo! Aqui o café é por nossa conta ☕">${e(b.boas_vindas || '')}</textarea></div>
         <div class="field"><label for="be">Endereço</label><input class="inp" id="be" value="${e(b.endereco || '')}" placeholder="Rua, número, bairro"></div>
-        <div class="field"><label for="bw">WhatsApp da barbearia</label><input class="inp" id="bw" type="tel" value="${e(b.whatsapp || '')}" placeholder="(00) 0 0000-0000"></div>
-      </div>
-      <div class="card stack" style="gap:8px"><div style="font-weight:600">Horário de funcionamento</div>
-        ${ordemDias.map((d) => { const h = b.horarios?.[String(d)]; return `<div class="row" style="gap:10px;flex-wrap:nowrap">
-          <label class="row small" style="gap:8px;width:120px;flex-wrap:nowrap"><input type="checkbox" data-aberto="${d}" ${h ? 'checked' : ''} style="width:18px;height:18px;accent-color:#C9A45C">${['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][d]}</label>
-          <input class="inp" type="time" data-abre="${d}" value="${h ? h[0] : '09:00'}" style="height:40px" aria-label="Abre">
-          <span class="muted small">às</span>
-          <input class="inp" type="time" data-fecha="${d}" value="${h ? h[1] : '19:00'}" style="height:40px" aria-label="Fecha"></div>`; }).join('')}
+        <div class="field"><label for="bm">Link do Google Maps (para "Como chegar")</label><input class="inp" id="bm" type="url" value="${e(b.maps_url || '')}" placeholder="https://maps.app.goo.gl/..."></div>
+        <div class="grid2">
+          <div class="field"><label for="bw">WhatsApp</label><input class="inp" id="bw" type="tel" value="${e(b.whatsapp || '')}" placeholder="(00) 0 0000-0000"></div>
+          <div class="field"><label for="bi">Instagram</label><input class="inp" id="bi" value="${e(b.instagram || '')}" placeholder="@suabarbearia"></div>
+        </div>
       </div>
       ${dono ? `<div class="card stack" style="gap:10px"><div style="font-weight:600">Plano</div>
-        ${Object.entries(PLANOS).map(([id, p]) => `<label class="row small" style="gap:10px"><input type="radio" name="plano" value="${id}" ${b.plano === id ? 'checked' : ''} style="width:18px;height:18px;accent-color:#C9A45C">${p.nome} · R$ ${p.preco}/mês · ${p.limite}</label>`).join('')}
+        ${Object.entries(PLANOS).map(([id, p]) => `<label class="row small" style="gap:10px"><input type="radio" name="plano" value="${id}" ${b.plano === id ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)">${p.nome} · R$ ${p.preco}/mês · ${p.limite}</label>`).join('')}
       </div>` : ''}
-      <button class="btn btn-gold btn-lg">Salvar alterações</button>
-    </form>` : ''}
-    ${can('servicos') ? `<div class="card stack" style="flex:2 1 520px;min-width:0;gap:6px">
+      <button class="btn btn-gold btn-lg">Salvar identidade</button>
+    </div>
+  </form>`;
+  const f = $('#fIdent');
+  let corSel = b.cor;
+  const bw = $('#bw'); bw.oninput = () => (bw.value = mascaraTel(bw.value));
+  f.querySelectorAll('[data-cor]').forEach((s) => (s.onclick = () => { corSel = s.dataset.cor; f.querySelectorAll('.swatch').forEach((x) => x.classList.toggle('on', x === s)); aplicarMarca(corSel); }));
+  $('#corLivre').oninput = (ev) => { corSel = ev.target.value.toUpperCase(); f.querySelectorAll('.swatch').forEach((x) => x.classList.remove('on')); aplicarMarca(corSel); };
+  f.querySelectorAll('[data-up]').forEach((inp) => (inp.onchange = async () => {
+    try { toast('Enviando imagem…'); const url = await enviarImagem(inp.files[0]); await salvarBarb({ [inp.dataset.up]: url }); toast('Imagem atualizada!'); subIdentidade(); } catch (err) { erro(err); }
+  }));
+  const sl = f.querySelector('[data-semlogo]'); if (sl) sl.onclick = async () => { try { await salvarBarb({ logo_url: null }); subIdentidade(); } catch (err) { erro(err); } };
+  f.onsubmit = async (ev) => {
+    ev.preventDefault();
+    try {
+      let ig = $('#bi').value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, '');
+      const mud = { nome: $('#bn').value.trim(), boas_vindas: $('#bv').value.trim() || null, endereco: $('#be').value.trim() || null, maps_url: $('#bm').value.trim() || null,
+        whatsapp: $('#bw').value.trim() || null, instagram: ig || null, cor: corSel && corSel.toUpperCase() !== '#C9A45C' ? corSel.toUpperCase() : null,
+        cena: f.querySelector('input[name=cena]:checked')?.value || 'barbearia', tema_padrao: $('#tp').value };
+      const pl = f.querySelector('input[name=plano]:checked'); if (pl && pl.value !== P.barb.plano) mud.plano = pl.value;
+      await salvarBarb(mud); aplicarMarca(P.barb.cor); toast('Identidade salva.'); desenhar();
+    } catch (err) { erro(err); }
+  };
+}
+
+// ---------- Agenda e regras ----------
+function subAgenda() {
+  const b = P.barb, rg = b.regras || {};
+  $('#subtab').innerHTML = `<form id="fAgenda" class="step row" style="align-items:flex-start;gap:18px">
+    <div class="card stack" style="flex:1 1 420px;min-width:0;gap:8px">
+      <div style="font-weight:600">Horário de funcionamento</div>
+      ${horariosCampos(b.horarios, '')}
+      <div style="border-top:1px solid var(--line3);margin:10px 0 4px"></div>
+      <label class="row" style="gap:10px"><input type="checkbox" id="temPausa" ${b.pausa ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)"><span style="font-weight:600">Pausa (almoço)</span></label>
+      <div class="row" style="gap:10px;flex-wrap:nowrap"><span class="small muted" style="width:110px">Todos os dias</span>
+        <input class="inp" type="time" id="pi" value="${b.pausa?.inicio || '12:00'}" style="height:40px" aria-label="Início da pausa"><span class="muted small">às</span>
+        <input class="inp" type="time" id="pf" value="${b.pausa?.fim || '13:00'}" style="height:40px" aria-label="Fim da pausa"></div>
+      <div class="small muted">Cada profissional pode ter um horário próprio. Ajuste em Equipe e permissões.</div>
+    </div>
+    <div class="stack" style="flex:1 1 320px;min-width:0;gap:14px">
+      <div class="card stack" style="gap:12px">
+        <div style="font-weight:600">Regras para os clientes</div>
+        ${Object.entries(REGRAS_OPC).map(([k, [l, ops]]) => `<div class="field"><label for="r_${k}">${l}</label><select class="inp" id="r_${k}">${ops.map(([v, t]) => `<option value="${v}" ${Number(rg[k] ?? (k === 'dias_max' ? 30 : 0)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}
+        <div class="small muted">Essas regras valem para os agendamentos feitos pelo link. A equipe pode encaixar horários pelo painel normalmente.</div>
+      </div>
+      <button class="btn btn-gold btn-lg">Salvar agenda e regras</button>
+    </div>
+  </form>`;
+  $('#fAgenda').onsubmit = async (ev) => {
+    ev.preventDefault();
+    try {
+      const horarios = lerHorarios($('#fAgenda'), '');
+      let pausa = null;
+      if ($('#temPausa').checked) { pausa = { inicio: $('#pi').value, fim: $('#pf').value }; if (toMin(pausa.fim) <= toMin(pausa.inicio)) throw new Error('O fim da pausa precisa ser depois do início.'); }
+      const regras = Object.fromEntries(Object.keys(REGRAS_OPC).map((k) => [k, Number($('#r_' + k).value)]));
+      await salvarBarb({ horarios, pausa, regras }); toast('Agenda e regras salvas.');
+    } catch (err) { erro(err); }
+  };
+}
+
+// ---------- Serviços ----------
+function subServicos() {
+  $('#subtab').innerHTML = `<div class="step card stack" style="gap:6px">
       <div class="row" style="justify-content:space-between;padding-bottom:6px"><div style="font-weight:600">Serviços <span class="small muted">(${P.servicos.length})</span></div>
         <div class="row" style="gap:8px"><button class="btn btn-sm btn-gold" data-a="lista">+ Escolher da lista</button><button class="btn btn-sm" data-a="addSvc">+ Personalizado</button></div></div>
       ${P.servicos.length ? gruposServicos().map(([cat, lista]) => `
@@ -638,48 +818,28 @@ async function abaPersonalizar() {
         <input class="inp" data-f="nome" value="${e(s.nome)}" style="flex:1 1 170px;height:40px" aria-label="Nome do serviço">
         <select class="inp" data-f="categoria" style="width:auto;height:40px" aria-label="Categoria">${CATEGORIAS.map((c) => `<option ${(s.categoria || 'Outros') === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
         <input class="inp" data-f="duracao_min" type="number" min="5" max="600" step="5" value="${s.duracao_min}" style="width:82px;height:40px" aria-label="Duração em minutos"><span class="small muted">min</span>
+        <label class="row small" style="gap:6px;flex-wrap:nowrap" title="Mostra &quot;a partir de&quot; antes do preço"><input type="checkbox" data-f="preco_a_partir" ${s.preco_a_partir ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--gold)">a partir de</label>
         <input class="inp" data-f="preco" type="number" min="0" step="0.01" value="${Number(s.preco)}" style="width:92px;height:40px" aria-label="Preço em reais"><span class="small muted">R$</span>
         <select class="inp" data-f="icone" style="width:auto;height:40px" aria-label="Ícone padrão">${ICONES.map(([v, l]) => `<option value="${v}" ${s.icone === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <button type="button" class="sw" role="switch" aria-checked="${s.ativo}" data-f="ativo" aria-label="Serviço ativo"><span></span></button>
         ${s.imagem_url ? `<button class="btn btn-sm btn-ghost" data-a="semFoto">Usar ícone padrão</button>` : ''}
         <button class="btn btn-sm btn-ghost" data-a="delSvc">Excluir</button>
       </div>`).join('')}`).join('') : '<p class="muted">Nenhum serviço ainda. Comece pela lista pronta.</p>'}
-      <div class="small muted" style="padding-top:8px">As mudanças salvam sozinhas. Sem foto, o serviço usa o ícone escolhido. A chave desligada esconde o serviço dos clientes.</div>
-    </div>` : ''}
+      <div class="small muted" style="padding-top:8px">As mudanças salvam sozinhas. Quem faz cada serviço você escolhe em Equipe e permissões.</div>
   </div>`;
-
-  const tab = $('#tab');
-  const capa = $('#capaFile');
-  if (capa) capa.onchange = async () => {
-    try { toast('Enviando foto…'); const url = await enviarImagem(capa.files[0]); await salvarBarb({ capa_url: url }); toast('Capa atualizada!'); abaPersonalizar(); } catch (err) { erro(err); }
-  };
-  const bw = $('#bw'); if (bw) bw.oninput = () => (bw.value = mascaraTel(bw.value));
-  tab.onsubmit = async (ev) => {
-    ev.preventDefault();
-    try {
-      const horarios = {};
-      for (let d = 0; d < 7; d++) {
-        const aberto = $(`[data-aberto="${d}"]`).checked, a = $(`[data-abre="${d}"]`).value, f = $(`[data-fecha="${d}"]`).value;
-        if (aberto && toMin(f) <= toMin(a)) throw new Error('O horário de fechar precisa ser depois do de abrir.');
-        horarios[String(d)] = aberto ? [a, f] : null;
-      }
-      const mud = { nome: $('#bn').value.trim(), endereco: $('#be').value.trim() || null, whatsapp: $('#bw').value.trim() || null, horarios };
-      const pl = tab.querySelector('input[name=plano]:checked'); if (pl && pl.value !== P.barb.plano) mud.plano = pl.value;
-      await salvarBarb(mud); toast('Alterações salvas.'); desenhar();
-    } catch (err) { erro(err); }
-  };
+  const tab = $('#subtab');
   tab.onchange = async (ev) => {
     const row = ev.target.closest('[data-svc]'); if (!row) return;
     const id = row.dataset.svc;
     try {
-      if (ev.target.dataset.foto) { toast('Enviando foto…'); const url = await enviarImagem(ev.target.files[0]); await salvarSvc(id, { imagem_url: url }); abaPersonalizar(); return; }
+      if (ev.target.dataset.foto) { toast('Enviando foto…'); const url = await enviarImagem(ev.target.files[0]); await salvarSvc(id, { imagem_url: url }); subServicos(); return; }
       const f = ev.target.dataset.f; if (!f) return;
-      let v = ev.target.value;
+      let v = ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value;
       if (f === 'duracao_min') v = Math.max(5, parseInt(v, 10) || 30);
       if (f === 'preco') v = Math.max(0, Number(v) || 0);
       if (f === 'nome' && !v.trim()) return toast('O serviço precisa de um nome.', true);
       await salvarSvc(id, { [f]: v }); toast('Salvo.');
-      if (f === 'icone' || f === 'categoria') abaPersonalizar();
+      if (f === 'icone' || f === 'categoria') subServicos();
     } catch (err) { erro(err); }
   };
   tab.onclick = async (ev) => {
@@ -688,20 +848,105 @@ async function abaPersonalizar() {
       if (a === 'lista') return abrirCatalogo();
       if (a === 'addSvc') {
         const { data, error } = await sb.from('servicos').insert({ barbearia_id: P.barb.id, nome: 'Novo serviço', duracao_min: 30, preco: 0, categoria: 'Outros', ordem: P.servicos.length + 1 }).select().single();
-        if (error) throw error; P.servicos.push(data); abaPersonalizar();
+        if (error) throw error; P.servicos.push(data); subServicos();
       }
       if (!row) return;
       const id = row.dataset.svc;
-      const sw = ev.target.closest('[data-f="ativo"]');
+      const sw = ev.target.closest('button[data-f="ativo"]');
       if (sw) { const s = P.servicos.find((x) => x.id === id); await salvarSvc(id, { ativo: !s.ativo }); sw.setAttribute('aria-checked', String(s.ativo)); }
-      if (a === 'semFoto') { await salvarSvc(id, { imagem_url: null }); abaPersonalizar(); }
+      if (a === 'semFoto') { await salvarSvc(id, { imagem_url: null }); subServicos(); }
       if (a === 'delSvc') {
         if (!confirm('Excluir este serviço? Os horários já marcados continuam na agenda.')) return;
         const { error } = await sb.from('servicos').delete().eq('id', id); if (error) throw error;
-        P.servicos = P.servicos.filter((x) => x.id !== id); abaPersonalizar();
+        P.servicos = P.servicos.filter((x) => x.id !== id); subServicos();
       }
     } catch (err) { erro(err); }
   };
+}
+
+// ---------- Galeria ----------
+async function subGaleria() {
+  const { data, error } = await sb.from('fotos').select('*').eq('barbearia_id', P.barb.id).order('ordem').order('criado_em');
+  if (error) throw error;
+  const fotos = data || [];
+  $('#subtab').innerHTML = `<div class="step card stack" style="gap:14px">
+    <div class="row" style="justify-content:space-between"><div><div style="font-weight:600">Galeria de trabalhos <span class="small muted">(${fotos.length})</span></div><div class="small muted">Fotos de cortes, unhas, cílios… Aparecem no app dos clientes, logo abaixo da capa.</div></div>
+      <label class="btn btn-gold btn-sm" style="cursor:pointer">+ Enviar fotos<input type="file" accept="image/*" multiple id="galUp" class="sr"></label></div>
+    ${fotos.length ? `<div class="gal-adm stagger">${fotos.map((f) => `<figure data-foto="${f.id}"><img src="${e(f.url)}" alt="${e(f.legenda || 'Trabalho')}" loading="lazy">
+      <div class="row" style="padding:8px;gap:6px;flex-wrap:nowrap"><input class="inp" data-leg value="${e(f.legenda || '')}" placeholder="Legenda" style="height:36px;font-size:13px" aria-label="Legenda da foto"><button class="btn btn-sm btn-ghost" data-delfoto aria-label="Excluir foto">✕</button></div></figure>`).join('')}</div>`
+      : '<div class="muted" style="padding:30px;text-align:center;border:1px dashed var(--line2);border-radius:18px">Nenhuma foto ainda. Envie as melhores fotos do seu trabalho.</div>'}
+  </div>`;
+  $('#galUp').onchange = async (ev) => {
+    const arqs = [...ev.target.files].slice(0, 20);
+    try {
+      toast(`Enviando ${arqs.length} foto${arqs.length > 1 ? 's' : ''}…`);
+      let ordem = fotos.length;
+      for (const a of arqs) { const url = await enviarImagem(a); const { error } = await sb.from('fotos').insert({ barbearia_id: P.barb.id, url, ordem: ++ordem }); if (error) throw error; }
+      toast('Fotos adicionadas à galeria.'); subGaleria();
+    } catch (err) { erro(err); }
+  };
+  $('#subtab').onchange = async (ev) => {
+    const fig = ev.target.closest('[data-foto]'); if (!fig || !ev.target.matches('[data-leg]')) return;
+    try { const { error } = await sb.from('fotos').update({ legenda: ev.target.value.trim() || null }).eq('id', fig.dataset.foto); if (error) throw error; toast('Legenda salva.'); } catch (err) { erro(err); }
+  };
+  $('#subtab').onclick = async (ev) => {
+    const b = ev.target.closest('[data-delfoto]'); if (!b) return;
+    if (!confirm('Excluir esta foto da galeria?')) return;
+    try { const { error } = await sb.from('fotos').delete().eq('id', b.closest('[data-foto]').dataset.foto); if (error) throw error; subGaleria(); } catch (err) { erro(err); }
+  };
+}
+
+// ---------- Folgas e bloqueios ----------
+async function subFolgas() {
+  const { data, error } = await sb.from('bloqueios').select('*').eq('barbearia_id', P.barb.id).gte('fim', new Date().toISOString()).order('inicio');
+  if (error) throw error;
+  const lista = data || [];
+  const nomePro = (id) => (id ? P.membros.find((m) => m.id === id)?.nome || 'Profissional' : 'Toda a equipe');
+  const fmt = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${hhmm(d)}`;
+  $('#subtab').innerHTML = `<div class="step card stack" style="gap:6px">
+    <div class="row" style="justify-content:space-between;padding-bottom:6px"><div><div style="font-weight:600">Folgas, feriados e bloqueios</div><div class="small muted">Nesses períodos ninguém consegue agendar pelo link.</div></div>
+      <button class="btn btn-sm btn-gold" data-novobloq>+ Bloquear período</button></div>
+    ${lista.length ? lista.map((k) => { const i = new Date(k.inicio), f = new Date(k.fim); return `<div class="list-row" data-bloq="${k.id}">
+      <div class="thumb">${IC.lock}</div>
+      <div style="flex:1;min-width:0"><div style="font-weight:600">${e(k.motivo || 'Bloqueio')}</div><div class="small muted">${e(nomePro(k.profissional_id))} · ${fmt(i)} até ${sameDay(i, f) ? hhmm(f) : fmt(f)}</div></div>
+      <button class="btn btn-sm btn-ghost" data-delbloq>Remover</button></div>`; }).join('') : '<p class="muted">Nenhuma folga ou bloqueio marcado.</p>'}
+  </div>`;
+  $('#subtab').onclick = async (ev) => {
+    if (ev.target.closest('[data-novobloq]')) return novoBloqueio(() => subFolgas());
+    const d = ev.target.closest('[data-delbloq]'); if (!d) return;
+    try { const { error } = await sb.from('bloqueios').delete().eq('id', d.closest('[data-bloq]').dataset.bloq); if (error) throw error; toast('Bloqueio removido.'); subFolgas(); } catch (err) { erro(err); }
+  };
+}
+
+function novoBloqueio(depois, dia = new Date()) {
+  const pros = profissionais(), soEu = !can('agenda_todos');
+  const ds = `${dia.getFullYear()}-${pad(dia.getMonth() + 1)}-${pad(dia.getDate())}`;
+  const dlg = document.createElement('dialog');
+  dlg.innerHTML = `<form method="dialog" class="stack" style="gap:14px">
+    <h2 style="font-size:20px">Bloquear período</h2>
+    <div class="field"><label for="bp">Quem</label><select class="inp" id="bp">${soEu ? '' : '<option value="">Toda a equipe (feriado, barbearia fechada)</option>'}${pros.map((p) => `<option value="${p.id}">${e(p.nome)}</option>`).join('')}</select></div>
+    <div class="grid2"><div class="field"><label for="bdi">De</label><input class="inp" type="date" id="bdi" value="${ds}" required></div><div class="field"><label for="bdf">Até</label><input class="inp" type="date" id="bdf" value="${ds}" required></div></div>
+    <label class="row small" style="gap:10px"><input type="checkbox" id="bdia" checked style="width:18px;height:18px;accent-color:var(--gold)">Dia inteiro</label>
+    <div class="grid2" id="bhoras" style="display:none"><div class="field"><label for="bhi">Das</label><input class="inp" type="time" id="bhi" value="12:00"></div><div class="field"><label for="bhf">Até as</label><input class="inp" type="time" id="bhf" value="14:00"></div></div>
+    <div class="field"><label for="bmo">Motivo (só a equipe vê)</label><input class="inp" id="bmo" maxlength="80" placeholder="Ex.: Feriado, médico, curso"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-gold" value="ok">Bloquear</button></div>
+  </form>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  $('#bdia', dlg).onchange = (ev) => ($('#bhoras', dlg).style.display = ev.target.checked ? 'none' : '');
+  dlg.addEventListener('close', async () => {
+    const ok = dlg.returnValue === 'ok', v = (s) => $(s, dlg).value, inteiro = $('#bdia', dlg).checked;
+    const dados = { pro: v('#bp') || null, di: v('#bdi'), df: v('#bdf'), hi: v('#bhi'), hf: v('#bhf'), mo: v('#bmo').trim() || null };
+    dlg.remove(); if (!ok) return;
+    try {
+      const [y1, m1, d1] = dados.di.split('-').map(Number), [y2, m2, d2] = dados.df.split('-').map(Number);
+      const ini = inteiro ? new Date(y1, m1 - 1, d1, 0, 0) : new Date(y1, m1 - 1, d1, ...dados.hi.split(':').map(Number));
+      const fim = inteiro ? new Date(y2, m2 - 1, d2 + 1, 0, 0) : new Date(y2, m2 - 1, d2, ...dados.hf.split(':').map(Number));
+      if (fim <= ini) throw new Error('O fim precisa ser depois do início.');
+      const { error } = await sb.from('bloqueios').insert({ barbearia_id: P.barb.id, profissional_id: dados.pro, inicio: ini.toISOString(), fim: fim.toISOString(), motivo: dados.mo });
+      if (error) throw error;
+      toast('Período bloqueado.'); depois && depois();
+    } catch (err) { erro(err); }
+  });
 }
 
 function gruposServicos() {
@@ -722,7 +967,7 @@ function abrirCatalogo() {
       ${Object.entries(CATALOGO).map(([cat, itens]) => `<fieldset style="border:0;padding:0;margin:0" class="stack">
         <legend class="small gold" style="letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">${cat}</legend>
         ${itens.map(([n, min, ic], i) => { const ja = tem.has(n.toLowerCase()); return `<label class="row small" style="gap:10px;flex-wrap:nowrap;min-height:34px;${ja ? 'opacity:.45' : ''}">
-          <input type="checkbox" data-cat="${e(cat)}" data-i="${i}" ${ja ? 'disabled' : ''} style="width:18px;height:18px;accent-color:#C9A45C">
+          <input type="checkbox" data-cat="${e(cat)}" data-i="${i}" ${ja ? 'disabled' : ''} style="width:18px;height:18px;accent-color:var(--gold)">
           <span class="gold" style="display:flex;transform:scale(.75)">${IC[ic]}</span><span style="flex:1">${e(n)}<span class="muted"> · ${min} min${ja ? ' · já tem' : ''}</span></span></label>`; }).join('')}
       </fieldset>`).join('')}
     </div>
@@ -740,7 +985,7 @@ function abrirCatalogo() {
       if (error) throw error;
       P.servicos.push(...data);
       toast(`${data.length} ${data.length === 1 ? 'serviço adicionado' : 'serviços adicionados'}. Agora coloque os preços.`);
-      abaPersonalizar();
+      subServicos();
     } catch (err) { erro(err); }
   });
 }

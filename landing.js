@@ -1,4 +1,4 @@
-import { mount, e, PLANOS, DIAS_TESTE, botaoTema, figuras } from './lib.js?v=202612082059';
+import { mount, e, PLANOS, DIAS_TESTE, botaoTema, figuras, aplicarMarca } from './lib.js?v=202612082120';
 
 const FEATURES = [
   'Link de agendamento com a marca da sua barbearia',
@@ -9,9 +9,10 @@ const FEATURES = [
   'Clientes com aniversário e histórico',
   'Caixa e previsto por profissional'
 ];
-const ck = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A45C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+const ck = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 
 export function landing() {
+  aplicarMarca(null);
   document.title = 'HoraH · Agendamento para barbearias e salões';
   mount(`${figuras(11)}
   <div class="wrap">

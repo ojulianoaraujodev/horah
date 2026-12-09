@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, usuario, sair, entrarGoogle, botaoTema, contar } from './lib.js?v=202612082059';
+import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612082120';
 
 const A = { lista: [], busca: '', filtro: 'todas' };
 const data = (iso) => { const d = new Date(iso); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
@@ -15,6 +15,7 @@ function situacao(b) {
 }
 
 export async function admin() {
+  aplicarMarca(null);
   document.title = 'HoraH · Administração';
   loading();
   const u = await usuario();
