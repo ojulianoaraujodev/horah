@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612082237';
+import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612082306';
 
 const A = { lista: [], busca: '', filtro: 'todas' };
 const data = (iso) => { const d = new Date(iso); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
@@ -32,6 +32,8 @@ export async function admin() {
     return;
   }
   A.lista = lista || [];
+  const { data: kw } = await sb.rpc('admin_kiwify');
+  A.kiwify = kw || [];
   desenhar();
 }
 
@@ -57,6 +59,7 @@ function desenhar() {
         .map(([id, l]) => `<button class="btn btn-sm ${A.filtro === id ? 'btn-gold' : ''}" data-f="${id}">${l}</button>`).join('')}</div>
       <input id="busca" class="inp" type="search" placeholder="Buscar nome, e-mail ou link" value="${e(A.busca)}" style="width:280px;height:42px">
     </div>
+    ${kiwifyBloco()}
     <div class="stack stagger" style="gap:12px">
       ${vis.length ? vis.map((b) => `<div class="card stack" style="gap:12px" data-id="${b.id}">
         <div class="row" style="justify-content:space-between;align-items:flex-start">
@@ -97,6 +100,21 @@ function desenhar() {
     if (ev.target.matches('[data-plano]')) await acao(id, 'plano', ev.target.value, null, 'Plano atualizado.');
     if (ev.target.matches('[data-obs]')) await acao(id, 'obs', null, ev.target.value, 'Anotação salva.');
   };
+}
+
+function kiwifyBloco() {
+  const ev = A.kiwify || [];
+  const nomeEv = { order_approved: 'Compra aprovada', subscription_renewed: 'Renovação', subscription_canceled: 'Cancelamento', subscription_late: 'Atrasada', order_refunded: 'Reembolso', chargeback: 'Chargeback' };
+  const aguard = ev.filter((k) => k.valido && /^aguardando/.test(k.resultado || ''));
+  return `<details class="card stack" style="gap:10px" ${aguard.length ? 'open' : ''}>
+    <summary style="cursor:pointer;font-weight:600">Pagamentos da Kiwify <span class="small muted">(${ev.length} avisos recebidos${aguard.length ? ` · <span class="gold">${aguard.length} aguardando cadastro</span>` : ''})</span></summary>
+    ${ev.length ? `<div class="stack" style="gap:2px;margin-top:10px">${ev.slice(0, 30).map((k) => `<div class="list-row" style="flex-wrap:wrap">
+      <div style="flex:1 1 260px;min-width:0"><div style="font-weight:600">${e(nomeEv[k.evento] || k.evento || 'Aviso')} · ${e(k.email || 'sem e-mail')}</div>
+      <div class="small muted">${data(k.recebido_em)} ${new Date(k.recebido_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${e(k.produto || '')}${k.barbearia ? ' · ' + e(k.barbearia) : ''}</div></div>
+      <span class="pill" style="${k.valido ? '' : 'background:var(--errbg);color:var(--err2)'}">${e(k.resultado || '')}</span></div>`).join('')}</div>`
+      : '<p class="small muted" style="margin:10px 0 0">Nenhum aviso recebido ainda. Quando alguém comprar, ele aparece aqui e a barbearia é liberada sozinha.</p>'}
+    <p class="small muted" style="margin:6px 0 0">Se o comprador usar na Kiwify um e-mail diferente do que usa no HoraH, o aviso fica "aguardando". Nesse caso, ative a barbearia manualmente aqui embaixo.</p>
+  </details>`;
 }
 
 async function acao(id, a, plano, obs, msg) {
