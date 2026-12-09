@@ -1,8 +1,8 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar
-} from './lib.js';
-import { BARB_KEY } from './negocio.js';
+} from './lib.js?v=202612082059';
+import { BARB_KEY } from './negocio.js?v=202612082059';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -37,7 +37,8 @@ async function recarregarBase(id) {
 const can = (k) => P.papel === 'dono' || !!P.barb.permissoes?.[P.papel]?.[k];
 const TABS = [
   ['agenda', 'Agenda', () => true],
-  ['clientes', 'Clientes e caixa', () => can('clientes') || can('caixa')],
+  ['clientes', 'Clientes', () => can('clientes')],
+  ['caixa', 'Caixa', () => can('caixa')],
   ['equipe', 'Equipe e permissões', () => can('equipe')],
   ['personalizar', 'Personalização', () => can('personalizar') || can('servicos')]
 ];
@@ -62,7 +63,8 @@ function avisoPlano() {
 function desenhar() {
   const titulos = {
     agenda: ['Agenda', can('agenda_todos') ? 'Arraste um horário para remarcar' : 'Você está vendo só a sua agenda'],
-    clientes: ['Clientes e caixa', 'Quem vem, quem faz aniversário e quanto entrou'],
+    clientes: ['Clientes', 'Quem vem e quem faz aniversário este mês'],
+    caixa: ['Caixa', 'Entradas, saídas, retiradas e comissões'],
     equipe: ['Equipe e permissões', 'Convide pessoas e defina o que cada papel pode fazer'],
     personalizar: ['Personalização', 'Capa, serviços, preços e horários da sua barbearia']
   }[P.tab];
@@ -89,7 +91,7 @@ function desenhar() {
     if (a === 'sair') { try { localStorage.removeItem(BARB_KEY); } catch (_) {} await sair(); }
     if (a === 'copiar') { try { await navigator.clipboard.writeText(linkCliente()); toast('Link copiado!'); } catch (_) { prompt('Copie o link:', linkCliente()); } }
   };
-  ({ agenda: abaAgenda, clientes: abaClientes, equipe: abaEquipe, personalizar: abaPersonalizar })[P.tab]().catch(erro);
+  ({ agenda: abaAgenda, clientes: abaClientes, caixa: abaCaixa, equipe: abaEquipe, personalizar: abaPersonalizar })[P.tab]().catch(erro);
 }
 
 // =====================================================================
@@ -104,7 +106,7 @@ function faixaDoDia(d) {
 async function abaAgenda() {
   const d = P.dia, de = d.toISOString(), ate = addDays(d, 1).toISOString();
   const { data, error } = await sb.from('agendamentos')
-    .select('id,inicio,fim,status,servico_nome,servico_id,preco,profissional_id,cliente_id,clientes(nome,telefone)')
+    .select('id,inicio,fim,status,servico_nome,servico_id,preco,valor_pago,forma_pagamento,profissional_id,cliente_id,clientes(nome,telefone)')
     .eq('barbearia_id', P.barb.id).gte('inicio', de).lt('inicio', ate).neq('status', 'cancelado').order('inicio');
   if (error) throw error;
   P.ags = data || [];
@@ -171,7 +173,7 @@ function desenharAgenda() {
       if (a === 'dia') { P.dia = addDays(P.dia, Number(b.dataset.n)); P.sel = null; await abaAgenda(); }
       if (a === 'hoje') { P.dia = startOfDay(new Date()); P.sel = null; await abaAgenda(); }
       if (a === 'fechar') { P.sel = null; desenharAgenda(); }
-      if (a === 'status') await mudarStatus(b.dataset.id, b.dataset.s);
+      if (a === 'status') { if (b.dataset.s === 'concluido') abrirPagamento(P.ags.find((x) => x.id === b.dataset.id)); else await mudarStatus(b.dataset.id, b.dataset.s); }
       if (a === 'wa') { const msg = $('#wamsg').value; window.open(waLink(b.dataset.tel, msg), '_blank', 'noopener'); }
       if (a === 'novo') novoHorario();
     } catch (err) { erro(err); }
@@ -224,7 +226,8 @@ function detalhe(a) {
 
 async function mudarStatus(id, s) {
   if (s === 'cancelado' && !confirm('Cancelar este horário? Ele some da agenda.')) return;
-  const { error } = await sb.from('agendamentos').update({ status: s }).eq('id', id);
+  const mud = { status: s }; if (s === 'marcado') Object.assign(mud, { valor_pago: null, forma_pagamento: null, pago_em: null });
+  const { error } = await sb.from('agendamentos').update(mud).eq('id', id);
   if (error) throw error;
   if (s === 'cancelado') P.sel = null;
   toast({ concluido: 'Marcado como concluído.', falta: 'Marcado como falta.', cancelado: 'Horário cancelado.', marcado: 'Voltou para marcado.' }[s]);
@@ -279,16 +282,12 @@ async function novoHorario() {
 }
 
 // =====================================================================
-// CLIENTES E CAIXA
+// CLIENTES
 // =====================================================================
 async function abaClientes() {
-  const hoje = startOfDay(new Date()), ini = new Date(hoje.getFullYear(), hoje.getMonth(), 1), fimM = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1);
-  const [cl, ag] = await Promise.all([
-    can('clientes') ? sb.from('clientes').select('id,nome,telefone,nascimento,email,criado_em').eq('barbearia_id', P.barb.id).order('nome') : { data: [] },
-    can('caixa') ? sb.from('agendamentos').select('inicio,preco,profissional_id,status').eq('barbearia_id', P.barb.id).gte('inicio', ini.toISOString()).lt('inicio', fimM.toISOString()).in('status', ['marcado', 'concluido']) : { data: [] }
-  ]);
-  if (cl.error) throw cl.error; if (ag.error) throw ag.error;
-  P.clientes = cl.data || []; P.mes = ag.data || []; P.contouCli = false;
+  const cl = await sb.from('clientes').select('id,nome,telefone,nascimento,email,criado_em').eq('barbearia_id', P.barb.id).order('nome');
+  if (cl.error) throw cl.error;
+  P.clientes = cl.data || [];
   desenharClientes();
 }
 
@@ -296,36 +295,210 @@ function desenharClientes() {
   const q = P.busca.trim().toLowerCase(), mesAtual = new Date().getMonth();
   const lista = P.clientes.filter((c) => !q || c.nome.toLowerCase().includes(q) || (c.telefone || '').includes(q));
   const niver = (c) => c.nascimento && Number(c.nascimento.slice(5, 7)) - 1 === mesAtual;
-  const hoje = startOfDay(new Date()), seg = addDays(hoje, -((hoje.getDay() + 6) % 7));
-  const soma = (arr) => arr.reduce((s, a) => s + Number(a.preco || 0), 0);
-  const porPro = P.membros.filter((m) => m.atende).map((m) => ({ nome: m.nome, v: soma(P.mes.filter((a) => a.profissional_id === m.id)) }));
-  const max = Math.max(1, ...porPro.map((x) => x.v));
-  $('#tab').innerHTML = `<div class="step row" style="align-items:flex-start;gap:18px">
-    ${can('clientes') ? `<div class="card stack" style="flex:3 1 460px;min-width:0;gap:10px">
+  $('#tab').innerHTML = `<div class="step card stack" style="gap:10px">
       <div class="row" style="justify-content:space-between"><label for="busca" style="font-weight:600">Clientes <span class="muted small">(${P.clientes.length})</span></label>
-        <input id="busca" class="inp" type="search" placeholder="Buscar por nome ou telefone" style="width:240px;height:42px" value="${e(P.busca)}"></div>
+        <input id="busca" class="inp" type="search" placeholder="Buscar por nome ou telefone" style="width:260px;height:42px" value="${e(P.busca)}"></div>
       ${P.clientes.some(niver) ? `<div class="banner">Aniversariantes do mês: ${P.clientes.filter(niver).map((c) => e(c.nome.split(' ')[0]) + ' (' + c.nascimento.slice(8, 10) + '/' + c.nascimento.slice(5, 7) + ')').join(', ')}</div>` : ''}
-      <div>${lista.length ? lista.map((c) => `<div class="list-row">
+      <div class="stagger">${lista.length ? lista.map((c) => `<div class="list-row">
         <div class="avatar" style="width:38px;height:38px;font-size:12px">${e(iniciais(c.nome))}</div>
         <div style="flex:1;min-width:0"><div style="font-weight:600">${e(c.nome)}</div><div class="small muted">${e(c.telefone || 'sem telefone')}${c.email ? ' · ' + e(c.email) : ''}</div></div>
         ${niver(c) ? `<span class="pill">Aniversário ${c.nascimento.slice(8, 10)}/${c.nascimento.slice(5, 7)}</span>` : ''}
         ${can('whatsapp') && c.telefone ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${e(waLink(c.telefone, `Olá, ${c.nome.split(' ')[0]}! Aqui é da ${P.barb.nome}.`))}" aria-label="WhatsApp de ${e(c.nome)}">${IC.wa}</a>` : ''}
       </div>`).join('') : '<p class="muted">Nenhum cliente ainda. Eles aparecem aqui quando agendam pelo link.</p>'}</div>
-    </div>` : ''}
-    <div class="stack" style="flex:2 1 320px;min-width:0;gap:14px">
-      ${can('caixa') ? `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-        ${[['Hoje', soma(P.mes.filter((a) => sameDay(new Date(a.inicio), hoje)))], ['Semana', soma(P.mes.filter((a) => new Date(a.inicio) >= seg && new Date(a.inicio) < addDays(seg, 7)))], ['Mês', soma(P.mes)]]
-          .map(([l, v]) => `<div class="kpi tilt" style="padding:14px"><div class="small muted">${l}</div><div class="v" data-contar style="font-size:16px">${money(v)}</div></div>`).join('')}
-      </div>
-      <div class="card stack" style="gap:14px"><div style="font-weight:600">Previsto no mês por profissional</div>
-        ${porPro.length ? porPro.map((x) => `<div class="stack" style="gap:6px"><div class="row small" style="justify-content:space-between"><span>${e(x.nome)}</span><span class="gold">${money(x.v)}</span></div><div class="bar"><div style="width:${Math.round((x.v / max) * 100)}%"></div></div></div>`).join('') : '<p class="muted small">Sem profissionais.</p>'}
-        <div class="small muted">Soma dos horários marcados e concluídos (sem faltas e cancelados).</div>
-      </div>` : `<div class="card stack" style="border-style:dashed">${IC.lock}<div style="font-weight:600">Caixa restrito</div><div class="small muted">O Dono decide quem vê o caixa, na aba Equipe e permissões.</div></div>`}
-    </div>
   </div>`;
-  if (!P.contouCli) { contar($('#tab')); P.contouCli = true; }
   const b = $('#busca');
   if (b) b.oninput = () => { P.busca = b.value; const pos = b.selectionStart; desenharClientes(); const nb = $('#busca'); nb.focus(); nb.setSelectionRange(pos, pos); };
+}
+
+// =====================================================================
+// CAIXA
+// =====================================================================
+const FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro', credito: 'Crédito', debito: 'Débito', outro: 'Outro' };
+const CATS = {
+  entrada: ['Venda de produto', 'Serviço avulso', 'Gorjeta', 'Outros'],
+  saida: ['Aluguel', 'Produtos e materiais', 'Contas (luz, água, internet)', 'Comissão', 'Salários', 'Marketing', 'Impostos e taxas', 'Manutenção', 'Outros'],
+  retirada: ['Retirada do dono', 'Sangria do caixa', 'Outros']
+};
+const TIPO_TXT = { entrada: 'Entrada', saida: 'Saída', retirada: 'Retirada' };
+const CX = { periodo: 'mes', ref: startOfDay(new Date()) };
+
+function faixaCaixa() {
+  const r = CX.ref;
+  if (CX.periodo === 'hoje') return [startOfDay(r), addDays(startOfDay(r), 1), dataLonga(r).replace(/^./, (c) => c.toUpperCase())];
+  if (CX.periodo === 'semana') { const seg = addDays(startOfDay(r), -((r.getDay() + 6) % 7)); const dom = addDays(seg, 6); return [seg, addDays(seg, 7), `${seg.getDate()}/${pad(seg.getMonth() + 1)} a ${dom.getDate()}/${pad(dom.getMonth() + 1)}`]; }
+  const ini = new Date(r.getFullYear(), r.getMonth(), 1);
+  return [ini, new Date(r.getFullYear(), r.getMonth() + 1, 1), ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][r.getMonth()] + ' de ' + r.getFullYear()];
+}
+
+async function abaCaixa() {
+  const [de, ate] = faixaCaixa();
+  const [ag, lc] = await Promise.all([
+    sb.from('agendamentos').select('id,inicio,status,servico_nome,preco,valor_pago,forma_pagamento,pago_em,profissional_id,clientes(nome)')
+      .eq('barbearia_id', P.barb.id).gte('inicio', de.toISOString()).lt('inicio', ate.toISOString()).in('status', ['marcado', 'concluido']),
+    sb.from('lancamentos').select('*').eq('barbearia_id', P.barb.id).gte('data', de.toISOString()).lt('data', ate.toISOString()).order('data', { ascending: false })
+  ]);
+  if (ag.error) throw ag.error; if (lc.error) throw lc.error;
+  CX.ags = ag.data || []; CX.lanc = lc.data || [];
+  desenharCaixa();
+}
+
+function desenharCaixa() {
+  const [, , rotulo] = faixaCaixa();
+  const valorAt = (a) => Number(a.valor_pago ?? a.preco ?? 0);
+  const concl = CX.ags.filter((a) => a.status === 'concluido');
+  const marc = CX.ags.filter((a) => a.status === 'marcado');
+  const soma = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+  const lE = CX.lanc.filter((l) => l.tipo === 'entrada'), lS = CX.lanc.filter((l) => l.tipo === 'saida'), lR = CX.lanc.filter((l) => l.tipo === 'retirada');
+  const entradas = soma(concl, valorAt) + soma(lE, (l) => Number(l.valor));
+  const saidas = soma(lS, (l) => Number(l.valor)), retiradas = soma(lR, (l) => Number(l.valor));
+  const saldo = entradas - saidas - retiradas, previsto = soma(marc, (a) => Number(a.preco || 0));
+  // por forma de pagamento
+  const formas = {};
+  concl.forEach((a) => { const k = a.forma_pagamento || 'nao'; formas[k] = (formas[k] || 0) + valorAt(a); });
+  lE.forEach((l) => { const k = l.forma_pagamento || 'nao'; formas[k] = (formas[k] || 0) + Number(l.valor); });
+  const fList = Object.entries(formas).sort((a, b) => b[1] - a[1]);
+  const fMax = Math.max(1, ...fList.map((x) => x[1]));
+  // comissões
+  const com = P.membros.filter((m) => m.atende).map((m) => {
+    const fat = soma(concl.filter((a) => a.profissional_id === m.id), valorAt);
+    const pct = Number(m.comissao_pct || 0), devido = Math.round(fat * pct) / 100;
+    const pago = soma(lS.filter((l) => l.categoria === 'Comissão' && l.profissional_id === m.id), (l) => Number(l.valor));
+    return { m, n: concl.filter((a) => a.profissional_id === m.id).length, fat, pct, devido, pago, falta: Math.max(0, Math.round((devido - pago) * 100) / 100) };
+  });
+  // movimentações
+  const movs = [
+    ...concl.map((a) => ({ data: new Date(a.pago_em || a.inicio), tipo: 'entrada', titulo: a.servico_nome + (a.clientes?.nome ? ' · ' + a.clientes.nome : ''), sub: 'Atendimento', valor: valorAt(a), forma: a.forma_pagamento })),
+    ...CX.lanc.map((l) => ({ id: l.id, data: new Date(l.data), tipo: l.tipo, titulo: l.descricao || l.categoria, sub: TIPO_TXT[l.tipo] + ' · ' + l.categoria, valor: Number(l.valor), forma: l.forma_pagamento }))
+  ].sort((a, b) => b.data - a.data);
+  const kp = (l, v, cor, sub) => `<div class="kpi tilt"><div class="small muted">${l}</div><div class="v" data-contar style="color:${cor}">${money(v)}</div>${sub ? `<div class="small muted" style="margin-top:4px">${sub}</div>` : ''}</div>`;
+  $('#tab').innerHTML = `<div class="step stack" style="gap:18px">
+    <div class="row" style="justify-content:space-between">
+      <div class="row" style="gap:8px">
+        ${[['hoje', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês']].map(([k, l]) => `<button class="btn btn-sm ${CX.periodo === k ? 'btn-gold' : ''}" data-per="${k}">${l}</button>`).join('')}
+        <button class="btn btn-sm" data-nav="-1" aria-label="Período anterior">‹</button>
+        <span style="font-weight:600;min-width:150px;text-align:center">${e(rotulo)}</span>
+        <button class="btn btn-sm" data-nav="1" aria-label="Próximo período">›</button>
+      </div>
+      <div class="row" style="gap:8px">
+        <button class="btn btn-sm btn-gold" data-novo="entrada">+ Entrada</button>
+        <button class="btn btn-sm" data-novo="saida">+ Saída</button>
+        <button class="btn btn-sm" data-novo="retirada">+ Retirada</button>
+      </div>
+    </div>
+    <div class="kpis stagger">
+      ${kp('Entradas', entradas, 'var(--ok)', `${concl.length} atendimento${concl.length === 1 ? '' : 's'} concluído${concl.length === 1 ? '' : 's'}`)}
+      ${kp('Saídas', saidas, 'var(--err)', 'Despesas e comissões')}
+      ${kp('Retiradas', retiradas, 'var(--tx2)', 'Saques do caixa')}
+      ${kp('Saldo', saldo, saldo < 0 ? 'var(--err)' : 'var(--gold)', previsto > 0 ? `+ ${money(previsto)} a receber de agendados` : 'Entradas − saídas − retiradas')}
+    </div>
+    <div class="row" style="align-items:flex-start;gap:18px">
+      <div class="card stack" style="flex:1 1 300px;min-width:0;gap:14px">
+        <div style="font-weight:600">Entradas por forma de pagamento</div>
+        ${fList.length ? fList.map(([k, v]) => `<div class="stack" style="gap:6px"><div class="row small" style="justify-content:space-between"><span>${k === 'nao' ? 'Não informado' : FORMAS[k]}</span><span class="gold">${money(v)}</span></div><div class="bar"><div style="width:${Math.round((v / fMax) * 100)}%"></div></div></div>`).join('') : '<p class="muted small" style="margin:0">Nenhuma entrada neste período.</p>'}
+      </div>
+      <div class="card stack" style="flex:2 1 460px;min-width:0;gap:4px">
+        <div style="font-weight:600;padding-bottom:6px">Comissões</div>
+        ${com.length ? com.map((c) => `<div class="list-row" style="flex-wrap:wrap">
+          <div class="avatar" style="width:38px;height:38px;font-size:12px">${e(iniciais(c.m.nome))}</div>
+          <div style="flex:1 1 160px;min-width:0"><div style="font-weight:600">${e(c.m.nome)}</div><div class="small muted">${c.n} atend. · ${money(c.fat)} · ${c.pct}%${c.pct ? '' : ' (defina em Equipe)'}</div></div>
+          <div class="small" style="text-align:right"><div>Comissão ${money(c.devido)}</div><div class="muted">Pago ${money(c.pago)}</div></div>
+          ${c.falta > 0 ? `<button class="btn btn-sm btn-gold" data-pagar="${c.m.id}" data-valor="${c.falta}">Pagar ${money(c.falta)}</button>` : `<span class="pill">${c.devido > 0 ? 'Quitado' : '—'}</span>`}
+        </div>`).join('') : '<p class="muted small">Nenhum profissional atende na agenda.</p>'}
+      </div>
+    </div>
+    <div class="card stack" style="gap:4px">
+      <div style="font-weight:600;padding-bottom:6px">Movimentações <span class="small muted">(${movs.length})</span></div>
+      ${movs.length ? movs.map((x) => `<div class="list-row">
+        <div style="width:54px;text-align:center" class="small muted">${pad(x.data.getDate())}/${pad(x.data.getMonth() + 1)}<br>${hhmm(x.data)}</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(x.titulo)}</div><div class="small muted">${e(x.sub)}${x.forma ? ' · ' + FORMAS[x.forma] : ''}</div></div>
+        <div style="font-weight:600;color:${x.tipo === 'entrada' ? 'var(--ok)' : x.tipo === 'saida' ? 'var(--err)' : 'var(--tx2)'}">${x.tipo === 'entrada' ? '+' : '−'} ${money(x.valor)}</div>
+        ${x.id ? `<button class="btn btn-sm btn-ghost" data-del="${x.id}" aria-label="Excluir lançamento">✕</button>` : '<span style="width:44px"></span>'}
+      </div>`).join('') : '<p class="muted small" style="margin:0">Nada neste período. Atendimentos concluídos e lançamentos aparecem aqui.</p>'}
+    </div>
+  </div>`;
+  contar($('#tab'));
+  $('#tab').onclick = async (ev) => {
+    const t = ev.target.closest('[data-per],[data-nav],[data-novo],[data-pagar],[data-del]'); if (!t) return;
+    try {
+      if (t.dataset.per) { CX.periodo = t.dataset.per; CX.ref = startOfDay(new Date()); await abaCaixa(); }
+      if (t.dataset.nav) {
+        const n = Number(t.dataset.nav), r = CX.ref;
+        CX.ref = CX.periodo === 'hoje' ? addDays(r, n) : CX.periodo === 'semana' ? addDays(r, 7 * n) : new Date(r.getFullYear(), r.getMonth() + n, 1);
+        await abaCaixa();
+      }
+      if (t.dataset.novo) novoLancamento(t.dataset.novo);
+      if (t.dataset.pagar) {
+        const m = P.membros.find((x) => x.id === t.dataset.pagar), v = Number(t.dataset.valor);
+        if (!confirm(`Registrar o pagamento de ${money(v)} de comissão para ${m.nome}?`)) return;
+        const { error } = await sb.from('lancamentos').insert({ barbearia_id: P.barb.id, tipo: 'saida', categoria: 'Comissão', descricao: `Comissão de ${m.nome} · ${faixaCaixa()[2]}`, valor: v, profissional_id: m.id, data: new Date().toISOString() });
+        if (error) throw error; toast('Comissão registrada como paga.'); await abaCaixa();
+      }
+      if (t.dataset.del) {
+        if (!confirm('Excluir este lançamento?')) return;
+        const { error } = await sb.from('lancamentos').delete().eq('id', t.dataset.del);
+        if (error) throw error; toast('Lançamento excluído.'); await abaCaixa();
+      }
+    } catch (err) { erro(err); }
+  };
+}
+
+function novoLancamento(tipo) {
+  const hoje = new Date();
+  const dlg = document.createElement('dialog');
+  dlg.innerHTML = `<form method="dialog" class="stack" style="gap:14px">
+    <h2 style="font-size:20px">Nova ${TIPO_TXT[tipo].toLowerCase()}</h2>
+    <div class="grid2">
+      <div class="field"><label for="lv">Valor (R$)</label><input class="inp" id="lv" type="number" min="0.01" step="0.01" required inputmode="decimal"></div>
+      <div class="field"><label for="ld">Data</label><input class="inp" id="ld" type="date" required value="${hoje.getFullYear()}-${pad(hoje.getMonth() + 1)}-${pad(hoje.getDate())}"></div>
+    </div>
+    <div class="field"><label for="lc">Categoria</label><select class="inp" id="lc">${CATS[tipo].map((c) => `<option>${c}</option>`).join('')}</select></div>
+    <div class="field"><label for="ls">Descrição (opcional)</label><input class="inp" id="ls" maxlength="120" placeholder="${tipo === 'saida' ? 'Ex.: conta de luz de novembro' : tipo === 'entrada' ? 'Ex.: pomada modeladora' : 'Ex.: retirada para o fornecedor'}"></div>
+    <div class="grid2">
+      <div class="field"><label for="lf">Forma de pagamento</label><select class="inp" id="lf"><option value="">Não informar</option>${Object.entries(FORMAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+      <div class="field"><label for="lp">Profissional (opcional)</label><select class="inp" id="lp"><option value="">Nenhum</option>${P.membros.map((m) => `<option value="${m.id}">${e(m.nome)}</option>`).join('')}</select></div>
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-gold" value="ok">Salvar</button></div>
+  </form>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  dlg.addEventListener('close', async () => {
+    const ok = dlg.returnValue === 'ok', v = (s) => $(s, dlg)?.value;
+    const dados = { valor: Number(v('#lv')), data: v('#ld'), categoria: v('#lc'), descricao: v('#ls').trim() || null, forma: v('#lf') || null, pro: v('#lp') || null };
+    dlg.remove();
+    if (!ok) return;
+    try {
+      if (!(dados.valor > 0)) return toast('Informe um valor maior que zero.', true);
+      const [y, m, d] = dados.data.split('-').map(Number), agora = new Date();
+      const quando = new Date(y, m - 1, d, agora.getHours(), agora.getMinutes());
+      const { error } = await sb.from('lancamentos').insert({ barbearia_id: P.barb.id, tipo, categoria: dados.categoria, descricao: dados.descricao, valor: dados.valor, forma_pagamento: dados.forma, profissional_id: dados.pro, data: quando.toISOString() });
+      if (error) throw error;
+      toast(TIPO_TXT[tipo] + ' registrada.');
+      await abaCaixa();
+    } catch (err) { erro(err); }
+  });
+}
+
+function abrirPagamento(a) {
+  const dlg = document.createElement('dialog');
+  dlg.innerHTML = `<form method="dialog" class="stack" style="gap:14px">
+    <h2 style="font-size:20px">Concluir atendimento</h2>
+    <p class="small muted" style="margin:0">${e(a.servico_nome)} · ${e(a.clientes?.nome || 'Cliente')}</p>
+    <div class="field"><label for="pv">Valor recebido (R$)</label><input class="inp" id="pv" type="number" min="0" step="0.01" required value="${Number(a.preco || 0)}" inputmode="decimal"></div>
+    <div class="field"><span class="small" style="color:var(--tx2)">Forma de pagamento</span>
+      <div class="row" style="gap:8px">${Object.entries(FORMAS).map(([k, v], i) => `<label class="btn btn-sm" style="cursor:pointer"><input type="radio" name="pf" value="${k}" ${i === 0 ? 'checked' : ''} style="accent-color:#C9A45C">${v}</label>`).join('')}</div></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-gold" value="ok">Concluir e registrar</button></div>
+  </form>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  dlg.addEventListener('close', async () => {
+    const ok = dlg.returnValue === 'ok', valor = Number($('#pv', dlg).value), forma = dlg.querySelector('input[name=pf]:checked')?.value;
+    dlg.remove();
+    if (!ok) return;
+    try {
+      const { error } = await sb.from('agendamentos').update({ status: 'concluido', valor_pago: Math.max(0, valor || 0), forma_pagamento: forma, pago_em: new Date().toISOString() }).eq('id', a.id);
+      if (error) throw error;
+      toast(`Concluído · ${money(valor)} no ${FORMAS[forma]}.`);
+      await abaAgenda();
+    } catch (err) { erro(err); }
+  });
 }
 
 // =====================================================================
@@ -342,6 +515,7 @@ async function abaEquipe() {
         <div style="flex:1 1 180px;min-width:0"><div style="font-weight:600">${e(m.nome)} ${m.user_id ? '' : '<span class="pill" style="background:rgba(244,239,230,.08);color:var(--tx3)">convite pendente</span>'}</div><div class="small muted">${e(m.email)}</div></div>
         ${m.papel === 'dono' ? '<span class="pill">Dono</span>' : `<select class="inp" data-papel="${m.id}" style="width:auto;height:40px" aria-label="Papel de ${e(m.nome)}">${['admin', 'barbeiro', 'recepcao'].map((p) => `<option value="${p}" ${m.papel === p ? 'selected' : ''}>${PAPEIS[p]}</option>`).join('')}</select>`}
         <input class="inp" data-esp="${m.id}" value="${e(m.especialidade || '')}" placeholder="Especialidade" style="width:180px;height:40px" aria-label="Especialidade de ${e(m.nome)}">
+        ${can('caixa') && m.atende ? `<label class="row small" style="gap:6px;flex-wrap:nowrap">Comissão <input class="inp" data-com="${m.id}" type="number" min="0" max="100" step="1" value="${Number(m.comissao_pct || 0)}" style="width:76px;height:40px" aria-label="Comissão de ${e(m.nome)} em porcentagem">%</label>` : ''}
         <label class="row small" style="gap:6px;flex-wrap:nowrap"><button type="button" class="sw" role="switch" aria-checked="${m.atende}" data-atende="${m.id}" aria-label="${e(m.nome)} atende na agenda"><span></span></button>Atende</label>
         ${m.papel !== 'dono' ? `<button class="btn btn-sm btn-ghost" data-remover="${m.id}">Remover</button>` : ''}
       </div>`).join('')}
@@ -398,6 +572,8 @@ async function abaEquipe() {
     try {
       const sp = ev.target.closest('[data-papel]');
       if (sp) { const { error } = await sb.from('membros').update({ papel: sp.value }).eq('id', sp.dataset.papel); if (error) throw error; P.membros.find((x) => x.id === sp.dataset.papel).papel = sp.value; toast('Papel atualizado.'); }
+      const cm = ev.target.closest('[data-com]');
+      if (cm) { const v = Math.min(100, Math.max(0, Number(cm.value) || 0)); const { data, error } = await sb.from('membros').update({ comissao_pct: v }).eq('id', cm.dataset.com).select(); if (error) throw error; if (!data?.length) throw new Error('Só o Dono pode alterar a própria comissão.'); P.membros.find((x) => x.id === cm.dataset.com).comissao_pct = v; toast('Comissão salva.'); }
       const es = ev.target.closest('[data-esp]');
       if (es) { const { error } = await sb.from('membros').update({ especialidade: es.value.trim() || null }).eq('id', es.dataset.esp); if (error) throw error; toast('Especialidade salva.'); }
     } catch (err) { erro(err); }

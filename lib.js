@@ -1,5 +1,5 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612082059';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -33,7 +33,7 @@ function traduz(m) {
   return m;
 }
 
-export const money = (v) => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+export const money = (v) => (Number(v) < 0 ? '-' : '') + 'R$ ' + Math.abs(Number(v || 0)).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 export const pad = (n) => String(n).padStart(2, '0');
 export const hhmm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
 export const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -225,3 +225,5 @@ export function contar(raiz = document) {
     requestAnimationFrame(passo);
   });
 }
+
+export const VERSAO = '202612082059';
