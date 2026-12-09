@@ -1,14 +1,14 @@
-import { sb, destinoPendente, loading, mount, e, iniciarTema } from './lib.js?v=202612082138';
+import { sb, destinoPendente, loading, mount, e, iniciarTema } from './lib.js?v=202612082237';
 iniciarTema();
 
 const rotas = [
-  [/^#?\/?$/, () => import('./landing.js?v=202612082138').then((m) => m.landing())],
-  [/^#\/planos$/, () => import('./landing.js?v=202612082138').then((m) => m.landing())],
-  [/^#\/entrar$/, () => import('./negocio.js?v=202612082138').then((m) => m.entrar())],
-  [/^#\/criar(?:\?plano=(\w+))?$/, (p) => import('./negocio.js?v=202612082138').then((m) => m.criar(p[1]))],
-  [/^#\/painel$/, () => import('./painel.js?v=202612082138').then((m) => m.painel())],
-  [/^#\/admin$/, () => import('./admin.js?v=202612082138').then((m) => m.admin())],
-  [/^#\/b\/([a-z0-9-]+)$/, (p) => import('./cliente.js?v=202612082138').then((m) => m.cliente(p[1]))]
+  [/^#?\/?$/, () => import('./landing.js?v=202612082237').then((m) => m.landing())],
+  [/^#\/planos$/, () => import('./landing.js?v=202612082237').then((m) => m.landing())],
+  [/^#\/entrar$/, () => import('./negocio.js?v=202612082237').then((m) => m.entrar())],
+  [/^#\/criar(?:\?plano=(\w+))?$/, (p) => import('./negocio.js?v=202612082237').then((m) => m.criar(p[1]))],
+  [/^#\/painel$/, () => import('./painel.js?v=202612082237').then((m) => m.painel())],
+  [/^#\/admin$/, () => import('./admin.js?v=202612082237').then((m) => m.admin())],
+  [/^#\/b\/([a-z0-9-]+)$/, (p) => import('./cliente.js?v=202612082237').then((m) => m.cliente(p[1]))]
 ];
 
 async function rotear() {

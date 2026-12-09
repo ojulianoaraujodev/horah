@@ -1,7 +1,7 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
-} from './lib.js?v=202612082138';
+} from './lib.js?v=202612082237';
 
 const S = {}; // estado da tela do cliente
 const PASSO = 30; // minutos entre horários oferecidos
@@ -40,7 +40,17 @@ async function carregarUsuario() {
     const { data } = await sb.from('clientes').select('*').eq('barbearia_id', S.barb.id).eq('user_id', S.user.id).maybeSingle();
     S.cli = data;
   }
+  await contarFuturos();
 }
+
+async function contarFuturos() {
+  S.futuros = 0;
+  if (!S.cli) return;
+  const { count } = await sb.from('agendamentos').select('id', { count: 'exact', head: true })
+    .eq('cliente_id', S.cli.id).eq('status', 'marcado').gt('inicio', new Date().toISOString());
+  S.futuros = count || 0;
+}
+const noLimite = () => { const m = regra('max_futuros', 2); return m > 0 && S.cli && S.futuros >= m; };
 
 // ---------- telas ----------
 function topo() {
@@ -209,7 +219,10 @@ function telaHora() {
       : '<p class="muted">Sem horários livres neste dia. Tente outro.</p>'}</div>
     <div class="card stack" style="margin-top:6px;border-color:color-mix(in srgb, var(--gold) 35%, transparent)">
       <div class="small" style="color:var(--tx2)">${e(resumo())}</div>
-      ${S.user && S.cli
+      ${S.user && S.cli && noLimite()
+        ? `<div class="small" style="color:var(--tx2);line-height:1.5">Você já tem ${S.futuros} horário${S.futuros > 1 ? 's' : ''} marcado${S.futuros > 1 ? 's' : ''} aqui, que é o máximo ao mesmo tempo. Para marcar outro, cancele um ou aguarde o atendimento.</div>
+           <button class="btn" data-a="meus">Ver meus horários</button>`
+        : S.user && S.cli
         ? `<button class="btn btn-gold btn-lg" data-a="confirmar" ${S.time && S.ativo ? '' : 'disabled'}>Confirmar agendamento</button>`
         : S.user ? `<button class="btn btn-gold btn-lg" data-a="perfil">Completar cadastro</button>`
         : `<div class="small muted">Para confirmar, entre com sua conta. É uma vez só.</div>
@@ -408,7 +421,7 @@ async function confirmar(btn) {
   if (error) { btn.disabled = false; btn.textContent = 'Confirmar agendamento'; await carregarDia(); throw error; }
   const s = svcAtual();
   S.ultimo = { inicio: slot.ini.toISOString(), servico: s.nome, preco: s.preco, dur: s.duracao_min, pro: S.pros.find((p) => p.id === slot.pro)?.nome || '' };
-  S.flipped = false; Object.assign(S, { svc: null, pro: null, time: null });
+  S.flipped = false; Object.assign(S, { svc: null, pro: null, time: null }); S.futuros++;
   go('ok');
   setTimeout(celebrar, 350);
 }
@@ -461,7 +474,7 @@ async function cancelar(id) {
   if (!confirm('Cancelar este horário?')) return;
   const { error } = await sb.rpc('cancelar_meu_agendamento', { p_id: id });
   if (error) { carregarMeus(); throw error; }
-  toast('Horário cancelado.');
+  toast('Horário cancelado.'); S.futuros = Math.max(0, (S.futuros || 1) - 1);
   carregarMeus();
 }
 
