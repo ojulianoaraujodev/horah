@@ -280,3 +280,4 @@ dialog[open]{animation:flipIn .45s cubic-bezier(.2,.8,.2,1)}
 .fav.on{color:var(--gold);border-color:var(--gold);background:var(--goldbg)}
 .bloq svg{width:12px;height:12px;vertical-align:-2px}
 dialog{max-height:calc(100vh - 32px);overflow:auto}
+.contato a{flex:1 1 0;justify-content:center;white-space:nowrap;min-width:max-content}
