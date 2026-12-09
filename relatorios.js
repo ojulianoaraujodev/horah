@@ -1,5 +1,5 @@
 // Relatórios: métricas do período e exportação de dados
-import { sb, $, e, tr, toast, erro, money, pad, hhmm, WD, startOfDay, addDays, toMin, iniciais, waLink, IC } from './lib.js?v=202612082353';
+import { sb, $, e, tr, toast, erro, money, pad, hhmm, WD, startOfDay, addDays, toMin, iniciais, waLink, IC } from './lib.js?v=202612090729';
 
 const R = { per: '30d', de: null, ate: null };
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];

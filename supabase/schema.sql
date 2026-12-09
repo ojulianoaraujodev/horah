@@ -18,7 +18,7 @@ create table if not exists public.barbearias (
   capa_url      text,
   logo_url      text,
   plano         text not null default 'essencial' check (plano in ('essencial', 'profissional')),
-  teste_ate     timestamptz not null default (now() + interval '14 days'),
+  teste_ate     timestamptz not null default (now() + interval '3 days'),
   assinatura_ativa boolean not null default false,
   horarios      jsonb not null default '{
     "0": null,
@@ -37,8 +37,8 @@ create table if not exists public.barbearias (
   criado_em     timestamptz not null default now()
 );
 
--- garante o teste de 14 dias mesmo se a tabela já existia
-alter table public.barbearias alter column teste_ate set default (now() + interval '14 days');
+-- garante o teste de 3 dias mesmo se a tabela já existia
+alter table public.barbearias alter column teste_ate set default (now() + interval '3 days');
 
 -- ---------------------------------------------------------------------
 -- Equipe: Dono, Administrador, Barbeiro, Recepção
@@ -246,7 +246,7 @@ create policy ag_equipe_editar on public.agendamentos for update
 -- Funções chamadas pelo app
 -- =====================================================================
 
--- Dono cria a barbearia (começa com 14 dias de teste)
+-- Dono cria a barbearia (começa com 3 dias de teste)
 create or replace function public.criar_barbearia(p_nome text, p_slug text, p_plano text default 'essencial')
 returns uuid language plpgsql security definer set search_path = public as $$
 declare b uuid; u record;
