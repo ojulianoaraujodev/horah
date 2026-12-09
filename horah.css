@@ -308,3 +308,14 @@ dialog{max-height:calc(100vh - 32px);overflow:auto}
   .rel .row{flex-wrap:wrap}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact;transition:none!important;animation:none!important}
 }
+
+/* ---------- visualização como cliente ---------- */
+.preview-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;font-size:12px;font-weight:600;background:var(--gold);color:var(--ink)}
+.preview-bar svg{width:14px;height:14px;color:var(--ink)!important}
+.preview-dlg{padding:0;border:0;background:transparent;max-width:none;max-height:none;overflow:visible}
+.preview-dlg::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.preview-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone-frame{width:390px;height:min(800px,calc(100vh - 110px));border-radius:46px;padding:12px;background:linear-gradient(145deg,#2a2a2e,#0b0b0c);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px #3a3a40;position:relative}
+.phone-frame:before{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);width:70px;height:4px;border-radius:3px;background:#3a3a40;z-index:2}
+.phone-frame iframe{width:100%;height:100%;border:0;border-radius:36px;background:var(--bg)}
+@media (max-width:520px){.phone-frame{width:100vw;height:calc(100vh - 70px);border-radius:0;padding:0;box-shadow:none}.phone-frame:before{display:none}.phone-frame iframe{border-radius:0}}

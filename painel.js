@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA
-} from './lib.js?v=202612082306';
-import { BARB_KEY } from './negocio.js?v=202612082306';
-import { abaRelatorios } from './relatorios.js?v=202612082306';
+} from './lib.js?v=202612082315';
+import { BARB_KEY } from './negocio.js?v=202612082315';
+import { abaRelatorios } from './relatorios.js?v=202612082315';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -49,6 +49,28 @@ const podeTab = (t) => TABS.find((x) => x[0] === t)?.[2]();
 const profissionais = () => P.membros.filter((m) => m.atende && m.ativo && (can('agenda_todos') || m.id === P.me?.id));
 const linkCliente = () => location.origin + location.pathname + '#/b/' + P.barb.slug;
 
+// Mostra o app do cliente num celular, sem login e sem salvar nada
+function verComoCliente() {
+  const url = location.pathname + '#/b/' + P.barb.slug + '?ver=1';
+  const dlg = document.createElement('dialog');
+  dlg.className = 'preview-dlg';
+  dlg.innerHTML = `<div class="preview-wrap">
+    <div class="phone-frame"><iframe src="${e(url)}" title="App do cliente"></iframe></div>
+    <div class="row" style="gap:8px;justify-content:center">
+      <button class="btn btn-sm" data-p="recarregar">Recarregar</button>
+      <a class="btn btn-sm" href="${e(url)}" target="_blank" rel="noopener">Abrir em nova aba</a>
+      <button class="btn btn-sm btn-gold" data-p="fechar">Fechar</button>
+    </div></div>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  const fr = dlg.querySelector('iframe');
+  dlg.onclick = (ev) => {
+    const b = ev.target.closest('[data-p]')?.dataset.p;
+    if (b === 'recarregar') fr.contentWindow.location.reload();
+    if (b === 'fechar' || ev.target === dlg) dlg.close();
+  };
+  dlg.addEventListener('close', () => dlg.remove());
+}
+
 function avisoPlano() {
   const b = P.barb, pl = PLANOS[b.plano], agora = new Date();
   if (b.assinatura_ativa) {
@@ -79,6 +101,7 @@ function desenhar() {
       <div class="linkbox card" style="margin-top:auto;padding:14px">
         <div class="small muted">Link dos clientes</div>
         <div class="small gold" style="word-break:break-all;margin:4px 0 10px">${e(linkCliente().replace(/^https?:\/\//, ''))}</div>
+        <button class="btn btn-sm btn-gold" data-a="vercliente" style="width:100%;margin-bottom:8px">Ver como cliente</button>
         <div class="row" style="gap:8px"><button class="btn btn-sm" data-a="copiar">Copiar</button><a class="btn btn-sm btn-ghost" href="#/b/${e(P.barb.slug)}" target="_blank" rel="noopener">Abrir</a></div>
       </div>
       <div class="row" style="gap:8px;flex-wrap:nowrap">${botaoTema()}<button class="nav" data-a="sair" style="flex:1"><i style="background:transparent"></i>Sair</button></div>
@@ -93,6 +116,7 @@ function desenhar() {
     const t = ev.target.closest('[data-tab]'); if (t) { P.tab = t.dataset.tab; P.sel = null; desenhar(); return; }
     const a = ev.target.closest('[data-a]')?.dataset.a;
     if (a === 'sair') { try { localStorage.removeItem(BARB_KEY); } catch (_) {} await sair(); }
+    if (a === 'vercliente') return verComoCliente();
     if (a === 'copiar') { try { await navigator.clipboard.writeText(linkCliente()); toast('Link copiado!'); } catch (_) { prompt('Copie o link:', linkCliente()); } }
   };
   ({ agenda: abaAgenda, clientes: abaClientes, caixa: abaCaixa, relatorios: () => abaRelatorios({ P, can }), equipe: abaEquipe, personalizar: abaPersonalizar })[P.tab]().catch(erro);
@@ -704,7 +728,8 @@ async function abaPersonalizar() {
   if (!subs.some((x) => x[0] === P.sub)) P.sub = subs[0]?.[0];
   const corpo = { identidade: subIdentidade, agenda: subAgenda, servicos: subServicos, galeria: subGaleria, folgas: subFolgas }[P.sub];
   $('#tab').innerHTML = `<div class="stack" style="gap:18px">
-    <div class="chips">${subs.map(([k, l]) => `<button class="chip ${P.sub === k ? 'on' : ''}" data-sub="${k}">${l}</button>`).join('')}</div>
+    <div class="row" style="justify-content:space-between"><div class="chips">${subs.map(([k, l]) => `<button class="chip ${P.sub === k ? 'on' : ''}" data-sub="${k}">${l}</button>`).join('')}</div>
+      <button class="btn btn-sm btn-gold" data-a="vercliente">Ver como cliente</button></div>
     <div id="subtab"><div class="loading" style="min-height:160px"><div class="spin"></div></div></div>
   </div>`;
   $('#tab').querySelectorAll('[data-sub]').forEach((b) => (b.onclick = () => { P.sub = b.dataset.sub; abaPersonalizar(); }));

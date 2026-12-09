@@ -1,14 +1,14 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
-} from './lib.js?v=202612082306';
+} from './lib.js?v=202612082315';
 
 const S = {}; // estado da tela do cliente
 const PASSO = 30; // minutos entre horários oferecidos
 const regra = (k, pad) => Number(S.barb?.regras?.[k] ?? pad);
 const precoTxt = (s) => (Number(s.preco) > 0 ? (s.preco_a_partir ? 'a partir de ' : '') + money(s.preco) : '');
 
-export async function cliente(slug) {
+export async function cliente(slug, preview = false) {
   loading();
   const { data: barb, error } = await sb.from('barbearias')
     .select('id,slug,nome,endereco,whatsapp,capa_url,logo_url,horarios,teste_ate,assinatura_ativa,pago_ate,cor,cena,tema_padrao,boas_vindas,instagram,maps_url,regras,pausa')
@@ -18,7 +18,7 @@ export async function cliente(slug) {
   document.title = barb.nome + ' · Agende seu horário';
   aplicarMarca(barb.cor);
   if (!temaSalvo() && barb.tema_padrao && barb.tema_padrao !== 'auto') aplicarTema(barb.tema_padrao);
-  Object.assign(S, { barb, svc: null, pro: null, day: 0, time: null, ocup: [], flipped: false, ultimo: null, emailEnviado: false });
+  Object.assign(S, { preview, barb, svc: null, pro: null, day: 0, time: null, ocup: [], flipped: false, ultimo: null, emailEnviado: false });
   const [{ data: servicos, error: e1 }, { data: pros, error: e2 }, { data: fotos }] = await Promise.all([
     sb.from('servicos').select('id,nome,duracao_min,preco,preco_a_partir,imagem_url,icone,categoria').eq('barbearia_id', barb.id).eq('ativo', true).order('ordem').order('nome'),
     sb.rpc('profissionais', { p_barbearia: barb.id }),
@@ -34,7 +34,7 @@ export async function cliente(slug) {
 }
 
 async function carregarUsuario() {
-  S.user = await usuario();
+  S.user = S.preview ? null : await usuario();   // na visualização da equipe, tudo aparece como para um visitante
   S.cli = null;
   if (S.user) {
     const { data } = await sb.from('clientes').select('*').eq('barbearia_id', S.barb.id).eq('user_id', S.user.id).maybeSingle();
@@ -109,7 +109,7 @@ function telaWelcome() {
       <button class="btn" data-a="email">Entrar com e-mail</button>
       <button class="btn btn-ghost" data-a="ver" style="text-decoration:underline">Só quero ver os serviços</button>
     </div>
-    <div class="foot-link"><a href="#/entrar">Acesso à área do negócio</a></div>
+    ${S.preview ? '' : '<div class="foot-link"><a href="#/entrar">Acesso à área do negócio</a></div>'}
   </div>`;
 }
 
@@ -272,7 +272,8 @@ function telaMeus() {
 
 function render() {
   const telas = { welcome: telaWelcome, email: telaEmail, perfil: telaPerfil, home: telaHome, pro: telaPro, hora: telaHora, ok: telaOk, meus: telaMeus };
-  mount(`${S.step === 'welcome' ? '' : figuras(8)}<div class="phone">${topo()}${telas[S.step]()}</div>`);
+  const faixa = S.preview ? `<div class="preview-bar">${IC.lock}<span>Visualização como cliente · nada é salvo</span></div>` : '';
+  mount(`${S.step === 'welcome' ? '' : figuras(8)}${faixa}<div class="phone">${topo()}${telas[S.step]()}</div>`);
   if (S.step === 'welcome') tiltStage('stage', 'stageIn');
   if (S.step === 'home') { tiltStage('coverBox', 'cover'); proximoLivre(); }
   if (S.step === 'meus') carregarMeus();
@@ -297,6 +298,10 @@ function bind() {
     const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
     const a = b.dataset.a;
     if (a === 'home' && b.tagName === 'A') ev.preventDefault();
+    if (S.preview && ['google', 'email', 'confirmar', 'fav', 'cancelar', 'sair', 'perfil'].includes(a)) {
+      ev.preventDefault();
+      return toast({ google: 'Aqui o cliente entra com a conta Google dele.', email: 'Aqui o cliente recebe um link de acesso no e-mail.', confirmar: 'Aqui o cliente confirma o horário.' }[a] || 'Na visualização, nada é salvo.');
+    }
     try {
       if (a === 'welcome') { S.emailEnviado = false; go('welcome'); }
       else if (a === 'google') await entrarGoogle();
