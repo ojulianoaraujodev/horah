@@ -53,6 +53,11 @@ begin
     update kiwify_eventos set resultado = 'ignorado: assinatura do aviso inválida' where id = p_id;
     return 'ignorado';
   end if;
+  if coalesce(ev.evento, '') not in ('order_approved', 'subscription_renewed', 'order_refunded', 'chargeback', 'subscription_canceled', 'subscription_late')
+     and coalesce(ev.status, '') not in ('paid', 'refunded', 'chargedback') then
+    update kiwify_eventos set resultado = 'sem ação para este evento' where id = p_id;
+    return 'sem ação';
+  end if;
   select m.barbearia_id into b from membros m join barbearias x on x.id = m.barbearia_id
     where m.papel = 'dono' and lower(m.email) = lower(ev.email)
     order by x.criado_em desc limit 1;

@@ -1007,3 +1007,54 @@ begin
     order by k.recebido_em desc limit 100;
 end $$;
 grant execute on function public.admin_kiwify() to authenticated;
+
+
+-- correção: eventos sem ação
+-- Aplica um aviso da Kiwify à barbearia do comprador (dono com o mesmo e-mail)
+create or replace function public.kiwify_aplicar(p_id bigint)
+returns text language plpgsql security definer set search_path = public as $$
+declare ev public.kiwify_eventos; b uuid; res text; validade timestamptz;
+begin
+  select * into ev from kiwify_eventos where id = p_id;
+  if ev.id is null then return 'evento não encontrado'; end if;
+  if not ev.valido then
+    update kiwify_eventos set resultado = 'ignorado: assinatura do aviso inválida' where id = p_id;
+    return 'ignorado';
+  end if;
+  if coalesce(ev.evento, '') not in ('order_approved', 'subscription_renewed', 'order_refunded', 'chargeback', 'subscription_canceled', 'subscription_late')
+     and coalesce(ev.status, '') not in ('paid', 'refunded', 'chargedback') then
+    update kiwify_eventos set resultado = 'sem ação para este evento' where id = p_id;
+    return 'sem ação';
+  end if;
+  select m.barbearia_id into b from membros m join barbearias x on x.id = m.barbearia_id
+    where m.papel = 'dono' and lower(m.email) = lower(ev.email)
+    order by x.criado_em desc limit 1;
+  if b is null then
+    update kiwify_eventos set resultado = 'aguardando: comprador ainda não criou a barbearia' where id = p_id;
+    return 'aguardando';
+  end if;
+
+  perform set_config('horah.sistema', 'on', true);   -- libera a trava de assinatura só nesta operação
+  if ev.evento in ('order_approved', 'subscription_renewed') or ev.status = 'paid' then
+    -- vale até a próxima cobrança + 3 dias de folga (ou 1 mês, se a Kiwify não informar)
+    validade := coalesce(ev.proximo_pagamento, now() + interval '1 month') + interval '3 days';
+    update barbearias set assinatura_ativa = true,
+      plano = coalesce(ev.plano, plano),
+      pago_ate = greatest(coalesce(pago_ate, now()), validade)
+      where id = b;
+    res := 'liberada até ' || to_char(validade at time zone 'America/Sao_Paulo', 'DD/MM/YYYY');
+  elsif ev.evento in ('order_refunded', 'chargeback') or ev.status in ('refunded', 'chargedback') then
+    update barbearias set assinatura_ativa = false, pago_ate = now() where id = b;
+    res := 'pausada (reembolso ou chargeback)';
+  elsif ev.evento = 'subscription_canceled' then
+    res := 'cancelada: continua liberada até o fim do período já pago';
+  elsif ev.evento = 'subscription_late' then
+    res := 'atrasada: pausa sozinha quando vencer o período pago';
+  else
+    res := 'sem ação para este evento';
+  end if;
+  perform set_config('horah.sistema', 'off', true);
+  update kiwify_eventos set barbearia_id = b, resultado = res where id = p_id;
+  return res;
+end $$;
+
