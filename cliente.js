@@ -1,7 +1,7 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
-} from './lib.js?v=202612082315';
+} from './lib.js?v=202612082316';
 
 const S = {}; // estado da tela do cliente
 const PASSO = 30; // minutos entre horários oferecidos
@@ -18,6 +18,7 @@ export async function cliente(slug, preview = false) {
   document.title = barb.nome + ' · Agende seu horário';
   aplicarMarca(barb.cor);
   if (!temaSalvo() && barb.tema_padrao && barb.tema_padrao !== 'auto') aplicarTema(barb.tema_padrao);
+  if (preview) document.documentElement.style.overflowX = 'hidden';
   Object.assign(S, { preview, barb, svc: null, pro: null, day: 0, time: null, ocup: [], flipped: false, ultimo: null, emailEnviado: false });
   const [{ data: servicos, error: e1 }, { data: pros, error: e2 }, { data: fotos }] = await Promise.all([
     sb.from('servicos').select('id,nome,duracao_min,preco,preco_a_partir,imagem_url,icone,categoria').eq('barbearia_id', barb.id).eq('ativo', true).order('ordem').order('nome'),
