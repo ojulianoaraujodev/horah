@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612090729';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612090729';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612090737';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612090737';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -35,7 +35,19 @@ function traduz(m) {
   return m;
 }
 
-export const money = (v) => (Number(v) < 0 ? '-' : '') + 'R$ ' + Math.abs(Number(v || 0)).toLocaleString(EN ? 'en-US' : 'pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+// ---------- país da barbearia: moeda, telefone, datas ----------
+export const REG = { pais: EN ? 'US' : 'BR' };
+export function definirPais(p) { REG.pais = p === 'US' ? 'US' : 'BR'; }
+export const SIM = () => (REG.pais === 'US' ? '$' : 'R$');
+export const money = (v) => (Number(v) < 0 ? '-' : '') + SIM() + (REG.pais === 'US' ? '' : ' ') + Math.abs(Number(v || 0)).toLocaleString(EN || REG.pais === 'US' ? 'en-US' : 'pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+// dia/mês no formato do país (EUA: mês/dia)
+export const dm = (d) => (REG.pais === 'US' ? `${pad(d.getMonth() + 1)}/${pad(d.getDate())}` : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`);
+export const dmy = (d, curto) => dm(d) + '/' + (curto ? String(d.getFullYear()).slice(2) : d.getFullYear());
+export const telPlaceholder = () => (REG.pais === 'US' ? '(000) 000-0000' : '(00) 0 0000-0000');
+export const FUSOS = {
+  BR: [['America/Sao_Paulo', 'Brasília (SP, RJ, MG, Sul, Nordeste)'], ['America/Manaus', 'Amazonas (Manaus)'], ['America/Cuiaba', 'Mato Grosso'], ['America/Porto_Velho', 'Rondônia'], ['America/Rio_Branco', 'Acre'], ['America/Noronha', 'Fernando de Noronha']],
+  US: [['America/New_York', 'Eastern (New York, Miami)'], ['America/Chicago', 'Central (Chicago, Dallas)'], ['America/Denver', 'Mountain (Denver)'], ['America/Phoenix', 'Arizona (Phoenix)'], ['America/Los_Angeles', 'Pacific (Los Angeles)'], ['America/Anchorage', 'Alaska'], ['Pacific/Honolulu', 'Hawaii']]
+};
 export const pad = (n) => String(n).padStart(2, '0');
 export const hhmm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
 export const WD = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -49,12 +61,36 @@ export const toMin = (s) => { const [h, m] = s.split(':').map(Number); return h 
 export const iniciais = (nome) => String(nome || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 export const slugify = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 export const soDigitos = (s) => String(s || '').replace(/\D/g, '');
+// mensagens de WhatsApp no idioma do país da barbearia
+const MSG_US = [
+  [/^Olá! Agendei (.+) para (.+) às (\d\d:\d\d)\.$/, (m) => `Hi! I booked ${m[1]} for ${m[2]} at ${m[3]}.`],
+  [/^Olá! Preciso falar sobre meu horário de (.+) às (\d\d:\d\d)\.$/, (m) => `Hi! I need to talk about my appointment on ${m[1]} at ${m[2]}.`],
+  [/^Olá! Vim pelo link de agendamento\.$/, () => 'Hi! I came through the booking link.'],
+  [/^Olá, (.*?)! Aqui é da (.+), sobre seu horário de (.+) às (\d\d:\d\d) \((.+)\)\.$/, (m) => `Hi ${m[1]}! This is ${m[2]}, about your appointment ${m[3] === 'hoje' ? 'today' : 'on ' + m[3]} at ${m[4]} (${m[5]}).`],
+  [/^Olá, (.*?)! Aqui é da (.+)\. Obrigado por ser nosso cliente!$/, (m) => `Hi ${m[1]}! This is ${m[2]}. Thank you for being our client!`],
+  [/^Olá, (.*?)! Sentimos sua falta aqui na (.+)\. Que tal agendar seu horário\? (.+)$/, (m) => `Hi ${m[1]}! We miss you at ${m[2]}. How about booking your next appointment? ${m[3]}`],
+  [/^Feliz aniversário, (.*?)! 🎉 A (.+) preparou um presente para você\. Agende seu horário: (.+)$/, (m) => `Happy birthday, ${m[1]}! 🎉 ${m[2]} has a gift for you. Book your appointment: ${m[3]}`],
+  [/^Olá, (.*?)! Aqui é da (.+)\.$/, (m) => `Hi ${m[1]}! This is ${m[2]}.`],
+];
+export function msgPais(texto) {
+  if (REG.pais !== 'US') return texto;
+  for (const [re, fn] of MSG_US) { const m = String(texto).match(re); if (m) return fn(m); }
+  return texto;
+}
 export function waLink(telefone, texto) {
+  texto = msgPais(texto);
   let n = soDigitos(telefone);
-  if (n.length >= 10 && n.length <= 11) n = '55' + n;
+  if (REG.pais === 'US') { if (n.length === 10) n = '1' + n; }
+  else if (n.length >= 10 && n.length <= 11) n = '55' + n;
   return 'https://wa.me/' + n + '?text=' + encodeURIComponent(texto);
 }
 export function mascaraTel(v) {
+  if (REG.pais === 'US') {
+    const u = soDigitos(v).replace(/^1(?=\d{10})/, '').slice(0, 10);
+    if (u.length <= 3) return u;
+    if (u.length <= 6) return `(${u.slice(0, 3)}) ${u.slice(3)}`;
+    return `(${u.slice(0, 3)}) ${u.slice(3, 6)}-${u.slice(6)}`;
+  }
   const d = soDigitos(v).slice(0, 11);
   if (d.length <= 2) return d;
   if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
@@ -114,9 +150,10 @@ export const PERMS = [
   ['caixa', 'Ver o caixa'], ['relatorios', 'Ver relatórios e exportar dados'], ['whatsapp', 'Mandar mensagem no WhatsApp']
 ];
 export const PAPEIS = { dono: 'Dono', admin: 'Administrador', barbeiro: 'Barbeiro', recepcao: 'Recepção' };
+export const PRECOS = { BR: { essencial: 79, profissional: 99 }, US: { essencial: 19, profissional: 29 } };
 export const PLANOS = {
-  essencial: { nome: 'Essencial', preco: 79, limite: 'Até 6 profissionais' },
-  profissional: { nome: 'Profissional', preco: 99, limite: '7 ou mais profissionais' }
+  essencial: { nome: 'Essencial', get preco() { return PRECOS[REG.pais].essencial; }, limite: 'Até 6 profissionais' },
+  profissional: { nome: 'Profissional', get preco() { return PRECOS[REG.pais].profissional; }, limite: '7 ou mais profissionais' }
 };
 export const DIAS_TESTE = 3;
 
@@ -253,4 +290,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612090729';
+export const VERSAO = '202612090737';

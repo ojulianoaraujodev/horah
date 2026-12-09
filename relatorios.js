@@ -1,11 +1,11 @@
 // Relatórios: métricas do período e exportação de dados
-import { sb, $, e, tr, toast, erro, money, pad, hhmm, WD, startOfDay, addDays, toMin, iniciais, waLink, IC } from './lib.js?v=202612090729';
+import { sb, $, e, tr, dm, dmy, toast, erro, money, pad, hhmm, WD, startOfDay, addDays, toMin, iniciais, waLink, IC } from './lib.js?v=202612090737';
 
 const R = { per: '30d', de: null, ate: null };
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro', credito: 'Crédito', debito: 'Débito', outro: 'Outro', nao: 'Não informado' };
 const STATUS = { marcado: 'Marcado', concluido: 'Concluído', falta: 'Faltou', cancelado: 'Cancelado' };
-const dataBR = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+const dataBR = (d) => dmy(d);
 const dStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const valorAt = (a) => Number(a.valor_pago ?? a.preco ?? 0);
 const soma = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
@@ -237,7 +237,7 @@ async function blocoClientes(ctx) {
     .sort((a, b) => { const k = (c) => ((Number(c.nascimento.slice(5, 7)) - 1 - agora.getMonth() + 12) % 12) * 100 + Number(c.nascimento.slice(8, 10)); return k(a) - k(b); });
   const frequencia = cl.length ? soma(cl, (x) => x.h.visitas) / cl.length : 0;
   const wa = (c, msg) => (can('whatsapp') && c.telefone ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${e(waLink(c.telefone, msg))}" aria-label="WhatsApp de ${e(c.nome)}">${IC.wa}</a>` : '');
-  const ult = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`;
+  const ult = (d) => dmy(d, true);
   box.innerHTML = `<div class="stack" style="gap:18px">
     <div class="row" style="align-items:flex-start;gap:18px">
       <div class="card stack" style="flex:1 1 380px;min-width:0;gap:4px">
@@ -254,7 +254,7 @@ async function blocoClientes(ctx) {
     </div>
     <div class="card stack" style="gap:4px">
       <div style="font-weight:600;padding-bottom:6px">Aniversariantes deste mês e do próximo <span class="small muted">(${niver.length})</span></div>
-      ${niver.length ? `<div class="chips">${niver.map((c) => `<span class="chip" style="display:inline-flex;align-items:center;gap:8px">${e(c.nome.split(' ').slice(0, 2).join(' '))} · ${c.nascimento.slice(8, 10)}/${c.nascimento.slice(5, 7)}${wa(c, `Feliz aniversário, ${c.nome.split(' ')[0]}! 🎉 A ${P.barb.nome} preparou um presente para você. Agende seu horário: ${location.origin}${location.pathname}#/b/${P.barb.slug}`)}</span>`).join('')}</div>` : '<p class="muted small">Nenhum aniversário cadastrado neste período.</p>'}
+      ${niver.length ? `<div class="chips">${niver.map((c) => `<span class="chip" style="display:inline-flex;align-items:center;gap:8px">${e(c.nome.split(' ').slice(0, 2).join(' '))} · ${dm(new Date(c.nascimento + 'T12:00'))}${wa(c, `Feliz aniversário, ${c.nome.split(' ')[0]}! 🎉 A ${P.barb.nome} preparou um presente para você. Agende seu horário: ${location.origin}${location.pathname}#/b/${P.barb.slug}`)}</span>`).join('')}</div>` : '<p class="muted small">Nenhum aniversário cadastrado neste período.</p>'}
     </div>
   </div>`;
   const s = $('#sumido'); if (s) s.onchange = () => { R.sumido = Number(s.value); blocoClientes(ctx).catch(erro); };

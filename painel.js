@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
-  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA
-} from './lib.js?v=202612090729';
-import { BARB_KEY } from './negocio.js?v=202612090729';
-import { abaRelatorios } from './relatorios.js?v=202612090729';
+  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
+} from './lib.js?v=202612090737';
+import { BARB_KEY } from './negocio.js?v=202612090737';
+import { abaRelatorios } from './relatorios.js?v=202612090737';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -32,6 +32,7 @@ async function recarregarBase(id) {
   ]);
   if (b.error) throw b.error; if (m.error) throw m.error; if (s.error) throw s.error;
   P.barb = b.data; P.membros = m.data; P.servicos = s.data;
+  definirPais(P.barb.pais);
   P.me = P.membros.find((x) => x.user_id === P.user.id);
   P.papel = P.me?.papel;
 }
@@ -77,15 +78,16 @@ function avisoPlano() {
     if (!b.pago_ate) return '';
     const v = new Date(b.pago_ate), dv = Math.ceil((v - agora) / 86400000);
     if (dv > 5) return '';
-    if (dv > 0) return `<div class="banner">Sua assinatura vence em ${dv} ${dv === 1 ? 'dia' : 'dias'} (${v.getDate()}/${pad(v.getMonth() + 1)}). Renove para a agenda online não pausar.</div>`;
-    return `<div class="banner" style="background:var(--errbg);color:var(--err2)">Sua assinatura venceu e a agenda online está pausada para os clientes. Renove o plano ${e(pl.nome)} (R$ ${pl.preco}/mês) para reativar.</div>`;
+    if (dv > 0) return `<div class="banner">Sua assinatura vence em ${dv} ${dv === 1 ? 'dia' : 'dias'} (${dm(v)}). Renove para a agenda online não pausar.</div>`;
+    return `<div class="banner" style="background:var(--errbg);color:var(--err2)">Sua assinatura venceu e a agenda online está pausada para os clientes. Renove o plano ${e(pl.nome)} (${money(pl.preco)}/mês) para reativar.</div>`;
   }
   const fim = new Date(b.teste_ate); const dias = Math.ceil((fim - agora) / 86400000);
-  if (dias <= 0) return `<div class="banner" style="background:var(--errbg);color:var(--err2)">Seu teste grátis terminou. A agenda online está pausada para os clientes. Para ativar o plano ${e(pl.nome)} (R$ ${pl.preco}/mês), fale com a HoraH.</div>`;
-  return `<div class="banner">Teste grátis: ${dias} ${dias === 1 ? 'dia restante' : 'dias restantes'} (até ${fim.getDate()}/${pad(fim.getMonth() + 1)}) · plano ${e(pl.nome)}, R$ ${pl.preco}/mês depois.</div>`;
+  if (dias <= 0) return `<div class="banner" style="background:var(--errbg);color:var(--err2)">Seu teste grátis terminou. A agenda online está pausada para os clientes. Para ativar o plano ${e(pl.nome)} (${money(pl.preco)}/mês), fale com a HoraH.</div>`;
+  return `<div class="banner">Teste grátis: ${dias} ${dias === 1 ? 'dia restante' : 'dias restantes'} (até ${dm(fim)}) · plano ${e(pl.nome)}, ${money(pl.preco)}/mês depois.</div>`;
 }
 
 function desenhar() {
+  definirPais(P.barb.pais);
   const titulos = {
     agenda: ['Agenda', can('agenda_todos') ? 'Arraste um horário para remarcar' : 'Você está vendo só a sua agenda'],
     clientes: ['Clientes', 'Quem vem e quem faz aniversário este mês'],
@@ -253,7 +255,7 @@ function detalhe(a) {
       <div class="small" style="color:var(--tx2);margin-top:3px">${e(a.servico_nome)} · ${hhmm(ai)} com ${e(pro?.nome || '')}${can('caixa') ? ' · ' + money(a.preco) : ''}</div>
       ${tel ? `<div class="small muted" style="margin-top:3px">WhatsApp ${e(tel)}</div>` : ''}
     </div>
-    ${can('whatsapp') && tel ? `<div style="flex:2 1 280px;min-width:0" class="field"><label for="wamsg">Mensagem (edite antes de enviar)</label><input id="wamsg" class="inp" value="${e(msg)}"></div>
+    ${can('whatsapp') && tel ? `<div style="flex:2 1 280px;min-width:0" class="field"><label for="wamsg">Mensagem (edite antes de enviar)</label><input id="wamsg" class="inp" value="${e(msgPais(msg))}"></div>
       <button class="btn btn-wa" data-a="wa" data-tel="${e(tel)}">${IC.wa} Enviar no WhatsApp</button>` : ''}
     ${edit ? `<div class="row" style="gap:8px;flex-basis:100%">
       <button class="btn btn-sm" data-a="status" data-id="${a.id}" data-s="concluido">Concluído</button>
@@ -339,11 +341,11 @@ function desenharClientes() {
   $('#tab').innerHTML = `<div class="step card stack" style="gap:10px">
       <div class="row" style="justify-content:space-between"><label for="busca" style="font-weight:600">Clientes <span class="muted small">(${P.clientes.length})</span></label>
         <input id="busca" class="inp" type="search" placeholder="Buscar por nome ou telefone" style="width:260px;height:42px" value="${e(P.busca)}"></div>
-      ${P.clientes.some(niver) ? `<div class="banner">Aniversariantes do mês: ${P.clientes.filter(niver).map((c) => e(c.nome.split(' ')[0]) + ' (' + c.nascimento.slice(8, 10) + '/' + c.nascimento.slice(5, 7) + ')').join(', ')}</div>` : ''}
+      ${P.clientes.some(niver) ? `<div class="banner">Aniversariantes do mês: ${P.clientes.filter(niver).map((c) => e(c.nome.split(' ')[0]) + ' (' + dm(new Date(c.nascimento + 'T12:00')) + ')').join(', ')}</div>` : ''}
       <div class="stagger">${lista.length ? lista.map((c) => `<div class="list-row">
         <div class="avatar" style="width:38px;height:38px;font-size:12px">${e(iniciais(c.nome))}</div>
         <div style="flex:1;min-width:0"><div style="font-weight:600">${e(c.nome)}</div><div class="small muted">${e(c.telefone || 'sem telefone')}${c.email ? ' · ' + e(c.email) : ''}</div></div>
-        ${niver(c) ? `<span class="pill">Aniversário ${c.nascimento.slice(8, 10)}/${c.nascimento.slice(5, 7)}</span>` : ''}
+        ${niver(c) ? `<span class="pill">Aniversário ${dm(new Date(c.nascimento + 'T12:00'))}</span>` : ''}
         ${can('whatsapp') && c.telefone ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${e(waLink(c.telefone, `Olá, ${c.nome.split(' ')[0]}! Aqui é da ${P.barb.nome}.`))}" aria-label="WhatsApp de ${e(c.nome)}">${IC.wa}</a>` : ''}
       </div>`).join('') : '<p class="muted">Nenhum cliente ainda. Eles aparecem aqui quando agendam pelo link.</p>'}</div>
   </div>`;
@@ -366,7 +368,7 @@ const CX = { periodo: 'mes', ref: startOfDay(new Date()) };
 function faixaCaixa() {
   const r = CX.ref;
   if (CX.periodo === 'hoje') return [startOfDay(r), addDays(startOfDay(r), 1), dataLonga(r).replace(/^./, (c) => c.toUpperCase())];
-  if (CX.periodo === 'semana') { const seg = addDays(startOfDay(r), -((r.getDay() + 6) % 7)); const dom = addDays(seg, 6); return [seg, addDays(seg, 7), `${seg.getDate()}/${pad(seg.getMonth() + 1)} a ${dom.getDate()}/${pad(dom.getMonth() + 1)}`]; }
+  if (CX.periodo === 'semana') { const seg = addDays(startOfDay(r), -((r.getDay() + 6) % 7)); const dom = addDays(seg, 6); return [seg, addDays(seg, 7), `${dm(seg)} a ${dm(dom)}`]; }
   const ini = new Date(r.getFullYear(), r.getMonth(), 1);
   return [ini, new Date(r.getFullYear(), r.getMonth() + 1, 1), ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][r.getMonth()] + ' de ' + r.getFullYear()];
 }
@@ -450,7 +452,7 @@ function desenharCaixa() {
     <div class="card stack" style="gap:4px">
       <div style="font-weight:600;padding-bottom:6px">Movimentações <span class="small muted">(${movs.length})</span></div>
       ${movs.length ? movs.map((x) => `<div class="list-row">
-        <div style="width:54px;text-align:center" class="small muted">${pad(x.data.getDate())}/${pad(x.data.getMonth() + 1)}<br>${hhmm(x.data)}</div>
+        <div style="width:54px;text-align:center" class="small muted">${dm(x.data)}<br>${hhmm(x.data)}</div>
         <div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(x.titulo)}</div><div class="small muted">${e(x.sub)}${x.forma ? ' · ' + FORMAS[x.forma] : ''}</div></div>
         <div style="font-weight:600;color:${x.tipo === 'entrada' ? 'var(--ok)' : x.tipo === 'saida' ? 'var(--err)' : 'var(--tx2)'}">${x.tipo === 'entrada' ? '+' : '−'} ${money(x.valor)}</div>
         ${x.id ? `<button class="btn btn-sm btn-ghost" data-del="${x.id}" aria-label="Excluir lançamento">✕</button>` : '<span style="width:44px"></span>'}
@@ -489,7 +491,7 @@ function novoLancamento(tipo) {
   dlg.innerHTML = `<form method="dialog" class="stack" style="gap:14px">
     <h2 style="font-size:20px">Nova ${TIPO_TXT[tipo].toLowerCase()}</h2>
     <div class="grid2">
-      <div class="field"><label for="lv">Valor (R$)</label><input class="inp" id="lv" type="number" min="0.01" step="0.01" required inputmode="decimal"></div>
+      <div class="field"><label for="lv">Valor (${SIM()})</label><input class="inp" id="lv" type="number" min="0.01" step="0.01" required inputmode="decimal"></div>
       <div class="field"><label for="ld">Data</label><input class="inp" id="ld" type="date" required value="${hoje.getFullYear()}-${pad(hoje.getMonth() + 1)}-${pad(hoje.getDate())}"></div>
     </div>
     <div class="field"><label for="lc">Categoria</label><select class="inp" id="lc">${CATS[tipo].map((c) => `<option>${c}</option>`).join('')}</select></div>
@@ -523,7 +525,7 @@ function abrirPagamento(a) {
   dlg.innerHTML = `<form method="dialog" class="stack" style="gap:14px">
     <h2 style="font-size:20px">Concluir atendimento</h2>
     <p class="small muted" style="margin:0">${e(a.servico_nome)} · ${e(a.clientes?.nome || 'Cliente')}</p>
-    <div class="field"><label for="pv">Valor recebido (R$)</label><input class="inp" id="pv" type="number" min="0" step="0.01" required value="${Number(a.preco || 0)}" inputmode="decimal"></div>
+    <div class="field"><label for="pv">Valor recebido (${SIM()})</label><input class="inp" id="pv" type="number" min="0" step="0.01" required value="${Number(a.preco || 0)}" inputmode="decimal"></div>
     <div class="field"><span class="small" style="color:var(--tx2)">Forma de pagamento</span>
       <div class="row" style="gap:8px">${Object.entries(FORMAS).map(([k, v], i) => `<label class="btn btn-sm" style="cursor:pointer"><input type="radio" name="pf" value="${k}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--gold)">${v}</label>`).join('')}</div></div>
     <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-gold" value="ok">Concluir e registrar</button></div>
@@ -768,12 +770,16 @@ function subIdentidade() {
         <div class="field"><label for="be">Endereço</label><input class="inp" id="be" value="${e(b.endereco || '')}" placeholder="Rua, número, bairro"></div>
         <div class="field"><label for="bm">Link do Google Maps (para "Como chegar")</label><input class="inp" id="bm" type="url" value="${e(b.maps_url || '')}" placeholder="https://maps.app.goo.gl/..."></div>
         <div class="grid2">
-          <div class="field"><label for="bw">WhatsApp</label><input class="inp" id="bw" type="tel" value="${e(b.whatsapp || '')}" placeholder="(00) 0 0000-0000"></div>
+          <div class="field"><label for="bw">WhatsApp</label><input class="inp" id="bw" type="tel" value="${e(b.whatsapp || '')}" placeholder="${telPlaceholder()}"></div>
           <div class="field"><label for="bi">Instagram</label><input class="inp" id="bi" value="${e(b.instagram || '')}" placeholder="@suabarbearia"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="bpais">País</label><select class="inp" id="bpais">${[['BR', 'Brasil (R$)'], ['US', 'Estados Unidos (US$)']].map(([v, l]) => `<option value="${v}" ${(b.pais || 'BR') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+          <div class="field"><label for="bfuso">Fuso horário</label><select class="inp" id="bfuso">${FUSOS[b.pais === 'US' ? 'US' : 'BR'].map(([v, l]) => `<option value="${v}" ${b.fuso === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         </div>
       </div>
       ${dono ? `<div class="card stack" style="gap:10px"><div style="font-weight:600">Plano</div>
-        ${Object.entries(PLANOS).map(([id, p]) => `<label class="row small" style="gap:10px"><input type="radio" name="plano" value="${id}" ${b.plano === id ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)">${p.nome} · R$ ${p.preco}/mês · ${p.limite}</label>`).join('')}
+        ${Object.entries(PLANOS).map(([id, p]) => `<label class="row small" style="gap:10px"><input type="radio" name="plano" value="${id}" ${b.plano === id ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)">${p.nome} · ${money(p.preco)}/mês · ${p.limite}</label>`).join('')}
       </div>` : ''}
       <button class="btn btn-gold btn-lg">Salvar identidade</button>
     </div>
@@ -781,6 +787,11 @@ function subIdentidade() {
   const f = $('#fIdent');
   let corSel = b.cor;
   const bw = $('#bw'); bw.oninput = () => (bw.value = mascaraTel(bw.value));
+  $('#bpais').onchange = (ev) => {
+    const p = ev.target.value; definirPais(p);
+    $('#bfuso').innerHTML = FUSOS[p].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+    bw.placeholder = telPlaceholder(); bw.value = mascaraTel(bw.value);
+  };
   f.querySelectorAll('[data-cor]').forEach((s) => (s.onclick = () => { corSel = s.dataset.cor; f.querySelectorAll('.swatch').forEach((x) => x.classList.toggle('on', x === s)); aplicarMarca(corSel); }));
   $('#corLivre').oninput = (ev) => { corSel = ev.target.value.toUpperCase(); f.querySelectorAll('.swatch').forEach((x) => x.classList.remove('on')); aplicarMarca(corSel); };
   f.querySelectorAll('[data-up]').forEach((inp) => (inp.onchange = async () => {
@@ -791,7 +802,7 @@ function subIdentidade() {
     ev.preventDefault();
     try {
       let ig = $('#bi').value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, '');
-      const mud = { nome: $('#bn').value.trim(), boas_vindas: $('#bv').value.trim() || null, endereco: $('#be').value.trim() || null, maps_url: $('#bm').value.trim() || null,
+      const mud = { pais: $('#bpais').value, fuso: $('#bfuso').value, nome: $('#bn').value.trim(), boas_vindas: $('#bv').value.trim() || null, endereco: $('#be').value.trim() || null, maps_url: $('#bm').value.trim() || null,
         whatsapp: $('#bw').value.trim() || null, instagram: ig || null, cor: corSel && corSel.toUpperCase() !== '#C9A45C' ? corSel.toUpperCase() : null,
         cena: f.querySelector('input[name=cena]:checked')?.value || 'barbearia', tema_padrao: $('#tp').value };
       const pl = f.querySelector('input[name=plano]:checked'); if (pl && pl.value !== P.barb.plano) mud.plano = pl.value;
@@ -848,7 +859,7 @@ function subServicos() {
         <select class="inp" data-f="categoria" style="width:auto;height:40px" aria-label="Categoria">${CATEGORIAS.map((c) => `<option ${(s.categoria || 'Outros') === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
         <input class="inp" data-f="duracao_min" type="number" min="5" max="600" step="5" value="${s.duracao_min}" style="width:82px;height:40px" aria-label="Duração em minutos"><span class="small muted">min</span>
         <label class="row small" style="gap:6px;flex-wrap:nowrap" title="Mostra &quot;a partir de&quot; antes do preço"><input type="checkbox" data-f="preco_a_partir" ${s.preco_a_partir ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--gold)">a partir de</label>
-        <input class="inp" data-f="preco" type="number" min="0" step="0.01" value="${Number(s.preco)}" style="width:92px;height:40px" aria-label="Preço em reais"><span class="small muted">R$</span>
+        <input class="inp" data-f="preco" type="number" min="0" step="0.01" value="${Number(s.preco)}" style="width:92px;height:40px" aria-label="Preço"><span class="small muted">${SIM()}</span>
         <select class="inp" data-f="icone" style="width:auto;height:40px" aria-label="Ícone padrão">${ICONES.map(([v, l]) => `<option value="${v}" ${s.icone === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <button type="button" class="sw" role="switch" aria-checked="${s.ativo}" data-f="ativo" aria-label="Serviço ativo"><span></span></button>
         ${s.imagem_url ? `<button class="btn btn-sm btn-ghost" data-a="semFoto">Usar ícone padrão</button>` : ''}
@@ -931,7 +942,7 @@ async function subFolgas() {
   if (error) throw error;
   const lista = data || [];
   const nomePro = (id) => (id ? P.membros.find((m) => m.id === id)?.nome || 'Profissional' : 'Toda a equipe');
-  const fmt = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${hhmm(d)}`;
+  const fmt = (d) => `${dm(d)} ${hhmm(d)}`;
   $('#subtab').innerHTML = `<div class="step card stack" style="gap:6px">
     <div class="row" style="justify-content:space-between;padding-bottom:6px"><div><div style="font-weight:600">Folgas, feriados e bloqueios</div><div class="small muted">Nesses períodos ninguém consegue agendar pelo link.</div></div>
       <button class="btn btn-sm btn-gold" data-novobloq>+ Bloquear período</button></div>

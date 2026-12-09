@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, aplicarMarca } from './lib.js?v=202612090729';
+import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612090737';
 
 export const BARB_KEY = 'horah_barb';
 
@@ -50,6 +50,7 @@ function bindLogin() {
 
 export async function entrar() {
   aplicarMarca(null);
+  definirPais(EN ? 'US' : 'BR');
   document.title = 'HoraH · Área do negócio';
   loading();
   const u = await usuario();
@@ -97,6 +98,7 @@ function escolher(id) {
 
 export async function criar(planoInicial) {
   aplicarMarca(null);
+  definirPais(EN ? 'US' : 'BR');
   document.title = 'HoraH · Criar minha barbearia';
   loading();
   const u = await usuario();
@@ -117,10 +119,14 @@ export async function criar(planoInicial) {
       <div class="field"><label for="cs">Seu link</label>
         <div class="row" style="flex-wrap:nowrap;gap:0"><span class="small muted" style="padding:0 8px 0 0;white-space:nowrap">${e(location.host)}/#/b/</span><input class="inp" id="cs" required pattern="[a-z0-9]+(-[a-z0-9]+)*" minlength="3" maxlength="40" placeholder="barbearia-do-centro"></div>
         <span class="small muted">Só letras minúsculas, números e hífen.</span></div>
-      <div class="field"><label for="cw">WhatsApp da barbearia</label><input class="inp" id="cw" type="tel" placeholder="(00) 0 0000-0000" inputmode="tel"></div>
+      <div class="grid2">
+        <div class="field"><label for="cpais">País</label><select class="inp" id="cpais">${[['BR', 'Brasil (R$)'], ['US', 'Estados Unidos (US$)']].map(([v, l]) => `<option value="${v}" ${REG.pais === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div class="field"><label for="cfuso">Fuso horário</label><select class="inp" id="cfuso">${FUSOS[REG.pais].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label for="cw">WhatsApp da barbearia</label><input class="inp" id="cw" type="tel" placeholder="${telPlaceholder()}" inputmode="tel"></div>
       <fieldset class="stack" style="border:0;padding:0;margin:0;gap:10px"><legend class="small" style="color:var(--tx2);margin-bottom:8px">Plano depois do teste</legend>
         ${Object.entries(PLANOS).map(([id, p]) => `<label class="pro" style="cursor:pointer"><input type="radio" name="plano" value="${id}" ${id === plano ? 'checked' : ''} style="accent-color:var(--gold);width:20px;height:20px">
-          <div style="flex:1"><div style="font-weight:600">${p.nome} · R$ ${p.preco}/mês</div><div class="small muted">${p.limite}</div></div></label>`).join('')}
+          <div style="flex:1"><div style="font-weight:600">${p.nome} · <span data-preco="${id}">${money(p.preco)}</span>/mês</div><div class="small muted">${p.limite}</div></div></label>`).join('')}
       </fieldset>
       <button class="btn btn-gold btn-lg" type="submit">Criar e abrir o painel</button>
       <p class="small muted" style="margin:0">Entrando como ${e(u.email)} · <a href="#" data-a="sair">trocar conta</a></p>
@@ -131,6 +137,12 @@ export async function criar(planoInicial) {
   nome.addEventListener('input', () => { if (!slugMexido) slug.value = slugify(nome.value); });
   slug.addEventListener('input', () => { slugMexido = true; slug.value = slugify(slug.value); });
   wa.addEventListener('input', () => (wa.value = mascaraTel(wa.value)));
+  $('#cpais').onchange = (ev) => {
+    definirPais(ev.target.value);
+    $('#cfuso').innerHTML = FUSOS[REG.pais].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+    wa.placeholder = telPlaceholder(); wa.value = mascaraTel(wa.value);
+    app().querySelectorAll('[data-preco]').forEach((x) => (x.textContent = money(PLANOS[x.dataset.preco].preco)));
+  };
   app().onclick = async (ev) => { if (ev.target.closest('[data-a="sair"]')) { ev.preventDefault(); await sair(); } };
   app().onsubmit = async (ev) => {
     ev.preventDefault();
@@ -139,7 +151,9 @@ export async function criar(planoInicial) {
       const planoSel = ev.target.querySelector('input[name=plano]:checked').value;
       const { data: id, error } = await sb.rpc('criar_barbearia', { p_nome: nome.value.trim(), p_slug: slug.value, p_plano: planoSel });
       if (error) throw error;
-      if (soDigitos(wa.value).length >= 10) await sb.from('barbearias').update({ whatsapp: wa.value }).eq('id', id);
+      const extra = { pais: $('#cpais').value, fuso: $('#cfuso').value };
+      if (soDigitos(wa.value).length >= 10) extra.whatsapp = wa.value;
+      await sb.from('barbearias').update(extra).eq('id', id);
       toast('Barbearia criada! Seu teste de ' + DIAS_TESTE + ' dias começou.');
       escolher(id);
     } catch (err) { btn.disabled = false; erro(err); }

@@ -1,7 +1,7 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
-  iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
-} from './lib.js?v=202612090729';
+  iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, definirPais, telPlaceholder, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
+} from './lib.js?v=202612090737';
 
 const S = {}; // estado da tela do cliente
 const PASSO = 30; // minutos entre horários oferecidos
@@ -11,12 +11,13 @@ const precoTxt = (s) => (Number(s.preco) > 0 ? (s.preco_a_partir ? 'a partir de 
 export async function cliente(slug, preview = false) {
   loading();
   const { data: barb, error } = await sb.from('barbearias')
-    .select('id,slug,nome,endereco,whatsapp,capa_url,logo_url,horarios,teste_ate,assinatura_ativa,pago_ate,cor,cena,tema_padrao,boas_vindas,instagram,maps_url,regras,pausa')
+    .select('id,slug,nome,endereco,whatsapp,capa_url,logo_url,horarios,teste_ate,assinatura_ativa,pago_ate,cor,cena,tema_padrao,boas_vindas,instagram,maps_url,regras,pausa,pais,fuso')
     .eq('slug', slug).maybeSingle();
   if (error) throw error;
   if (!barb) { mount(`<div class="loading"><h2>Barbearia não encontrada</h2><p class="muted">Confira o link com a barbearia.</p></div>`); return; }
   document.title = barb.nome + ' · Agende seu horário';
   aplicarMarca(barb.cor);
+  definirPais(barb.pais);
   if (!temaSalvo() && barb.tema_padrao && barb.tema_padrao !== 'auto') aplicarTema(barb.tema_padrao);
   if (preview) document.documentElement.style.overflowX = 'hidden';
   Object.assign(S, { preview, barb, svc: null, pro: null, day: 0, time: null, ocup: [], flipped: false, ultimo: null, emailEnviado: false });
@@ -139,7 +140,7 @@ function telaPerfil() {
     <h2 style="font-size:22px;font-weight:500;margin-top:6px">Falta pouco${nomeDoUsuario(u) ? ', ' + e(nomeDoUsuario(u).split(' ')[0]) : ''}.</h2>
     <p class="muted" style="margin:0">Só mais alguns dados, uma vez só.</p>
     <div class="field"><label for="pn">Nome</label><input class="inp" id="pn" required value="${e(nomeDoUsuario(u))}" autocomplete="name"></div>
-    <div class="field"><label for="pt">Celular (WhatsApp)</label><input class="inp" id="pt" type="tel" required placeholder="(00) 0 0000-0000" autocomplete="tel" inputmode="tel"></div>
+    <div class="field"><label for="pt">Celular (WhatsApp)</label><input class="inp" id="pt" type="tel" required placeholder="${telPlaceholder()}" autocomplete="tel" inputmode="tel"></div>
     <div class="field"><label for="pd">Data de nascimento</label><input class="inp" id="pd" type="date"><span class="small muted">No seu aniversário a barbearia pode te mandar um presente.</span></div>
     <button class="btn btn-gold btn-lg" type="submit" style="margin-top:6px">Concluir e agendar</button>
     <button class="btn btn-ghost" type="button" data-a="sair">Usar outra conta</button>
