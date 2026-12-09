@@ -1,5 +1,5 @@
 // Relatórios: métricas do período e exportação de dados
-import { sb, $, e, toast, erro, money, pad, hhmm, WD, startOfDay, addDays, toMin, iniciais, waLink, IC } from './lib.js?v=202612082316';
+import { sb, $, e, tr, toast, erro, money, pad, hhmm, WD, startOfDay, addDays, toMin, iniciais, waLink, IC } from './lib.js?v=202612082353';
 
 const R = { per: '30d', de: null, ate: null };
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -291,6 +291,7 @@ function ligar(ctx, c) {
 function baixarCsv(nome, linhas) {
   const esc = (v) => { const s = v == null ? '' : String(v); return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const num = (v) => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(2).replace('.', ',')) : v);
+  if (linhas[0]) linhas[0] = linhas[0].map((h) => (h === 'Hora' && tr('Hoje') !== 'Hoje' ? 'Time' : tr(h)));
   const txt = '﻿' + linhas.map((l) => l.map((v) => esc(num(v))).join(';')).join('\r\n');
   const url = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();

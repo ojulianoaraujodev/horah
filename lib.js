@@ -1,5 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612082316';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612082353';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612082353';
+export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -16,7 +18,7 @@ export function loading(msg = 'Carregando…') { mount(`<div class="loading"><di
 let toastT;
 export function toast(msg, bad = false) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.className = 'on' + (bad ? ' bad' : '');
+  t.textContent = tr(msg); t.className = 'on' + (bad ? ' bad' : '');
   clearTimeout(toastT); toastT = setTimeout(() => (t.className = ''), 3800);
 }
 export function erro(err) {
@@ -33,13 +35,13 @@ function traduz(m) {
   return m;
 }
 
-export const money = (v) => (Number(v) < 0 ? '-' : '') + 'R$ ' + Math.abs(Number(v || 0)).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+export const money = (v) => (Number(v) < 0 ? '-' : '') + 'R$ ' + Math.abs(Number(v || 0)).toLocaleString(EN ? 'en-US' : 'pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 export const pad = (n) => String(n).padStart(2, '0');
 export const hhmm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
-export const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-export const WDL = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-export const MO = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-export const dataLonga = (d) => WDL[d.getDay()] + ', ' + d.getDate() + ' de ' + MO[d.getMonth()];
+export const WD = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+export const WDL = EN ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+export const MO = EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+export const dataLonga = (d) => (EN ? WDL[d.getDay()] + ', ' + MO[d.getMonth()] + ' ' + d.getDate() : WDL[d.getDay()] + ', ' + d.getDate() + ' de ' + MO[d.getMonth()]);
 export const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
 export const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 export const sameDay = (a, b) => a.toDateString() === b.toDateString();
@@ -148,15 +150,16 @@ export function iniciarTema() {
 }
 const SOL = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const LUA = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
-export function botaoTema() {
+export function botaoTema(soTema = false) {
   const claro = temaAtual() === 'light';
-  return `<button class="theme-btn" data-tema aria-label="${claro ? 'Usar tema escuro' : 'Usar tema claro'}" title="${claro ? 'Tema escuro' : 'Tema claro'}">${claro ? LUA : SOL}</button>`;
+  const b = `<button class="theme-btn" data-tema aria-label="${claro ? 'Usar tema escuro' : 'Usar tema claro'}" title="${claro ? 'Tema escuro' : 'Tema claro'}">${claro ? LUA : SOL}</button>`;
+  return soTema ? b : `<span style="display:inline-flex;align-items:center;gap:6px">${botaoIdioma()}${b}</span>`;
 }
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-tema]'); if (!b) return;
   const novo = temaAtual() === 'light' ? 'dark' : 'light';
   aplicarTema(novo); try { localStorage.setItem(TEMA, novo); } catch (_) {}
-  document.querySelectorAll('[data-tema]').forEach((x) => { x.outerHTML = botaoTema(); });
+  document.querySelectorAll('[data-tema]').forEach((x) => { x.outerHTML = botaoTema(true); });
 });
 
 // ---------- figuras 3D flutuando no fundo ----------
@@ -250,4 +253,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612082316';
+export const VERSAO = '202612082353';
