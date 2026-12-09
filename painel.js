@@ -1,8 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA
-} from './lib.js?v=202612082127';
-import { BARB_KEY } from './negocio.js?v=202612082127';
+} from './lib.js?v=202612082138';
+import { BARB_KEY } from './negocio.js?v=202612082138';
+import { abaRelatorios } from './relatorios.js?v=202612082138';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -40,6 +41,7 @@ const TABS = [
   ['agenda', 'Agenda', () => true],
   ['clientes', 'Clientes', () => can('clientes')],
   ['caixa', 'Caixa', () => can('caixa')],
+  ['relatorios', 'Relatórios', () => can('relatorios')],
   ['equipe', 'Equipe e permissões', () => can('equipe')],
   ['personalizar', 'Personalização', () => can('personalizar') || can('servicos')]
 ];
@@ -66,6 +68,7 @@ function desenhar() {
     agenda: ['Agenda', can('agenda_todos') ? 'Arraste um horário para remarcar' : 'Você está vendo só a sua agenda'],
     clientes: ['Clientes', 'Quem vem e quem faz aniversário este mês'],
     caixa: ['Caixa', 'Entradas, saídas, retiradas e comissões'],
+    relatorios: ['Relatórios', 'Métricas do negócio e exportação de dados'],
     equipe: ['Equipe e permissões', 'Convide pessoas e defina o que cada papel pode fazer'],
     personalizar: ['Personalização', 'Capa, serviços, preços e horários da sua barbearia']
   }[P.tab];
@@ -92,7 +95,7 @@ function desenhar() {
     if (a === 'sair') { try { localStorage.removeItem(BARB_KEY); } catch (_) {} await sair(); }
     if (a === 'copiar') { try { await navigator.clipboard.writeText(linkCliente()); toast('Link copiado!'); } catch (_) { prompt('Copie o link:', linkCliente()); } }
   };
-  ({ agenda: abaAgenda, clientes: abaClientes, caixa: abaCaixa, equipe: abaEquipe, personalizar: abaPersonalizar })[P.tab]().catch(erro);
+  ({ agenda: abaAgenda, clientes: abaClientes, caixa: abaCaixa, relatorios: () => abaRelatorios({ P, can }), equipe: abaEquipe, personalizar: abaPersonalizar })[P.tab]().catch(erro);
 }
 
 // =====================================================================

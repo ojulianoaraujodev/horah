@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, aplicarMarca } from './lib.js?v=202612082127';
+import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, aplicarMarca } from './lib.js?v=202612082138';
 
 export const BARB_KEY = 'horah_barb';
 
