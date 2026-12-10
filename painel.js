@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
-  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
-} from './lib.js?v=202612092135';
-import { BARB_KEY } from './negocio.js?v=202612092135';
-import { abaRelatorios } from './relatorios.js?v=202612092135';
+  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, linkPagar, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
+} from './lib.js?v=202612092142';
+import { BARB_KEY } from './negocio.js?v=202612092142';
+import { abaRelatorios } from './relatorios.js?v=202612092142';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -73,17 +73,20 @@ function verComoCliente() {
 }
 
 function avisoPlano() {
-  const b = P.barb, pl = PLANOS[b.plano], agora = new Date();
+  const b = P.barb, pl = PLANOS[b.plano] || PLANOS.essencial, agora = new Date(), link = linkPagar(b.plano);
+  const US = b.pais === 'US', item = US ? 'Seu plano' : 'Sua assinatura';
+  const pagar = (txt) => (link ? `<div class="banner-acoes"><a class="btn btn-gold" href="${e(link)}" target="_blank" rel="noopener">${txt}</a><span class="small">Use no pagamento o mesmo e-mail do seu login no HoraH.</span></div>` : '');
+  const caixa = (erro, msg, txt) => `<div class="banner"${erro ? ' style="background:var(--errbg);color:var(--err2)"' : ''}><div>${msg}</div>${pagar(txt)}</div>`;
   if (b.assinatura_ativa) {
     if (!b.pago_ate) return '';
     const v = new Date(b.pago_ate), dv = Math.ceil((v - agora) / 86400000);
     if (dv > 5) return '';
-    if (dv > 0) return `<div class="banner">Sua assinatura vence em ${dv} ${dv === 1 ? 'dia' : 'dias'} (${dm(v)}). Renove para a agenda online não pausar.</div>`;
-    return `<div class="banner" style="background:var(--errbg);color:var(--err2)">Sua assinatura venceu e a agenda online está pausada para os clientes. Renove o plano ${e(pl.nome)} (${money(pl.preco)}/mês) para reativar.</div>`;
+    if (dv > 0) return caixa(false, `${item} vence em ${dv} ${dv === 1 ? 'dia' : 'dias'} (${dm(v)}). Renove para a agenda online não pausar.`, 'Renovar agora');
+    return caixa(true, `${item} venceu e a agenda online está pausada para os clientes. Renove o plano ${e(pl.nome)} (${money(pl.preco)}/mês) para reativar.`, 'Renovar agora');
   }
   const fim = new Date(b.teste_ate); const dias = Math.ceil((fim - agora) / 86400000);
-  if (dias <= 0) return `<div class="banner" style="background:var(--errbg);color:var(--err2)">Seu teste grátis terminou. A agenda online está pausada para os clientes. Para ativar o plano ${e(pl.nome)} (${money(pl.preco)}/mês), fale com a HoraH.</div>`;
-  return `<div class="banner">Teste grátis: ${dias} ${dias === 1 ? 'dia restante' : 'dias restantes'} (até ${dm(fim)}) · plano ${e(pl.nome)}, ${money(pl.preco)}/mês depois.</div>`;
+  if (dias <= 0) return caixa(true, `Seu teste grátis terminou. A agenda online está pausada para os clientes. Para ativar o plano ${e(pl.nome)} (${money(pl.preco)}/mês), ${link ? 'faça o pagamento.' : 'fale com a HoraH.'}`, 'Ativar meu plano');
+  return caixa(false, `Teste grátis: ${dias} ${dias === 1 ? 'dia restante' : 'dias restantes'} (até ${dm(fim)}) · plano ${e(pl.nome)}, ${money(pl.preco)}/mês depois.`, 'Ativar meu plano');
 }
 
 function desenhar() {

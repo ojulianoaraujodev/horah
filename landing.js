@@ -1,4 +1,4 @@
-import { mount, e, PLANOS, DIAS_TESTE, botaoTema, figuras, aplicarMarca, SIM, definirPais, EN } from './lib.js?v=202612092135';
+import { mount, e, PLANOS, DIAS_TESTE, botaoTema, figuras, aplicarMarca, SIM, definirPais, EN } from './lib.js?v=202612092142';
 
 const FEATURES = [
   'Link de agendamento com a marca da sua barbearia',
