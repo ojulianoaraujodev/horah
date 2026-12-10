@@ -364,10 +364,12 @@ dialog{max-height:calc(100vh - 32px);overflow:auto}
 .lp-sw button.on{background:var(--gold);color:#0B0B0C}
 .lp-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:860px}
 .lp-flip{position:relative;perspective:1200px}
-.lp-in{display:grid;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.35,.4,1);height:100%}
-.lp-flip.us .lp-in{transform:rotateY(180deg)}
-.lp-face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line2);background:var(--card);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:6px}
-.lp-face.back{transform:rotateY(180deg)}
+.lp-in{height:100%;perspective:1200px}
+.lp-face{height:100%;box-sizing:border-box;border:1px solid var(--line2);background:var(--card);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:6px}
+.lp-face.back,.lp-flip.us .lp-face:not(.back){display:none}
+.lp-flip.us .lp-face.back{display:flex}
+.lp-flip.gira .lp-face{animation:lpGira .7s cubic-bezier(.3,1.3,.4,1) both}
+@keyframes lpGira{from{transform:rotateY(-95deg);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
 .lp-flip.dest .lp-face{border-color:var(--gold)}
 .lp-pop{position:absolute;z-index:3;top:-12px;right:22px;background:var(--gold);color:#0B0B0C;font-size:12px;font-weight:700;border-radius:999px;padding:4px 12px}
 .lp-nm{font-weight:600;font-size:19px}.lp-flag{font-size:20px}
@@ -378,7 +380,7 @@ dialog{max-height:calc(100vh - 32px);overflow:auto}
 .lp-face .btn{margin-top:auto}
 @media (max-width:900px){.lp-hero{grid-template-columns:1fr;min-height:0;text-align:left}.lp-stage{height:520px}.lp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-plans{grid-template-columns:1fr}}
 @media (max-width:520px){.lp-stage{height:470px;transform:scale(.86)}.lp-grid{grid-template-columns:1fr}.lp-fl.f2{right:0}}
-@media (prefers-reduced-motion:reduce){.lp-h1 .ln>span{transform:none}.lp-shine::after{display:none}.lp-in,.lp-scene{transition:none}}
+@media (prefers-reduced-motion:reduce){.lp-h1 .ln>span{transform:none}.lp-shine::after{display:none}.lp-scene{transition:none}.lp-flip.gira .lp-face{animation:none}}
 /* ===== efeitos 3D do sistema ===== */
 /* troca de abas do painel */
 #tab{animation:tabIn .45s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}

@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612102032';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612102040';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
@@ -131,7 +131,7 @@ function efeitos() {
   document.getElementById('lpSw')?.addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
     ev.currentTarget.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.lp-flip').forEach((f, i) => setTimeout(() => f.classList.toggle('us', b.dataset.p === 'US'), i * 120));
+    document.querySelectorAll('.lp-flip').forEach((f, i) => setTimeout(() => { const us = b.dataset.p === 'US'; if (f.classList.contains('us') === us) return; f.classList.toggle('us', us); if (!reduce) { f.classList.remove('gira'); void f.offsetWidth; f.classList.add('gira'); } }, i * 120));
   });
   document.querySelector('[data-rolar]')?.addEventListener('click', (ev) => { ev.preventDefault(); document.getElementById('lpPassos')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
   limpar = () => { removeEventListener('scroll', onScroll); if (toque) removeEventListener('deviceorientation', onTilt); clearInterval(troca); cancelAnimationFrame(raf); limpar = null; };
