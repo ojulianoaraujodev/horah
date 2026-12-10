@@ -1,6 +1,8 @@
-import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612092149';
+import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612092157';
 
 const A = { lista: [], busca: '', filtro: 'todas' };
+const precoDe = (b) => (PRECOS[b.pais || 'BR'] || PRECOS.BR)[b.plano] || 0;
+const fmt = (pais, v) => (pais === 'US' ? '$' : 'R$ ') + Number(v).toLocaleString(pais === 'US' ? 'en-US' : 'pt-BR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
 const data = (iso) => { const d = new Date(iso); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
 
 function situacao(b) {
@@ -40,7 +42,9 @@ export async function admin() {
 function desenhar() {
   const todas = A.lista.map((b) => ({ ...b, sit: situacao(b) }));
   const cont = (id) => todas.filter((b) => b.sit.id === id).length;
-  const mrr = todas.filter((b) => b.sit.id === 'ativa').reduce((s, b) => s + (PLANOS[b.plano]?.preco || 0), 0);
+  const ativas = todas.filter((b) => b.sit.id === 'ativa' && b.pago_ate);
+  const soma = (p) => ativas.filter((b) => (b.pais || 'BR') === p).reduce((s, b) => s + precoDe(b), 0);
+  const mrr = fmt('BR', soma('BR')) + (soma('US') ? ' + ' + fmt('US', soma('US')) : '');
   const q = A.busca.trim().toLowerCase();
   const vis = todas.filter((b) => (A.filtro === 'todas' || b.sit.id === A.filtro) &&
     (!q || b.nome.toLowerCase().includes(q) || (b.dono_email || '').toLowerCase().includes(q) || b.slug.includes(q)));
@@ -51,8 +55,8 @@ function desenhar() {
       <div class="row" style="gap:8px">${botaoTema()}<button class="btn btn-sm" data-a="sair">Sair</button></div>
     </header>
     <div class="kpis">
-      ${[['Barbearias', todas.length], ['Em teste', cont('teste')], ['Ativas', cont('ativa')], ['Pausadas', cont('pausada')], ['Receita mensal', money(mrr)]]
-        .map(([l, v], i) => `<div class="kpi tilt"><div class="small muted">${l}</div><div class="v" data-contar ${i === 4 ? 'style="color:var(--gold)"' : ''}>${v}</div></div>`).join('')}
+      ${[['Barbearias', todas.length], ['Em teste', cont('teste')], ['Ativas', cont('ativa')], ['Pausadas', cont('pausada')], ['Receita mensal', mrr]]
+        .map(([l, v], i) => `<div class="kpi tilt"><div class="small muted">${l}</div><div class="v" ${i === 4 ? 'style="color:var(--gold);font-size:22px"' : 'data-contar'}>${v}</div></div>`).join('')}
     </div>
     <div class="row" style="justify-content:space-between">
       <div class="row" style="gap:6px">${[['todas', 'Todas'], ['teste', 'Em teste'], ['ativa', 'Ativas'], ['pausada', 'Pausadas']]
@@ -64,7 +68,7 @@ function desenhar() {
       ${vis.length ? vis.map((b) => `<div class="card stack" style="gap:12px" data-id="${b.id}">
         <div class="row" style="justify-content:space-between;align-items:flex-start">
           <div style="min-width:0">
-            <div style="font-size:17px;font-weight:600">${e(b.nome)}</div>
+            <div style="font-size:17px;font-weight:600">${(b.pais || 'BR') === 'US' ? '🇺🇸' : '🇧🇷'} ${e(b.nome)}</div>
             <div class="small muted">${e(b.dono_nome || '')} · ${e(b.dono_email || 'sem dono')} · criada em ${data(b.criado_em)}</div>
             <a class="small" href="${e(base + '#/b/' + b.slug)}" target="_blank" rel="noopener">#/b/${e(b.slug)}</a>
           </div>
@@ -72,11 +76,18 @@ function desenhar() {
         </div>
         <div class="small muted">${b.profissionais} profissionais · ${b.clientes} clientes · ${b.agendamentos_30d} agendamentos nos últimos 30 dias</div>
         <div class="row" style="gap:8px">
-          <select class="inp" data-plano style="width:auto;height:40px" aria-label="Plano">${Object.entries(PLANOS).map(([id, p]) => `<option value="${id}" ${b.plano === id ? 'selected' : ''}>${p.nome} · R$ ${p.preco}</option>`).join('')}</select>
+          <select class="inp" data-plano style="width:auto;height:40px" aria-label="Plano">${Object.entries(PLANOS).map(([id, p]) => `<option value="${id}" ${b.plano === id ? 'selected' : ''}>${p.nome} · ${fmt(b.pais || 'BR', (PRECOS[b.pais || 'BR'] || PRECOS.BR)[id])}</option>`).join('')}</select>
           <button class="btn btn-sm btn-gold" data-a="mes">Ativar +30 dias</button>
           <button class="btn btn-sm" data-a="sem_prazo">Ativar sem prazo</button>
           <button class="btn btn-sm" data-a="teste7">Teste +7 dias</button>
           <button class="btn btn-sm btn-ghost" data-a="pausar" style="color:#F0A08C">Pausar</button>
+        </div>
+        <div class="row" style="gap:8px;align-items:center">
+          <span class="small muted">Ajustar dias:</span>
+          <input class="inp" data-dias type="number" step="1" min="-3650" max="3650" placeholder="ex.: 15" style="width:110px;height:40px" aria-label="Número de dias">
+          <button class="btn btn-sm" data-a="dias">Somar aos dias pagos</button>
+          <button class="btn btn-sm" data-a="teste_dias">Somar ao teste</button>
+          <span class="small muted">Use número negativo para tirar dias.</span>
         </div>
         <input class="inp" data-obs value="${e(b.obs_admin || '')}" placeholder="Anotação interna (ex.: pagou via Pix em 10/12)" style="height:42px">
       </div>`).join('') : '<p class="muted">Nenhuma barbearia aqui.</p>'}
@@ -93,6 +104,13 @@ function desenhar() {
     const id = ev.target.closest('[data-id]')?.dataset.id; if (!id) return;
     const nome = A.lista.find((x) => x.id === id)?.nome;
     if (a === 'pausar' && !confirm(`Pausar ${nome}? A agenda online dela para de aceitar horários.`)) return;
+    if (a === 'dias' || a === 'teste_dias') {
+      const n = parseInt(ev.target.closest('[data-id]').querySelector('[data-dias]').value, 10);
+      if (!n) { toast('Digite quantos dias (ex.: 15, ou -5 para tirar).'); return; }
+      if (!confirm(`${n > 0 ? 'Somar' : 'Tirar'} ${Math.abs(n)} ${Math.abs(n) === 1 ? 'dia' : 'dias'} ${a === 'dias' ? 'de acesso pago' : 'de teste'} em ${nome}?`)) return;
+      await acao(id, a, null, String(n), `${n > 0 ? '+' : ''}${n} ${Math.abs(n) === 1 ? 'dia' : 'dias'} ${a === 'dias' ? 'pagos' : 'de teste'} em ${nome}.`);
+      return;
+    }
     await acao(id, a, null, null, { mes: 'Ativada por mais 30 dias.', sem_prazo: 'Ativada sem prazo.', teste7: 'Teste estendido em 7 dias.', pausar: 'Barbearia pausada.' }[a]);
   };
   root.onchange = async (ev) => {
