@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612090737';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612090737';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612092135';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612092135';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -39,7 +39,7 @@ function traduz(m) {
 export const REG = { pais: EN ? 'US' : 'BR' };
 export function definirPais(p) { REG.pais = p === 'US' ? 'US' : 'BR'; }
 export const SIM = () => (REG.pais === 'US' ? '$' : 'R$');
-export const money = (v) => (Number(v) < 0 ? '-' : '') + SIM() + (REG.pais === 'US' ? '' : ' ') + Math.abs(Number(v || 0)).toLocaleString(EN || REG.pais === 'US' ? 'en-US' : 'pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+export const money = (v) => (Number(v) < 0 ? '-' : '') + SIM() + (REG.pais === 'US' ? '' : ' ') + Math.abs(Number(v || 0)).toLocaleString(EN || REG.pais === 'US' ? 'en-US' : 'pt-BR', { minimumFractionDigits: Number.isInteger(Math.abs(Number(v || 0))) ? 0 : 2, maximumFractionDigits: 2 });
 // dia/mês no formato do país (EUA: mês/dia)
 export const dm = (d) => (REG.pais === 'US' ? `${pad(d.getMonth() + 1)}/${pad(d.getDate())}` : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`);
 export const dmy = (d, curto) => dm(d) + '/' + (curto ? String(d.getFullYear()).slice(2) : d.getFullYear());
@@ -150,7 +150,7 @@ export const PERMS = [
   ['caixa', 'Ver o caixa'], ['relatorios', 'Ver relatórios e exportar dados'], ['whatsapp', 'Mandar mensagem no WhatsApp']
 ];
 export const PAPEIS = { dono: 'Dono', admin: 'Administrador', barbeiro: 'Barbeiro', recepcao: 'Recepção' };
-export const PRECOS = { BR: { essencial: 79, profissional: 99 }, US: { essencial: 19, profissional: 29 } };
+export const PRECOS = { BR: { essencial: 79, profissional: 99 }, US: { essencial: 19.9, profissional: 29.9 } };
 export const PLANOS = {
   essencial: { nome: 'Essencial', get preco() { return PRECOS[REG.pais].essencial; }, limite: 'Até 6 profissionais' },
   profissional: { nome: 'Profissional', get preco() { return PRECOS[REG.pais].profissional; }, limite: '7 ou mais profissionais' }
@@ -290,4 +290,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612090737';
+export const VERSAO = '202612092135';

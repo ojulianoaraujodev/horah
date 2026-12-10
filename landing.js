@@ -1,4 +1,4 @@
-import { mount, e, PLANOS, DIAS_TESTE, botaoTema, figuras, aplicarMarca, SIM, definirPais, EN } from './lib.js?v=202612090737';
+import { mount, e, PLANOS, DIAS_TESTE, botaoTema, figuras, aplicarMarca, SIM, definirPais, EN } from './lib.js?v=202612092135';
 
 const FEATURES = [
   'Link de agendamento com a marca da sua barbearia',
@@ -45,7 +45,7 @@ export function landing() {
           <span class="pill">${e(p.limite)}</span>
         </div>
         <div class="row" style="align-items:baseline;gap:6px">
-          <span class="muted" style="font-size:18px">${SIM()}</span><span class="price">${p.preco}</span><span class="muted">/mês</span>
+          <span class="muted" style="font-size:18px">${SIM()}</span><span class="price">${Number.isInteger(p.preco) ? p.preco : p.preco.toFixed(2)}</span><span class="muted">/mês</span>
         </div>
         <div class="small muted">Depois de ${DIAS_TESTE} dias grátis</div>
         <div class="stack" style="padding:6px 0 4px">${FEATURES.map((f) => `<div class="feat">${ck}${e(f)}</div>`).join('')}</div>

@@ -833,6 +833,8 @@ const P = [
   [/^(\d+) (clientes|cliente)$/, (m) => `${m[1]} ${plural(m[1], 'client', 'clients')}`],
   [/^(\d+) agendamentos nos últimos 30 dias$/, (m) => `${m[1]} appointments in the last 30 days`],
   [/^(\d\d\/\d\d) a (\d\d\/\d\d)$/, (m) => `${m[1]} to ${m[2]}`],
+  [/^(\d\d:\d\d) às (\d\d:\d\d) \(pausa (.+)\)$/, (m) => `${m[1]} to ${m[2]} (break ${m[3]})`],
+  [/^(\d\d:\d\d) às (\d\d:\d\d)$/, (m) => `${m[1]} to ${m[2]}`],
   [/^vs (.+) antes$/, (m) => `vs ${m[1]} before`],
   [/^a partir de (.*)$/, (m) => `from ${m[1]}`],
   [/^Arquivo (.+) baixado \((\d+) (linhas|linha)\)\.$/, (m) => `File ${m[1]} downloaded (${m[2]} ${plural(m[2], 'row', 'rows')}).`],
@@ -884,7 +886,7 @@ const P = [
   [/^Sua assinatura vence em (\d+) (dias|dia) \((.+)\)\. Renove para a agenda online não pausar\.$/, (m) => `Your subscription expires in ${m[1]} ${plural(m[1], 'day', 'days')} (${m[3]}). Renew so online booking doesn't pause.`],
   [/^Em teste · (\d+) (dias|dia)$/, (m) => `On trial · ${m[1]} ${plural(m[1], 'day', 'days')}`],
   [/^Ativa até (.+)$/, (m) => `Active until ${m[1]}`],
-  [/^Aberto hoje · (.+) às (.+?)( \(pausa (.+)\))?$/, (m) => `Open today · ${m[1]} to ${m[2]}${m[3] ? ` (break ${m[4]})` : ''}`],
+  [/^Aberto hoje · (\d\d:\d\d) às (\d\d:\d\d)(?: \(pausa (.+?)\))?(.*)$/, (m) => `Open today · ${m[1]} to ${m[2]}${m[3] ? ` (break ${m[3]})` : ''}${m[4]}`],
   [/^Seu link de agendamento, sua equipe com permissões e seus clientes cadastrados\. Teste tudo por (\d+) dias antes de pagar\.$/, (m) => `Your booking link, your team with permissions and your registered clients. Try everything for ${m[1]} days before paying.`],
   // genéricos por último
   [/^com ([^.·]{1,40})$/, (m) => `with ${m[1] === 'o primeiro livre' ? 'the first available' : m[1]}`],
