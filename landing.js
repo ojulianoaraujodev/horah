@@ -1,67 +1,139 @@
-import { mount, e, PLANOS, DIAS_TESTE, botaoTema, figuras, aplicarMarca, SIM, definirPais, EN, REG } from './lib.js?v=202612092232';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612101659';
 
-const FEATURES = [
-  'Link de agendamento com a marca da sua barbearia',
-  'Cliente entra com o Google e fica cadastrado',
-  'Agenda por profissional, com arrastar para remarcar',
-  'Papéis e permissões: Dono, Administrador, Barbeiro e Recepção',
-  'Botão de WhatsApp em cada agendamento',
-  'Clientes com aniversário e histórico',
-  'Caixa e previsto por profissional'
-];
-const ck = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+// textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
+const T = EN ? {
+  eyebrow: 'For barbershops and beauty salons',
+  h1: ['Your clients book.', 'You <span class="g">cut.</span>'],
+  lead: `Your own booking link, a schedule for the whole team, cash register and reports. For barbershops and salons in Brazil and the US. Try everything free for ${DIAS_TESTE} days.`,
+  cta: `Start ${DIAS_TESTE}-day free trial`, como: 'How it works',
+  f1: ['Appointment confirmed', 'Lucas · Haircut + Beard · 10:00'], f2: ['New client', 'booked through your link'], f3: ['Today\'s revenue', '$1,290'],
+  featH: ['Run the whole shop', '<span class="g">from one screen.</span>'],
+  feats: [['◷', 'Schedule', 'One column per professional. Drag to reschedule.'], ['⚇', 'Team', 'Owner, manager, barber and front desk, each with their own permissions.'], ['$', 'Register', 'Income by payment method and commissions calculated for you.'], ['✦', 'Your brand', 'Your colors, gallery and welcome animation on your booking link.']],
+  planH: ['Plans with', '<span class="g">everything you need.</span>'], br: '🇧🇷 Brazil', us: '🇺🇸 USA',
+  essencial: 'Essential', profissional: 'Professional', mes: 'per month', depois: `after ${DIAS_TESTE} free days`,
+  lim: { essencial: 'Up to 4 professionals', profissional: '5 or more professionals' },
+  tudo: 'Everything in Essential, plus:', testar: `Try free for ${DIAS_TESTE} days`, popular: 'Most complete',
+  comum: ['Booking link with your brand', 'Team schedule with drag to reschedule', 'Roles: owner, manager, barber, front desk', 'WhatsApp button on every appointment', 'Clients, history and birthdays', 'Cash register and commissions'],
+  pro: ['Alert for clients who stop booking', 'Loyalty card (e.g. 10 cuts = 1 free)', 'Full reports and spreadsheet export', '5 or more professionals'],
+  passosH: 'How the trial works',
+  passos: [['Create your shop', 'Pick a plan, a name and your link. Takes a few minutes.'], ['Add team and services', 'Invite your barbers, set permissions and upload photos.'], ['Share the link', 'Clients sign in with Google and book on their own.']],
+  rodape: 'HoraH · booking for barbershops and salons', pol: 'Privacy Policy', entrar: 'I have an account · Sign in'
+} : {
+  eyebrow: 'Para barbearias e salões de beleza',
+  h1: ['Seu cliente agenda.', 'Você <span class="g">corta.</span>'],
+  lead: `Link de agendamento próprio, agenda da equipe, caixa e relatórios. Para barbearias e salões no Brasil e nos EUA. Teste tudo por ${DIAS_TESTE} dias antes de pagar.`,
+  cta: 'Começar teste grátis', como: 'Como funciona',
+  f1: ['Horário confirmado', 'Lucas · Corte + Barba · 10:00'], f2: ['Novo cliente', 'agendou pelo seu link'], f3: ['Faturamento de hoje', 'R$ 1.290'],
+  featH: ['Toda a barbearia', '<span class="g">numa tela só.</span>'],
+  feats: [['◷', 'Agenda', 'Uma coluna por profissional. Arraste para remarcar.'], ['⚇', 'Equipe', 'Dono, administrador, barbeiro e recepção, cada um com sua permissão.'], ['$', 'Caixa', 'Entradas por forma de pagamento e comissões calculadas.'], ['✦', 'Sua marca', 'Suas cores, galeria e animação de boas-vindas no seu link.']],
+  planH: ['Planos com', '<span class="g">tudo o que você precisa.</span>'], br: '🇧🇷 Brasil', us: '🇺🇸 EUA',
+  essencial: 'Essencial', profissional: 'Profissional', mes: 'por mês', depois: `depois de ${DIAS_TESTE} dias grátis`,
+  lim: { essencial: 'Até 4 profissionais', profissional: '5 ou mais profissionais' },
+  tudo: 'Tudo do Essencial, mais:', testar: `Testar ${DIAS_TESTE} dias grátis`, popular: 'Mais completo',
+  comum: ['Link de agendamento com a sua marca', 'Agenda da equipe com arrastar para remarcar', 'Permissões: dono, administrador, barbeiro, recepção', 'WhatsApp em cada agendamento', 'Clientes, histórico e aniversários', 'Caixa e comissões'],
+  pro: ['Aviso de clientes que pararam de agendar', 'Cartão fidelidade (ex.: 10 cortes = 1 grátis)', 'Relatórios completos e exportação', '5 profissionais ou mais'],
+  passosH: 'Como funciona o teste',
+  passos: [['Crie a conta da barbearia', 'Escolha o plano, o nome e o seu link. Leva poucos minutos.'], ['Cadastre equipe e serviços', 'Convide os barbeiros, defina as permissões e envie suas fotos.'], ['Mande o link aos clientes', 'Eles entram com o Google e agendam sozinhos.']],
+  rodape: 'HoraH · agendamento para barbearias e salões', pol: 'Política de Privacidade', entrar: 'Já sou cliente · Entrar'
+};
+const ck = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+const preco = (pais, id) => { const v = PRECOS[pais][id]; return pais === 'US' ? '$' + v.toFixed(2) : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); };
+
+function cartaoPlano(id, pais) {
+  const pro = id === 'profissional';
+  const lista = pro ? T.pro : [T.lim.essencial, ...T.comum];
+  return `<div class="lp-face ${pais === 'US' ? 'back' : ''}">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><div class="lp-nm">${T[id]}</div><div class="small muted">${pro ? T.lim.profissional : T.lim.essencial}</div></div>
+      <span class="lp-flag">${pais === 'US' ? '🇺🇸' : '🇧🇷'}</span>
+    </div>
+    <div class="lp-val">${preco(pais, id)}</div><div class="small muted">${T.mes} · ${T.depois}</div>
+    ${pro ? `<div class="lp-tudo">${T.tudo}</div>` : ''}
+    <div class="lp-list">${lista.map((f) => `<div>${ck}<span>${e(f)}</span></div>`).join('')}</div>
+    <a class="btn btn-lg ${pro ? 'btn-gold lp-shine' : ''}" href="#/criar?plano=${id}">${T.testar}</a>
+  </div>`;
+}
 
 export function landing() {
   aplicarMarca(null);
   definirPais(EN ? 'US' : 'BR');
-  document.title = 'HoraH · Agendamento para barbearias e salões';
-  mount(`${figuras(11)}
-  <div class="wrap">
+  document.title = EN ? 'HoraH · Booking for barbershops and salons' : 'HoraH · Agendamento para barbearias e salões';
+  const L = EN ? 'en' : 'pt';
+  mount(`${figuras(9)}<div class="lp-prog" id="lpProg"></div>
+  <div class="wrap land">
     <header class="row" style="justify-content:space-between">
       <a class="wordmark" href="#/">Hora<span>H</span></a>
-      <div class="row" style="gap:8px">${botaoTema()}<a class="btn btn-sm" href="#/entrar">Já sou cliente · Entrar</a></div>
+      <div class="row" style="gap:8px">${botaoTema()}<a class="btn btn-sm" href="#/entrar">${T.entrar}</a></div>
     </header>
 
-    <section class="row step" style="gap:32px;align-items:center">
-      <div style="flex:1 1 440px;min-width:0">
-        <div class="eyebrow">Para barbearias e salões de beleza</div>
-        <h1 class="land-h1">Agenda cheia,<br>cadeira ocupada.</h1>
-        <p class="lead" style="font-size:17px;max-width:480px">Seu link de agendamento, sua equipe com permissões e seus clientes cadastrados. Teste tudo por ${DIAS_TESTE} dias antes de pagar.</p>
-        <a class="btn btn-gold btn-lg" href="#/criar?plano=essencial">Começar teste grátis</a>
+    <section class="lp-hero" id="lpHero">
+      <div class="lp-txt">
+        <div class="eyebrow">${T.eyebrow}</div>
+        <h1 class="lp-h1" id="lpTit">${T.h1.map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</h1>
+        <p class="lead">${T.lead}</p>
+        <div class="row" style="gap:10px"><a class="btn btn-gold btn-lg lp-shine" href="#/criar?plano=essencial">${T.cta}</a><a class="btn btn-lg" href="#lpPassos" data-rolar>${T.como}</a></div>
       </div>
-      <div style="flex:1 1 320px;min-width:0;height:280px;perspective:900px;display:flex;align-items:center;justify-content:center">
-        <div class="sway" style="position:relative;inset:auto;display:flex;flex-direction:column;align-items:center">
-          <div class="big3d">${DIAS_TESTE}</div>
-          <div style="margin-top:6px;padding:8px 18px;border-radius:20px;background:var(--btnl-bg);color:var(--btnl-fg);font-size:15px;font-weight:600;transform:translateZ(40px)">dias grátis</div>
+      <div class="lp-stage" id="lpStage" aria-hidden="true">
+        <div class="lp-scene" id="lpScene">
+          <span class="lp-ico" style="left:2%;top:6%;--z:-120px">✂</span><span class="lp-ico" style="right:4%;top:2%;--z:-80px;font-size:58px">✦</span><span class="lp-ico" style="right:8%;bottom:4%;--z:-140px;font-size:54px">✂</span>
+          <div class="lp-phone"><div class="lp-scr">${['home', 'pro', 'hora', 'ok'].map((n, i) => `<img src="img/land/${L}-${n}.jpg" alt="" ${i ? 'style="opacity:0"' : ''}>`).join('')}</div></div>
+          <div class="lp-fl f1"><span class="ic">✓</span><span><b>${T.f1[0]}</b><small>${T.f1[1]}</small></span></div>
+          <div class="lp-fl f2"><span class="ic">+</span><span><b>${T.f2[0]}</b><small>${T.f2[1]}</small></span></div>
+          <div class="lp-fl f3"><span><small>${T.f3[0]}</small><b class="lp-big">${T.f3[1]}</b></span></div>
         </div>
       </div>
     </section>
 
-    <section class="plans stagger" aria-label="Planos">
-      ${Object.entries(PLANOS).map(([id, p]) => `
-      <div class="plan tilt">
-        <div class="row" style="justify-content:space-between">
-          <h2 style="font-size:20px;font-weight:500">${e(p.nome)}</h2>
-          <span class="pill">${e(p.limite)}</span>
-        </div>
-        <div class="row" style="align-items:baseline;gap:6px">
-          <span class="muted" style="font-size:18px">${SIM()}</span><span class="price">${Number.isInteger(p.preco) ? p.preco : p.preco.toLocaleString(REG.pais === 'US' ? 'en-US' : 'pt-BR', { minimumFractionDigits: 2 })}</span><span class="muted">/mês</span>
-        </div>
-        <div class="small muted">Depois de ${DIAS_TESTE} dias grátis</div>
-        <div class="stack" style="padding:6px 0 4px">${FEATURES.map((f) => `<div class="feat">${ck}${e(f)}</div>`).join('')}</div>
-        <a class="btn btn-lg ${id === 'essencial' ? 'btn-gold' : ''}" style="margin-top:auto" href="#/criar?plano=${id}">Testar ${DIAS_TESTE} dias grátis</a>
-      </div>`).join('')}
+    <section class="stack" style="gap:22px">
+      <h2 class="lp-h2">${T.featH.join(' ')}</h2>
+      <div class="lp-grid">${T.feats.map(([ic, t, d]) => `<div class="card tilt lp-feat"><div class="lp-fic">${ic}</div><div class="lp-ft">${t}</div><div class="small muted" style="line-height:1.55">${d}</div></div>`).join('')}</div>
     </section>
 
-    <section class="stack" style="gap:20px">
-      <h2 style="font-size:24px;font-weight:500">Como funciona o teste</h2>
-      <div class="plans" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
-        ${[['Crie a conta da barbearia', 'Escolha o plano, o nome e o seu link. Leva poucos minutos.'],
-           ['Cadastre equipe e serviços', 'Convide os barbeiros, defina as permissões e envie suas fotos.'],
-           ['Mande o link aos clientes', 'Eles entram com o Google e agendam sozinhos. Você só acompanha a agenda.']]
-          .map(([t, d], i) => `<div class="card tilt" style="padding:22px"><div style="font-family:var(--disp);font-size:28px;color:var(--gold)">${i + 1}</div><div style="margin-top:10px;font-size:16px;font-weight:600">${t}</div><div class="small muted" style="margin-top:6px;line-height:1.5">${d}</div></div>`).join('')}
+    <section class="stack" style="gap:18px" aria-label="${EN ? 'Plans' : 'Planos'}">
+      <h2 class="lp-h2">${T.planH.join(' ')}</h2>
+      <div class="lp-sw" id="lpSw" role="group"><button data-p="BR" class="${EN ? '' : 'on'}">${T.br}</button><button data-p="US" class="${EN ? 'on' : ''}">${T.us}</button></div>
+      <div class="lp-plans">
+        ${['essencial', 'profissional'].map((id) => `<div class="lp-flip ${EN ? 'us' : ''} ${id === 'profissional' ? 'dest' : ''}">${id === 'profissional' ? `<span class="lp-pop">${T.popular}</span>` : ''}<div class="lp-in">${cartaoPlano(id, 'BR')}${cartaoPlano(id, 'US')}</div></div>`).join('')}
       </div>
     </section>
-    <footer class="small muted" style="text-align:center">HoraH · agendamento para barbearias e salões · <a href="politica.html">Política de Privacidade</a></footer>
+
+    <section class="stack" style="gap:20px" id="lpPassos">
+      <h2 class="lp-h2">${T.passosH}</h2>
+      <div class="lp-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        ${T.passos.map(([t, d], i) => `<div class="card tilt" style="padding:22px"><div style="font-family:var(--disp);font-size:28px;color:var(--gold)">${i + 1}</div><div style="margin-top:10px;font-size:16px;font-weight:600">${t}</div><div class="small muted" style="margin-top:6px;line-height:1.55">${d}</div></div>`).join('')}
+      </div>
+    </section>
+    <footer class="small muted" style="text-align:center">${T.rodape} · <a href="politica.html${EN ? '?lang=en' : ''}">${T.pol}</a></footer>
   </div>`);
+  efeitos();
+}
+
+// efeitos: título que sobe, celular 3D que segue o mouse ou a inclinação, cards flutuando, telas trocando, preço que vira
+let limpar = null;
+function efeitos() {
+  if (limpar) limpar();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tit = document.getElementById('lpTit'); setTimeout(() => tit && tit.classList.add('in'), 120);
+  const prog = document.getElementById('lpProg');
+  const onScroll = () => { const h = document.documentElement; if (prog) prog.style.width = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100) + '%'; };
+  addEventListener('scroll', onScroll, { passive: true });
+  const scene = document.getElementById('lpScene'), stage = document.getElementById('lpStage'), hero = document.getElementById('lpHero');
+  const girar = (x, y) => { if (!reduce && scene) scene.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 16}deg)`; };
+  const onMove = (ev) => { const r = stage.getBoundingClientRect(); girar((ev.clientX - r.left) / r.width - 0.5, (ev.clientY - r.top) / r.height - 0.5); };
+  const onLeave = () => girar(0, 0);
+  hero?.addEventListener('mousemove', onMove); hero?.addEventListener('mouseleave', onLeave);
+  const onTilt = (ev) => { if (ev.gamma == null) return; girar(Math.max(-0.5, Math.min(0.5, ev.gamma / 50)), Math.max(-0.5, Math.min(0.5, (ev.beta - 45) / 60))); };
+  const toque = window.DeviceOrientationEvent && matchMedia('(pointer:coarse)').matches;
+  if (toque) addEventListener('deviceorientation', onTilt);
+  const imgs = [...document.querySelectorAll('.lp-scr img')]; let k = 0, raf = 0;
+  const troca = reduce ? 0 : setInterval(() => { if (!document.body.contains(imgs[0])) return; imgs[k].style.opacity = 0; k = (k + 1) % imgs.length; imgs[k].style.opacity = 1; }, 2400);
+  if (!reduce) { const t0 = performance.now(); const fl = [...document.querySelectorAll('.lp-fl')]; const loop = (t) => { const s = (t - t0) / 1000; fl.forEach((f, i) => { f.style.translate = `0 ${Math.sin(s * 1.1 + i * 1.7) * 8}px`; }); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); }
+  document.getElementById('lpSw')?.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    ev.currentTarget.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.lp-flip').forEach((f, i) => setTimeout(() => f.classList.toggle('us', b.dataset.p === 'US'), i * 120));
+  });
+  document.querySelector('[data-rolar]')?.addEventListener('click', (ev) => { ev.preventDefault(); document.getElementById('lpPassos')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+  limpar = () => { removeEventListener('scroll', onScroll); if (toque) removeEventListener('deviceorientation', onTilt); clearInterval(troca); cancelAnimationFrame(raf); limpar = null; };
+  addEventListener('hashchange', () => limpar && limpar(), { once: true });
 }

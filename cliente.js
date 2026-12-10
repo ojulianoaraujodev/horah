@@ -1,7 +1,7 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, definirPais, telPlaceholder, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
-} from './lib.js?v=202612092232';
+} from './lib.js?v=202612101659';
 
 const S = {}; // estado da tela do cliente
 const PASSO = 30; // minutos entre horários oferecidos
@@ -165,6 +165,7 @@ function telaHome() {
     ${contatos()}
     ${S.fotos?.length ? `<div class="sec-h" style="margin-top:18px"><h2>Nossos trabalhos</h2><span class="small muted">${S.fotos.length} foto${S.fotos.length > 1 ? 's' : ''}</span></div>
       <div class="gal">${S.fotos.map((f, i) => `<button data-a="foto" data-i="${i}" aria-label="${e(f.legenda || 'Ver foto ' + (i + 1))}"><img src="${e(f.url)}" alt="${e(f.legenda || '')}" loading="lazy"></button>`).join('')}</div>` : ''}
+    <div id="fidBox"></div>
     <div id="quick"></div>
     ${S.ativo ? '' : '<p class="err pad" style="margin-top:14px">A agenda online desta barbearia está pausada no momento.</p>'}
     <div class="sec-h"><h2>Escolha o serviço</h2><span class="small muted">1 de 3</span></div>
@@ -277,7 +278,7 @@ function render() {
   const faixa = S.preview ? `<div class="preview-bar">${IC.lock}<span>Visualização como cliente · nada é salvo</span></div>` : '';
   mount(`${S.step === 'welcome' ? '' : figuras(8)}${faixa}<div class="phone">${topo()}${telas[S.step]()}</div>`);
   if (S.step === 'welcome') tiltStage('stage', 'stageIn');
-  if (S.step === 'home') { tiltStage('coverBox', 'cover'); proximoLivre(); }
+  if (S.step === 'home') { tiltStage('coverBox', 'cover'); proximoLivre(); cartaoFid(); }
   if (S.step === 'meus') carregarMeus();
   const f = $('#pt'); if (f) f.addEventListener('input', () => (f.value = mascaraTel(f.value)));
 }
@@ -459,6 +460,21 @@ async function proximoLivre() {
   S.quick = { svc: svc.id, pro: achou.t.pro, day: achou.i, time: achou.t.label };
   box.innerHTML = `<button class="btn" data-a="quick" style="margin:14px 16px 0;width:calc(100% - 32px);height:auto;min-height:56px;padding:10px 16px;border-radius:18px;border:1px dashed color-mix(in srgb, var(--gold) 60%, transparent);background:color-mix(in srgb, var(--gold) 8%, transparent);justify-content:flex-start;white-space:normal;text-align:left">
     ${IC.raio}<span style="flex:1;font-size:14px">Próximo livre: <b>${achou.i === 0 ? 'hoje' : 'amanhã'} ${achou.t.label}</b> · ${e(svc.nome)} com ${e(pro?.nome || '')}</span><span class="gold" style="font-weight:600;font-size:13px">Pegar</span></button>`;
+}
+
+// cartão fidelidade do cliente (plano Profissional da barbearia)
+async function cartaoFid() {
+  const box = document.getElementById('fidBox'); if (!box || !S.cli || S.preview) return;
+  try {
+    const { data } = await sb.rpc('fidelidade_minha', { p_barb: S.barb.id });
+    if (!data || !document.getElementById('fidBox')) return;
+    const meta = Number(data.meta) || 10, n = Math.min(Number(data.cortes) || 0, meta), falta = meta - n;
+    box.innerHTML = `<div class="pad" style="margin-top:16px"><div class="fid">
+      <div class="row" style="justify-content:space-between"><span style="font-weight:600">Cartão fidelidade</span><span class="small" style="color:var(--gold);font-weight:600">${n}/${meta}</span></div>
+      <div class="selos">${[...Array(meta)].map((_, i) => `<i class="${i < n ? 'on' : ''}">${i < n ? '✓' : i + 1}</i>`).join('')}</div>
+      <div class="small" style="margin-top:10px;color:var(--tx2)">${falta <= 0 ? `Cartão completo! Você ganhou: ${e(data.premio)}. É só avisar no seu próximo atendimento.` : `Faltam ${falta} ${falta === 1 ? 'atendimento' : 'atendimentos'} para ganhar ${e(data.premio)}.`}</div>
+    </div></div>`;
+  } catch (_) {}
 }
 
 async function carregarMeus() {

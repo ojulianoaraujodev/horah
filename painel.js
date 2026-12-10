@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
-  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, linkPagar, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
-} from './lib.js?v=202612092232';
-import { BARB_KEY } from './negocio.js?v=202612092232';
-import { abaRelatorios } from './relatorios.js?v=202612092232';
+  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, linkPagar, ehPro, LIMITE_ESSENCIAL, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
+} from './lib.js?v=202612101659';
+import { BARB_KEY } from './negocio.js?v=202612101659';
+import { abaRelatorios } from './relatorios.js?v=202612101659';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -47,6 +47,17 @@ const TABS = [
   ['personalizar', 'Personalização', () => can('personalizar') || can('servicos')]
 ];
 const podeTab = (t) => TABS.find((x) => x[0] === t)?.[2]();
+const pro = () => ehPro(P.barb);
+const selo = '<span class="pill pro-pill">Profissional</span>';
+// tela de "recurso do plano Profissional" com o caminho para mudar de plano
+function bloqueioPro(titulo, texto) {
+  const link = linkPagar('profissional'), pago = !!P.barb.assinatura_ativa, dono = P.papel === 'dono';
+  return `<div class="step card stack pro-lock" style="gap:12px;align-items:flex-start">
+    ${selo}<div style="font-family:var(--disp);font-size:22px;font-weight:700">${titulo}</div>
+    <p class="muted" style="margin:0;max-width:560px">${texto}</p>
+    ${dono ? (pago && link ? `<a class="btn btn-gold" href="${e(link)}" target="_blank" rel="noopener">Mudar para o Profissional</a><span class="small muted">Use no pagamento o mesmo e-mail do seu login no HoraH.</span>` : `<button class="btn btn-gold" data-irplano>Mudar para o Profissional</button>`) : '<span class="small muted">Fale com o dono da barbearia para mudar de plano.</span>'}
+  </div>`;
+}
 const profissionais = () => P.membros.filter((m) => m.atende && m.ativo && (can('agenda_todos') || m.id === P.me?.id));
 const linkCliente = () => location.origin + location.pathname + '#/b/' + P.barb.slug;
 
@@ -121,10 +132,13 @@ function desenhar() {
     const t = ev.target.closest('[data-tab]'); if (t) { P.tab = t.dataset.tab; P.sel = null; desenhar(); return; }
     const a = ev.target.closest('[data-a]')?.dataset.a;
     if (a === 'sair') { try { localStorage.removeItem(BARB_KEY); } catch (_) {} await sair(); }
+    if (ev.target.closest('[data-irplano]')) { P.tab = 'personalizar'; P.sub = 'identidade'; desenhar(); return; }
     if (a === 'vercliente') return verComoCliente();
+    const ch = ev.target.closest('[data-chamei]');
+    if (ch) { try { const v = JSON.parse(localStorage.getItem(CHAMADOS_KEY) || '{}'); v[ch.dataset.chamei] = Date.now(); localStorage.setItem(CHAMADOS_KEY, JSON.stringify(v)); } catch (_) {} setTimeout(() => { P.chamar = (P.chamar || []).filter((c) => c.id !== ch.dataset.chamei); if (P.tab === 'agenda') desenharAgenda(); }, 400); }
     if (a === 'copiar') { try { await navigator.clipboard.writeText(linkCliente()); toast('Link copiado!'); } catch (_) { prompt('Copie o link:', linkCliente()); } }
   };
-  ({ agenda: abaAgenda, clientes: abaClientes, caixa: abaCaixa, relatorios: () => abaRelatorios({ P, can }), equipe: abaEquipe, personalizar: abaPersonalizar })[P.tab]().catch(erro);
+  ({ agenda: abaAgenda, clientes: abaClientes, caixa: abaCaixa, relatorios: async () => { if (pro()) return abaRelatorios({ P, can }); $('#tab').innerHTML = bloqueioPro('Relatórios completos', 'Faturamento com comparação de períodos, ticket médio, horários de pico, desempenho de cada profissional, melhores clientes, quem sumiu, aniversariantes e exportação para planilha. O resumo do dia continua na Agenda e no Caixa.'); }, equipe: abaEquipe, personalizar: abaPersonalizar })[P.tab]().catch(erro);
 }
 
 // =====================================================================
@@ -150,7 +164,42 @@ async function abaAgenda() {
   P.ags = data || [];
   const { data: bl } = await sb.from('bloqueios').select('id,profissional_id,inicio,fim,motivo').eq('barbearia_id', P.barb.id).lt('inicio', ate).gt('fim', de);
   P.bloqs = bl || [];
+  P.chamar = null;
+  if (pro() && can('whatsapp')) P.chamar = await clientesParaChamar().catch(() => null);
   desenharAgenda();
+}
+
+// Profissional: clientes que não voltam há X dias (padrão 13) e não têm horário marcado
+const CHAMADOS_KEY = 'horah_chamados';
+async function clientesParaChamar() {
+  const dias = Number(P.barb.regras?.alerta_dias || 13);
+  const de = addDays(new Date(), -120).toISOString();
+  const { data, error } = await sb.from('agendamentos').select('cliente_id,inicio,status,profissional_id,clientes(nome,telefone)')
+    .eq('barbearia_id', P.barb.id).gte('inicio', de).neq('status', 'cancelado').order('inicio', { ascending: false });
+  if (error) throw error;
+  const agora = Date.now(), por = new Map();
+  for (const a of data || []) {
+    const t = new Date(a.inicio).getTime(), c = por.get(a.cliente_id) || { ult: null, fut: false, pro: null, cli: a.clientes };
+    if (t > agora && a.status === 'marcado') c.fut = true;
+    else if (t <= agora && a.status !== 'falta' && !c.ult) { c.ult = t; c.pro = a.profissional_id; }
+    por.set(a.cliente_id, c);
+  }
+  let vistos = {}; try { vistos = JSON.parse(localStorage.getItem(CHAMADOS_KEY) || '{}'); } catch (_) {}
+  const meu = !can('agenda_todos') && P.me ? P.me.id : null;
+  return [...por.entries()].map(([id, c]) => ({ id, ...c, dias: c.ult ? Math.floor((agora - c.ult) / 86400000) : 0 }))
+    .filter((c) => c.ult && !c.fut && c.dias >= dias && c.cli?.telefone && (!meu || c.pro === meu) && !(vistos[c.id] && agora - vistos[c.id] < 7 * 86400000))
+    .sort((a, b) => a.dias - b.dias).slice(0, 12);
+}
+function blocoChamar() {
+  const l = P.chamar; if (!l || !l.length) return '';
+  const dias = Number(P.barb.regras?.alerta_dias || 13);
+  return `<details class="card chamar" ${l.length <= 3 ? 'open' : ''}><summary class="row" style="justify-content:space-between;cursor:pointer;list-style:none">
+      <span style="font-weight:600">Clientes para chamar <span class="pill">${l.length}</span> ${selo}</span><span class="small muted">sem agendar há ${dias}+ dias</span></summary>
+    <div class="stack" style="gap:2px;margin-top:10px">${l.map((c) => `<div class="list-row">
+      <div class="avatar" style="width:36px;height:36px;font-size:12px">${e(iniciais(c.cli.nome))}</div>
+      <div style="flex:1;min-width:0"><div style="font-weight:600">${e(c.cli.nome)}</div><div class="small muted">Última visita há ${c.dias} dias</div></div>
+      <a class="btn btn-sm btn-wa" target="_blank" rel="noopener" data-chamei="${c.id}" href="${e(waLink(c.cli.telefone, (REG.pais === 'US' ? `Hi ${c.cli.nome.split(' ')[0]}! It's ${P.barb.nome}. It's been a while since your last visit. Want to book your next one? ${linkCliente()}` : `Oi, ${c.cli.nome.split(' ')[0]}! Tudo bem? Aqui é da ${P.barb.nome}. Faz um tempinho que você não aparece. Quer agendar? ${linkCliente()}`)))}">${IC.wa} Chamar</a>
+    </div>`).join('')}</div></details>`;
 }
 
 function desenharAgenda() {
@@ -181,6 +230,7 @@ function desenharAgenda() {
       <div class="row" style="gap:8px">${edit ? '<button class="btn btn-sm" data-a="bloquear">Bloquear período</button>' : ''}${podeNovo ? '<button class="btn btn-gold btn-sm" data-a="novo">+ Novo horário</button>' : ''}</div>
     </div>
     <div class="kpis stagger">${kpis.map(([l, v], i) => `<div class="kpi tilt"><div class="small muted">${l}</div><div class="v" data-contar ${i === 2 ? 'style="color:var(--gold)"' : ''}>${v}</div></div>`).join('')}</div>
+    ${blocoChamar()}
     ${sel ? detalhe(sel) : ''}
     ${pros.length === 0 ? `<div class="card muted">Nenhum profissional atende na agenda ainda. ${can('equipe') ? 'Vá em <b>Equipe e permissões</b> e marque quem atende.' : ''}</div>` : `
     <div class="cal"><div class="cal-in">
@@ -334,9 +384,17 @@ async function abaClientes() {
   const cl = await sb.from('clientes').select('id,nome,telefone,nascimento,email,criado_em').eq('barbearia_id', P.barb.id).order('nome');
   if (cl.error) throw cl.error;
   P.clientes = cl.data || [];
+  P.fid = {};
+  if (pro() && P.barb.regras?.fid_ativo) { const { data } = await sb.rpc('fidelidade_painel', { p_barb: P.barb.id }); (data || []).forEach((x) => { P.fid[x.cliente_id] = x; }); }
   desenharClientes();
 }
 
+function cartaoMini(c) {
+  const f = P.fid?.[c.id]; if (!f) return '';
+  const meta = Number(P.barb.regras?.fid_meta || 10), n = Math.min(f.cortes, meta);
+  if (f.cortes >= meta) return `<button class="btn btn-sm btn-gold" data-resgatar="${c.id}" title="Cartão completo">Entregar prêmio</button>`;
+  return `<span class="pill fid-pill" title="Cartão fidelidade">${n}/${meta}</span>`;
+}
 function desenharClientes() {
   const q = P.busca.trim().toLowerCase(), mesAtual = new Date().getMonth();
   const lista = P.clientes.filter((c) => !q || c.nome.toLowerCase().includes(q) || (c.telefone || '').includes(q));
@@ -349,9 +407,15 @@ function desenharClientes() {
         <div class="avatar" style="width:38px;height:38px;font-size:12px">${e(iniciais(c.nome))}</div>
         <div style="flex:1;min-width:0"><div style="font-weight:600">${e(c.nome)}</div><div class="small muted">${e(c.telefone || 'sem telefone')}${c.email ? ' · ' + e(c.email) : ''}</div></div>
         ${niver(c) ? `<span class="pill">Aniversário ${dm(new Date(c.nascimento + 'T12:00'))}</span>` : ''}
+        ${cartaoMini(c)}
         ${can('whatsapp') && c.telefone ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${e(waLink(c.telefone, `Olá, ${c.nome.split(' ')[0]}! Aqui é da ${P.barb.nome}.`))}" aria-label="WhatsApp de ${e(c.nome)}">${IC.wa}</a>` : ''}
       </div>`).join('') : '<p class="muted">Nenhum cliente ainda. Eles aparecem aqui quando agendam pelo link.</p>'}</div>
   </div>`;
+  $('#tab').querySelectorAll('[data-resgatar]').forEach((x) => (x.onclick = async () => {
+    const c = P.clientes.find((k) => k.id === x.dataset.resgatar);
+    if (!confirm(`Entregar o prêmio do cartão fidelidade para ${c.nome}? (${P.barb.regras?.fid_premio || (REG.pais === 'US' ? '1 free haircut' : '1 corte grátis')}) O cartão volta para zero.`)) return;
+    try { const { error } = await sb.rpc('fidelidade_resgatar', { p_barb: P.barb.id, p_cliente: c.id }); if (error) throw error; toast('Prêmio entregue. Cartão zerado.'); await abaClientes(); } catch (err) { erro(err); }
+  }));
   const b = $('#busca');
   if (b) b.oninput = () => { P.busca = b.value; const pos = b.selectionStart; desenharClientes(); const nb = $('#busca'); nb.focus(); nb.setSelectionRange(pos, pos); };
 }
@@ -555,7 +619,7 @@ function abrirPagamento(a) {
 async function abaEquipe() {
   const dono = P.papel === 'dono';
   const ativos = P.membros.filter((m) => m.atende && m.ativo).length;
-  const limite = P.barb.plano === 'profissional' ? null : 6;
+  const limite = P.barb.plano === 'profissional' ? null : LIMITE_ESSENCIAL;
   $('#tab').innerHTML = `<div class="step stack" style="gap:18px">
     <div class="card stack" style="gap:4px">
       ${P.membros.map((m) => `<div class="list-row" style="flex-wrap:wrap">
@@ -784,7 +848,10 @@ function subIdentidade() {
         </div>
       </div>
       ${dono ? `<div class="card stack" style="gap:10px"><div style="font-weight:600">Plano</div>
-        ${Object.entries(PLANOS).map(([id, p]) => `<label class="row small" style="gap:10px"><input type="radio" name="plano" value="${id}" ${b.plano === id ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)">${p.nome} · ${money(p.preco)}/mês · ${p.limite}</label>`).join('')}
+        ${b.assinatura_ativa ? `<div class="small">Plano atual: <b>${PLANOS[b.plano]?.nome || b.plano}</b> · ${money(PLANOS[b.plano]?.preco || 0)}/mês · ${PLANOS[b.plano]?.limite || ''}</div>
+          ${Object.entries(PLANOS).filter(([id]) => id !== b.plano && linkPagar(id)).map(([id, p]) => `<a class="btn btn-sm ${id === 'profissional' ? 'btn-gold' : ''}" style="align-self:flex-start" href="${e(linkPagar(id))}" target="_blank" rel="noopener">Mudar para o ${p.nome} · ${money(p.preco)}/mês</a>`).join('')}
+          <div class="small muted">A troca vale a partir do pagamento do novo plano. Use o mesmo e-mail do seu login no HoraH.</div>`
+        : Object.entries(PLANOS).map(([id, p]) => `<label class="row small" style="gap:10px"><input type="radio" name="plano" value="${id}" ${b.plano === id ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)">${p.nome} · ${money(p.preco)}/mês · ${p.limite}${id === 'profissional' ? ' · + fidelidade, aviso de retorno e relatórios' : ''}</label>`).join('') + '<div class="small muted">No teste grátis você usa tudo, inclusive as funções do Profissional.</div>'}
       </div>` : ''}
       <button class="btn btn-gold btn-lg">Salvar identidade</button>
     </div>
@@ -836,6 +903,14 @@ function subAgenda() {
         ${Object.entries(REGRAS_OPC).map(([k, [l, ops]]) => `<div class="field"><label for="r_${k}">${l}</label><select class="inp" id="r_${k}">${ops.map(([v, t]) => `<option value="${v}" ${Number(rg[k] ?? ({ dias_max: 30, max_futuros: 2 }[k] ?? 0)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}
         <div class="small muted">Essas regras valem para os agendamentos feitos pelo link. A equipe pode encaixar horários pelo painel normalmente.</div>
       </div>
+      ${pro() ? `<div class="card stack" style="gap:12px">
+        <div class="row" style="justify-content:space-between"><span style="font-weight:600">Fidelidade e retorno</span>${selo}</div>
+        <div class="field"><label for="alertaDias">Avisar a equipe quando o cliente ficar sem agendar há</label><select class="inp" id="alertaDias">${[7, 10, 13, 15, 20, 30, 45].map((v) => `<option value="${v}" ${Number(rg.alerta_dias || 13) === v ? 'selected' : ''}>${v} dias</option>`).join('')}</select></div>
+        <label class="row" style="gap:10px"><input type="checkbox" id="fidAtivo" ${rg.fid_ativo ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)"><span style="font-weight:600">Cartão fidelidade</span></label>
+        <div class="grid2"><div class="field"><label for="fidMeta">A cada</label><select class="inp" id="fidMeta">${[5, 6, 8, 10, 12, 15].map((v) => `<option value="${v}" ${Number(rg.fid_meta || 10) === v ? 'selected' : ''}>${v} atendimentos</option>`).join('')}</select></div>
+        <div class="field"><label for="fidPremio">O cliente ganha</label><input class="inp" id="fidPremio" maxlength="40" value="${e(rg.fid_premio || (REG.pais === 'US' ? '1 free haircut' : '1 corte grátis'))}"></div></div>
+        <div class="small muted">Contam os atendimentos marcados como concluídos. O cliente vê o cartão no app, e você entrega o prêmio na aba Clientes.</div>
+      </div>` : `<div class="card stack pro-lock" style="gap:8px">${selo}<div style="font-weight:600">Fidelidade e retorno</div><div class="small muted">Cartão fidelidade e aviso de clientes que não voltam estão no plano Profissional.</div><button type="button" class="btn btn-sm" data-irplano style="align-self:flex-start">Ver planos</button></div>`}
       <button class="btn btn-gold btn-lg">Salvar agenda e regras</button>
     </div>
   </form>`;
@@ -845,7 +920,8 @@ function subAgenda() {
       const horarios = lerHorarios($('#fAgenda'), '');
       let pausa = null;
       if ($('#temPausa').checked) { pausa = { inicio: $('#pi').value, fim: $('#pf').value }; if (toMin(pausa.fim) <= toMin(pausa.inicio)) throw new Error('O fim da pausa precisa ser depois do início.'); }
-      const regras = Object.fromEntries(Object.keys(REGRAS_OPC).map((k) => [k, Number($('#r_' + k).value)]));
+      const regras = { ...(b.regras || {}), ...Object.fromEntries(Object.keys(REGRAS_OPC).map((k) => [k, Number($('#r_' + k).value)])) };
+      if ($('#fidAtivo')) Object.assign(regras, { alerta_dias: Number($('#alertaDias').value), fid_ativo: $('#fidAtivo').checked, fid_meta: Number($('#fidMeta').value), fid_premio: $('#fidPremio').value.trim() || (REG.pais === 'US' ? '1 free haircut' : '1 corte grátis') });
       await salvarBarb({ horarios, pausa, regras }); toast('Agenda e regras salvas.');
     } catch (err) { erro(err); }
   };
