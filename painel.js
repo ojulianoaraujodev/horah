@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, linkPagar, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
-} from './lib.js?v=202612092209';
-import { BARB_KEY } from './negocio.js?v=202612092209';
-import { abaRelatorios } from './relatorios.js?v=202612092209';
+} from './lib.js?v=202612092232';
+import { BARB_KEY } from './negocio.js?v=202612092232';
+import { abaRelatorios } from './relatorios.js?v=202612092232';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -360,6 +360,8 @@ function desenharClientes() {
 // CAIXA
 // =====================================================================
 const FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro', credito: 'Crédito', debito: 'Débito', outro: 'Outro' };
+// Pix só existe no Brasil: nos EUA a forma de pagamento não aparece para escolher
+const formasPais = () => Object.entries(FORMAS).filter(([k]) => !(k === 'pix' && REG.pais === 'US'));
 const CATS = {
   entrada: ['Venda de produto', 'Serviço avulso', 'Gorjeta', 'Outros'],
   saida: ['Aluguel', 'Produtos e materiais', 'Contas (luz, água, internet)', 'Comissão', 'Salários', 'Marketing', 'Impostos e taxas', 'Manutenção', 'Outros'],
@@ -500,7 +502,7 @@ function novoLancamento(tipo) {
     <div class="field"><label for="lc">Categoria</label><select class="inp" id="lc">${CATS[tipo].map((c) => `<option>${c}</option>`).join('')}</select></div>
     <div class="field"><label for="ls">Descrição (opcional)</label><input class="inp" id="ls" maxlength="120" placeholder="${tipo === 'saida' ? 'Ex.: conta de luz de novembro' : tipo === 'entrada' ? 'Ex.: pomada modeladora' : 'Ex.: retirada para o fornecedor'}"></div>
     <div class="grid2">
-      <div class="field"><label for="lf">Forma de pagamento</label><select class="inp" id="lf"><option value="">Não informar</option>${Object.entries(FORMAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+      <div class="field"><label for="lf">Forma de pagamento</label><select class="inp" id="lf"><option value="">Não informar</option>${formasPais().map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
       <div class="field"><label for="lp">Profissional (opcional)</label><select class="inp" id="lp"><option value="">Nenhum</option>${P.membros.map((m) => `<option value="${m.id}">${e(m.nome)}</option>`).join('')}</select></div>
     </div>
     <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-gold" value="ok">Salvar</button></div>
@@ -530,7 +532,7 @@ function abrirPagamento(a) {
     <p class="small muted" style="margin:0">${e(a.servico_nome)} · ${e(a.clientes?.nome || 'Cliente')}</p>
     <div class="field"><label for="pv">Valor recebido (${SIM()})</label><input class="inp" id="pv" type="number" min="0" step="0.01" required value="${Number(a.preco || 0)}" inputmode="decimal"></div>
     <div class="field"><span class="small" style="color:var(--tx2)">Forma de pagamento</span>
-      <div class="row" style="gap:8px">${Object.entries(FORMAS).map(([k, v], i) => `<label class="btn btn-sm" style="cursor:pointer"><input type="radio" name="pf" value="${k}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--gold)">${v}</label>`).join('')}</div></div>
+      <div class="row" style="gap:8px">${formasPais().map(([k, v], i) => `<label class="btn btn-sm" style="cursor:pointer"><input type="radio" name="pf" value="${k}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--gold)">${v}</label>`).join('')}</div></div>
     <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-gold" value="ok">Concluir e registrar</button></div>
   </form>`;
   document.body.appendChild(dlg); dlg.showModal();

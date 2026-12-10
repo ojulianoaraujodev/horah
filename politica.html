@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de Privacidade · HoraH</title>
-<link rel="stylesheet" href="horah.css?v=202612092209">
+<link rel="stylesheet" href="horah.css?v=202612092232">
 <script>try{var t=localStorage.getItem('horah_tema')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 .doc{max-width:760px;margin:0 auto;padding:32px 22px 64px;line-height:1.65;color:var(--tx2)}
@@ -15,8 +15,8 @@
 </style>
 </head>
 <body>
-<main class="doc">
-  <a class="wordmark" href="./">Hora<span>H</span></a>
+<main class="doc" data-lang="pt">
+  <div class="row" style="justify-content:space-between"><a class="wordmark" href="./">Hora<span>H</span></a><a href="#" data-trocar="en" class="small">English</a></div>
   <h1>Política de Privacidade</h1>
   <p class="small muted">Última atualização: 8 de dezembro de 2026</p>
 
@@ -32,7 +32,7 @@
     <li><b>Nos agendamentos:</b> serviço, profissional, data, horário, valor e situação (marcado, concluído, cancelado ou falta).</li>
     <li><b>Da equipe da barbearia:</b> nome, e-mail, papel (Dono, Administrador, Barbeiro ou Recepção) e especialidade.</li>
   </ul>
-  <p>Não pedimos senha da sua conta Google, documentos nem dados de cartão.</p>
+  <p>Não pedimos senha da sua conta Google, documentos nem dados de cartão. O pagamento do plano das barbearias é feito na Kiwify, que processa os dados de pagamento; a HoraH recebe só a confirmação, o e-mail do comprador e o plano.</p>
 
   <h2>3. Para que usamos</h2>
   <ul>
@@ -57,5 +57,60 @@
 
   <p style="margin-top:40px"><a href="./">← Voltar para a HoraH</a></p>
 </main>
+<main class="doc" data-lang="en" hidden>
+  <div class="row" style="justify-content:space-between"><a class="wordmark" href="./">Hora<span>H</span></a><a href="#" data-trocar="pt" class="small">Português</a></div>
+  <h1>Privacy Policy</h1>
+  <p class="small muted">Last updated: December 9, 2026</p>
+
+  <p>HoraH is an online booking platform for barbershops and beauty salons. This policy explains what personal data we handle, why, and what your rights are under the privacy laws that apply to you, including Brazil's LGPD (Law 13.709/2018).</p>
+
+  <h2>1. Who is responsible for the data</h2>
+  <p>Each barbershop or salon that uses HoraH is responsible for its own clients' data. HoraH stores and processes that data on their behalf, only to make booking work.</p>
+
+  <h2>2. Data we collect</h2>
+  <ul>
+    <li><b>When you sign in with Google or email:</b> name, email address and profile photo, if any.</li>
+    <li><b>When you sign up as a client:</b> name, mobile number (WhatsApp) and, if you choose, your date of birth.</li>
+    <li><b>In appointments:</b> service, professional, date, time, price and status (booked, completed, canceled or no-show).</li>
+    <li><b>From the shop's team:</b> name, email, role (Owner, Manager, Barber or Front desk) and specialty.</li>
+  </ul>
+  <p>We never ask for your Google password, ID documents or card details. Shops pay for their HoraH plan through Kiwify, which processes the payment; HoraH only receives the confirmation, the buyer's email and the plan.</p>
+
+  <h2>3. How we use it</h2>
+  <ul>
+    <li>To create, show, reschedule and cancel appointments.</li>
+    <li>To let the shop contact you on WhatsApp about your appointment.</li>
+    <li>To let the shop remember your birthday, if you shared it.</li>
+    <li>To show the shop its appointment history and revenue.</li>
+  </ul>
+  <p>We do not sell your data and do not use it for advertising.</p>
+
+  <h2>4. Who can see it</h2>
+  <p>Your data is visible only to the shop you signed up with, and only to team members who have permission. One shop cannot see another shop's clients. Data is stored securely with Supabase (a cloud database provider), protected by access rules.</p>
+
+  <h2>5. How long we keep it</h2>
+  <p>For as long as you are a client of the shop or the shop uses HoraH. You can ask us to delete it at any time.</p>
+
+  <h2>6. Your rights</h2>
+  <p>You can ask to see, correct or delete your data, or withdraw your consent. Contact the shop you signed up with, or HoraH at the email below.</p>
+
+  <h2>7. Contact</h2>
+  <p>Privacy questions: <b><a href="mailto:ojulianoaraujodev@gmail.com">ojulianoaraujodev@gmail.com</a></b></p>
+
+  <p style="margin-top:40px"><a href="./">← Back to HoraH</a></p>
+</main>
+<script>
+(function () {
+  var en; try { var s = localStorage.getItem('horah_lang'); en = s ? s === 'en' : !/^pt/i.test(navigator.language || ''); } catch (e) { en = false; }
+  if (/[?&]lang=en/.test(location.search)) en = true; if (/[?&]lang=pt/.test(location.search)) en = false;
+  function mostrar(l) {
+    document.querySelectorAll('main[data-lang]').forEach(function (m) { m.hidden = m.dataset.lang !== l; });
+    document.documentElement.lang = l === 'en' ? 'en' : 'pt-BR';
+    document.title = l === 'en' ? 'Privacy Policy · HoraH' : 'Política de Privacidade · HoraH';
+  }
+  mostrar(en ? 'en' : 'pt');
+  document.addEventListener('click', function (ev) { var t = ev.target.closest('[data-trocar]'); if (!t) return; ev.preventDefault(); mostrar(t.dataset.trocar); try { localStorage.setItem('horah_lang', t.dataset.trocar); } catch (e) {} });
+})();
+</script>
 </body>
 </html>
