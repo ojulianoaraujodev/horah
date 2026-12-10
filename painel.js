@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, linkPagar, ehPro, LIMITE_ESSENCIAL, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
-} from './lib.js?v=202612101659';
-import { BARB_KEY } from './negocio.js?v=202612101659';
-import { abaRelatorios } from './relatorios.js?v=202612101659';
+} from './lib.js?v=202612102032';
+import { BARB_KEY } from './negocio.js?v=202612102032';
+import { abaRelatorios } from './relatorios.js?v=202612102032';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -135,7 +135,7 @@ function desenhar() {
     if (ev.target.closest('[data-irplano]')) { P.tab = 'personalizar'; P.sub = 'identidade'; desenhar(); return; }
     if (a === 'vercliente') return verComoCliente();
     const ch = ev.target.closest('[data-chamei]');
-    if (ch) { try { const v = JSON.parse(localStorage.getItem(CHAMADOS_KEY) || '{}'); v[ch.dataset.chamei] = Date.now(); localStorage.setItem(CHAMADOS_KEY, JSON.stringify(v)); } catch (_) {} setTimeout(() => { P.chamar = (P.chamar || []).filter((c) => c.id !== ch.dataset.chamei); if (P.tab === 'agenda') desenharAgenda(); }, 400); }
+    if (ch) { ch.closest('.list-row')?.classList.add('foi'); try { const v = JSON.parse(localStorage.getItem(CHAMADOS_KEY) || '{}'); v[ch.dataset.chamei] = Date.now(); localStorage.setItem(CHAMADOS_KEY, JSON.stringify(v)); } catch (_) {} setTimeout(() => { P.chamar = (P.chamar || []).filter((c) => c.id !== ch.dataset.chamei); if (P.tab === 'agenda') desenharAgenda(); }, 400); }
     if (a === 'copiar') { try { await navigator.clipboard.writeText(linkCliente()); toast('Link copiado!'); } catch (_) { prompt('Copie o link:', linkCliente()); } }
   };
   ({ agenda: abaAgenda, clientes: abaClientes, caixa: abaCaixa, relatorios: async () => { if (pro()) return abaRelatorios({ P, can }); $('#tab').innerHTML = bloqueioPro('Relatórios completos', 'Faturamento com comparação de períodos, ticket médio, horários de pico, desempenho de cada profissional, melhores clientes, quem sumiu, aniversariantes e exportação para planilha. O resumo do dia continua na Agenda e no Caixa.'); }, equipe: abaEquipe, personalizar: abaPersonalizar })[P.tab]().catch(erro);
@@ -242,7 +242,7 @@ function desenharAgenda() {
             const ai = new Date(a.inicio), af = new Date(a.fim);
             const top = ((ai.getHours() * 60 + ai.getMinutes() - ini) / 30) * ROW;
             const h = ((af - ai) / 1800000) * ROW;
-            return `<div class="ap ${a.status}" role="button" tabindex="0" data-ap="${a.id}" draggable="${edit}" style="top:${top + 2}px;height:${Math.max(h - 4, 26)}px">
+            return `<div class="ap ${a.status}${P.movido === a.id ? ' assenta' : ''}" role="button" tabindex="0" data-ap="${a.id}" draggable="${edit}" style="top:${top + 2}px;height:${Math.max(h - 4, 26)}px">
               ${h < 46 ? `<b class="one">${hhmm(ai)} · ${e(a.clientes?.nome || 'Cliente')} · ${e(a.servico_nome)}</b>` : `<b>${hhmm(ai)} · ${e(a.clientes?.nome || 'Cliente')}</b><span>${e(a.servico_nome)}${a.status !== 'marcado' ? ' · ' + e(a.status) : ''}</span>`}</div>`;
           }).join('')}
           ${P.barb.pausa ? (() => { const a = Math.max(ini, toMin(P.barb.pausa.inicio)), b = Math.min(fim, toMin(P.barb.pausa.fim)); return b > a ? `<div class="pausa-band" style="top:${((a - ini) / 30) * ROW}px;height:${((b - a) / 30) * ROW}px" title="Pausa"></div>` : ''; })() : ''}
@@ -276,7 +276,8 @@ function desenharAgenda() {
   };
   if (!edit) return;
   let arrastando = null;
-  $$('.ap', tab).forEach((el) => el.addEventListener('dragstart', (ev) => { arrastando = el.dataset.ap; ev.dataTransfer.setData('text/plain', arrastando); }));
+  P.movido = null;
+  $$('.ap', tab).forEach((el) => { el.addEventListener('dragstart', (ev) => { arrastando = el.dataset.ap; ev.dataTransfer.setData('text/plain', arrastando); requestAnimationFrame(() => el.classList.add('lev')); }); el.addEventListener('dragend', () => el.classList.remove('lev')); });
   $$('.col-b', tab).forEach((col) => {
     col.addEventListener('dragover', (ev) => { ev.preventDefault(); col.classList.add('drop'); });
     col.addEventListener('dragleave', () => col.classList.remove('drop'));
@@ -290,6 +291,7 @@ function desenharAgenda() {
       const dur = new Date(ag.fim) - new Date(ag.inicio);
       const { error } = await sb.from('agendamentos').update({ inicio: novoIni.toISOString(), fim: new Date(novoIni.getTime() + dur).toISOString(), profissional_id: col.dataset.pro }).eq('id', id);
       if (error) { erro(/conflito|exclu/i.test(error.message) ? new Error('Já existe um horário nesse período para esse profissional.') : error); return; }
+      P.movido = id;
       toast('Horário remarcado para ' + hhmm(novoIni) + '.');
       await abaAgenda();
     });
@@ -392,7 +394,7 @@ async function abaClientes() {
 function cartaoMini(c) {
   const f = P.fid?.[c.id]; if (!f) return '';
   const meta = Number(P.barb.regras?.fid_meta || 10), n = Math.min(f.cortes, meta);
-  if (f.cortes >= meta) return `<button class="btn btn-sm btn-gold" data-resgatar="${c.id}" title="Cartão completo">Entregar prêmio</button>`;
+  if (f.cortes >= meta) return `<button class="btn btn-sm btn-gold" data-resgatar="${c.id}" title="Cartão completo" aria-label="Entregar prêmio do cartão fidelidade">🎁 Prêmio</button>`;
   return `<span class="pill fid-pill" title="Cartão fidelidade">${n}/${meta}</span>`;
 }
 function desenharClientes() {
@@ -401,14 +403,14 @@ function desenharClientes() {
   const niver = (c) => c.nascimento && Number(c.nascimento.slice(5, 7)) - 1 === mesAtual;
   $('#tab').innerHTML = `<div class="step card stack" style="gap:10px">
       <div class="row" style="justify-content:space-between"><label for="busca" style="font-weight:600">Clientes <span class="muted small">(${P.clientes.length})</span></label>
-        <input id="busca" class="inp" type="search" placeholder="Buscar por nome ou telefone" style="width:260px;height:42px" value="${e(P.busca)}"></div>
+        <input id="busca" class="inp busca" type="search" placeholder="Buscar por nome ou telefone" style="height:42px" value="${e(P.busca)}"></div>
       ${P.clientes.some(niver) ? `<div class="banner">Aniversariantes do mês: ${P.clientes.filter(niver).map((c) => e(c.nome.split(' ')[0]) + ' (' + dm(new Date(c.nascimento + 'T12:00')) + ')').join(', ')}</div>` : ''}
-      <div class="stagger">${lista.length ? lista.map((c) => `<div class="list-row">
+      <div class="stagger">${lista.length ? lista.map((c) => `<div class="list-row cli-row">
         <div class="avatar" style="width:38px;height:38px;font-size:12px">${e(iniciais(c.nome))}</div>
-        <div style="flex:1;min-width:0"><div style="font-weight:600">${e(c.nome)}</div><div class="small muted">${e(c.telefone || 'sem telefone')}${c.email ? ' · ' + e(c.email) : ''}</div></div>
-        ${niver(c) ? `<span class="pill">Aniversário ${dm(new Date(c.nascimento + 'T12:00'))}</span>` : ''}
-        ${cartaoMini(c)}
-        ${can('whatsapp') && c.telefone ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${e(waLink(c.telefone, `Olá, ${c.nome.split(' ')[0]}! Aqui é da ${P.barb.nome}.`))}" aria-label="WhatsApp de ${e(c.nome)}">${IC.wa}</a>` : ''}
+        <div class="cli-info"><div class="cli-nome">${e(c.nome)}</div><div class="small muted cli-contato">${e(c.telefone || 'sem telefone')}${c.email ? `<span class="cli-mail"> · ${e(c.email)}</span>` : ''}</div>
+          ${niver(c) ? `<span class="pill" style="margin-top:6px">Aniversário ${dm(new Date(c.nascimento + 'T12:00'))}</span>` : ''}</div>
+        <div class="cli-acoes">${cartaoMini(c)}
+        ${can('whatsapp') && c.telefone ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${e(waLink(c.telefone, `Olá, ${c.nome.split(' ')[0]}! Aqui é da ${P.barb.nome}.`))}" aria-label="WhatsApp de ${e(c.nome)}">${IC.wa}</a></div>` : ''}
       </div>`).join('') : '<p class="muted">Nenhum cliente ainda. Eles aparecem aqui quando agendam pelo link.</p>'}</div>
   </div>`;
   $('#tab').querySelectorAll('[data-resgatar]').forEach((x) => (x.onclick = async () => {
@@ -514,7 +516,7 @@ function desenharCaixa() {
           <div class="avatar" style="width:38px;height:38px;font-size:12px">${e(iniciais(c.m.nome))}</div>
           <div style="flex:1 1 160px;min-width:0"><div style="font-weight:600">${e(c.m.nome)}</div><div class="small muted">${c.n} atend. · ${money(c.fat)} · ${c.pct}%${c.pct ? '' : ' (defina em Equipe)'}</div></div>
           <div class="small" style="text-align:right"><div>Comissão ${money(c.devido)}</div><div class="muted">Pago ${money(c.pago)}</div></div>
-          ${c.falta > 0 ? `<button class="btn btn-sm btn-gold" data-pagar="${c.m.id}" data-valor="${c.falta}">Pagar ${money(c.falta)}</button>` : `<span class="pill">${c.devido > 0 ? 'Quitado' : '—'}</span>`}
+          ${c.falta > 0 ? `<button class="btn btn-sm btn-gold" data-pagar="${c.m.id}" data-valor="${c.falta}">Pagar ${money(c.falta)}</button>` : (c.devido > 0 ? '<span class="pill">Quitado</span>' : '')}
         </div>`).join('') : '<p class="muted small">Nenhum profissional atende na agenda.</p>'}
       </div>
     </div>
@@ -775,11 +777,11 @@ const REGRAS_OPC = {
 P.sub = P.sub || null;
 
 function horariosCampos(hs, pref) {
-  return ORDEM_DIAS.map((d) => { const h = hs?.[String(d)]; return `<div class="row" style="gap:10px;flex-wrap:nowrap">
-    <label class="row small" style="gap:8px;width:110px;flex-wrap:nowrap"><input type="checkbox" data-${pref}aberto="${d}" ${h ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)">${DIAS_NOME[d]}</label>
-    <input class="inp" type="time" data-${pref}abre="${d}" value="${h ? h[0] : '09:00'}" style="height:40px" aria-label="${DIAS_NOME[d]} abre">
+  return ORDEM_DIAS.map((d) => { const h = hs?.[String(d)]; return `<div class="row hr-linha" style="gap:10px;flex-wrap:nowrap">
+    <label class="row small hr-dia" style="gap:8px;width:110px;flex-wrap:nowrap"><input type="checkbox" data-${pref}aberto="${d}" ${h ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)">${DIAS_NOME[d]}</label>
+    <input class="inp hr-inp" type="time" data-${pref}abre="${d}" value="${h ? h[0] : '09:00'}" style="height:40px" aria-label="${DIAS_NOME[d]} abre">
     <span class="muted small">às</span>
-    <input class="inp" type="time" data-${pref}fecha="${d}" value="${h ? h[1] : '19:00'}" style="height:40px" aria-label="${DIAS_NOME[d]} fecha"></div>`; }).join('');
+    <input class="inp hr-inp" type="time" data-${pref}fecha="${d}" value="${h ? h[1] : '19:00'}" style="height:40px" aria-label="${DIAS_NOME[d]} fecha"></div>`; }).join('');
 }
 function lerHorarios(raiz, pref) {
   const out = {};
@@ -892,9 +894,9 @@ function subAgenda() {
       ${horariosCampos(b.horarios, '')}
       <div style="border-top:1px solid var(--line3);margin:10px 0 4px"></div>
       <label class="row" style="gap:10px"><input type="checkbox" id="temPausa" ${b.pausa ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)"><span style="font-weight:600">Pausa (almoço)</span></label>
-      <div class="row" style="gap:10px;flex-wrap:nowrap"><span class="small muted" style="width:110px">Todos os dias</span>
-        <input class="inp" type="time" id="pi" value="${b.pausa?.inicio || '12:00'}" style="height:40px" aria-label="Início da pausa"><span class="muted small">às</span>
-        <input class="inp" type="time" id="pf" value="${b.pausa?.fim || '13:00'}" style="height:40px" aria-label="Fim da pausa"></div>
+      <div class="row hr-linha" style="gap:10px;flex-wrap:nowrap"><span class="small muted hr-dia" style="width:110px">Todos os dias</span>
+        <input class="inp hr-inp" type="time" id="pi" value="${b.pausa?.inicio || '12:00'}" style="height:40px" aria-label="Início da pausa"><span class="muted small">às</span>
+        <input class="inp hr-inp" type="time" id="pf" value="${b.pausa?.fim || '13:00'}" style="height:40px" aria-label="Fim da pausa"></div>
       <div class="small muted">Cada profissional pode ter um horário próprio. Ajuste em Equipe e permissões.</div>
     </div>
     <div class="stack" style="flex:1 1 320px;min-width:0;gap:14px">

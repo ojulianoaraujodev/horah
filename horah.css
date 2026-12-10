@@ -379,3 +379,63 @@ dialog{max-height:calc(100vh - 32px);overflow:auto}
 @media (max-width:900px){.lp-hero{grid-template-columns:1fr;min-height:0;text-align:left}.lp-stage{height:520px}.lp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-plans{grid-template-columns:1fr}}
 @media (max-width:520px){.lp-stage{height:470px;transform:scale(.86)}.lp-grid{grid-template-columns:1fr}.lp-fl.f2{right:0}}
 @media (prefers-reduced-motion:reduce){.lp-h1 .ln>span{transform:none}.lp-shine::after{display:none}.lp-in,.lp-scene{transition:none}}
+/* ===== efeitos 3D do sistema ===== */
+/* troca de abas do painel */
+#tab{animation:tabIn .45s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}
+@keyframes tabIn{from{transform:perspective(1400px) rotateY(10deg) translateX(18px);opacity:0}to{transform:none;opacity:1}}
+/* resumo do dia com profundidade */
+.kpi{transform-style:preserve-3d}.kpi .v{transform:translateZ(26px)}.kpi .small{transform:translateZ(10px)}
+/* agendamento que levanta ao arrastar e assenta ao soltar */
+.ap.lev{transform:perspective(600px) rotate(-2.5deg) scale(1.06) translateZ(20px)!important;box-shadow:0 26px 44px var(--shadow),0 0 0 1px var(--gold);z-index:8;opacity:.9}
+.ap.assenta{animation:assenta .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes assenta{0%{transform:scale(1.06) translateY(-4px);box-shadow:0 20px 40px var(--shadow)}55%{transform:scale(.97)}100%{transform:none}}
+.ap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* clientes para chamar: cascata e saída suave */
+.chamar[open] .list-row{animation:cascata .5s cubic-bezier(.2,.8,.2,1) backwards}
+.chamar[open] .list-row:nth-child(2){animation-delay:.07s}.chamar[open] .list-row:nth-child(3){animation-delay:.14s}.chamar[open] .list-row:nth-child(4){animation-delay:.21s}.chamar[open] .list-row:nth-child(n+5){animation-delay:.28s}
+@keyframes cascata{from{opacity:0;transform:translateX(-22px)}}
+.list-row.foi{animation:foi .45s cubic-bezier(.2,.8,.2,1) forwards!important}
+@keyframes foi{to{opacity:0;transform:translateX(36px) scale(.97)}}
+/* app do cliente: escolha com profundidade */
+.svc-grid,.pro-list{perspective:900px}
+.svc,.pro{transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s,border-color .3s,box-shadow .45s}
+.svc-grid:has(.svc.on) .svc:not(.on),.stack:has(>.pro.on)>.pro:not(.on){transform:translateZ(-30px) scale(.97);opacity:.6;filter:saturate(.6)}
+.svc-grid .svc.on,.stack>.pro.on{transform:translateZ(24px) scale(1.02);box-shadow:0 18px 40px var(--shadow)}
+/* passos do agendamento deslizando como páginas */
+[data-dir="vai"] .phone>.step{animation:passoVai .5s cubic-bezier(.2,.8,.2,1) both}
+[data-dir="volta"] .phone>.step{animation:passoVolta .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes passoVai{from{transform:perspective(1100px) translateX(34%) rotateY(-16deg) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes passoVolta{from{transform:perspective(1100px) translateX(-34%) rotateY(16deg) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.phone{overflow-x:clip}
+/* ticket holográfico */
+.ticket-wrap{perspective:1100px}
+.tk-tilt{width:100%;height:100%;transform-style:preserve-3d;transition:transform .25s ease-out}
+.face.front{overflow:hidden}
+.holo{position:absolute;inset:-40%;pointer-events:none;mix-blend-mode:soft-light;opacity:.9;border-radius:inherit;
+  background:conic-gradient(from var(--ang,0deg) at 50% 50%,transparent 0 18%,rgba(201,164,92,.55) 26%,rgba(150,200,255,.45) 34%,transparent 44% 64%,rgba(255,170,210,.45) 72%,rgba(201,164,92,.5) 80%,transparent 90%);
+  transform:translate(var(--hx,0),var(--hy,0));transition:transform .25s ease-out;animation:holo 9s linear infinite}
+@keyframes holo{to{filter:hue-rotate(360deg)}}
+/* cartão fidelidade: carimbo */
+.fid .selos i{transition:background .3s}
+.fid .selos i.carimba{animation:carimba .75s cubic-bezier(.2,1.6,.4,1) .35s backwards}
+@keyframes carimba{0%{transform:scale(2.4) rotate(-25deg);opacity:0}60%{transform:scale(.88) rotate(6deg);opacity:1}100%{transform:none}}
+/* ===== ajustes para celular ===== */
+.cli-row{align-items:flex-start}
+.cli-info{flex:1;min-width:0}.cli-nome{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cli-contato{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cli-acoes{display:flex;gap:8px;align-items:center;flex-shrink:0;align-self:center}
+@media (max-width:760px){
+  .side{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  .main{gap:14px}
+  .banner{font-size:13px;padding:10px 12px}.banner-acoes{margin-top:8px;gap:6px 10px}.banner-acoes .btn{padding:8px 14px;font-size:13px;min-height:0}.banner-acoes .small{font-size:11px}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .kpi{padding:12px 10px;border-radius:16px}.kpi .v{font-size:17px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi .small{font-size:11px;line-height:1.25}
+  .busca{width:100%}
+  .cli-mail{display:none}
+  .hr-linha{flex-wrap:wrap!important;gap:6px 8px!important}.hr-dia{width:100%!important}.hr-inp{flex:1 1 0;min-width:0;width:auto}
+  .tbl{overflow-x:auto}.tbl .tr{min-width:460px}
+  .col{min-width:136px}
+  .card{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){#tab,.ap.assenta,.chamar .list-row,.holo,[data-dir] .phone>.step{animation:none!important}.tk-tilt,.svc,.pro{transition:none}}
+.pill{white-space:nowrap}

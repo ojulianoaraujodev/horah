@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612101659';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612101659';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612102032';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612102032';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -265,14 +265,15 @@ export function celebrar() {
 export function contar(raiz = document) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   raiz.querySelectorAll('[data-contar]').forEach((el) => {
-    const txt = el.textContent.trim(), m = txt.match(/^(R\$\s?)?([\d.]+)(,\d+)?$/);
+    const txt = el.textContent.trim(), us = REG.pais === 'US';
+    const m = us ? txt.match(/^(-?\$)?([\d,]+)(\.\d+)?$/) : txt.match(/^(-?R\$\s?)?([\d.]+)(,\d+)?$/);
     if (!m) return;
-    const alvo = Number(m[2].replace(/\./g, '')), pre = m[1] || '';
+    const alvo = Number(m[2].replace(/[.,]/g, '')), pre = m[1] || '';
     if (!alvo) return;
     const t0 = performance.now(), dur = 900;
     const passo = (t) => {
       const p = Math.min(1, (t - t0) / dur), v = Math.round(alvo * (1 - Math.pow(1 - p, 3)));
-      el.textContent = pre + v.toLocaleString('pt-BR') + (p === 1 && m[3] ? m[3] : '');
+      el.textContent = pre + v.toLocaleString(us ? 'en-US' : 'pt-BR') + (p === 1 && m[3] ? m[3] : '');
       if (p < 1) requestAnimationFrame(passo);
     };
     requestAnimationFrame(passo);
@@ -303,4 +304,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612101659';
+export const VERSAO = '202612102032';

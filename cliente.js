@@ -1,7 +1,7 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, definirPais, telPlaceholder, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
-} from './lib.js?v=202612101659';
+} from './lib.js?v=202612102032';
 
 const S = {}; // estado da tela do cliente
 const PASSO = 30; // minutos entre horários oferecidos
@@ -239,8 +239,8 @@ function telaOk() {
   const a = S.ultimo; const d = new Date(a.inicio);
   return `<div class="step pad stack" style="align-items:center;gap:18px;padding-top:24px;padding-bottom:40px">
     <div class="eyebrow">Horário confirmado</div>
-    <div class="ticket-wrap"><div class="flip ${S.flipped ? 'on' : ''}">
-      <div class="face front">
+    <div class="ticket-wrap" id="tkBox"><div class="tk-tilt" id="tkTilt"><div class="flip ${S.flipped ? 'on' : ''}">
+      <div class="face front"><div class="holo" aria-hidden="true"></div>
         <div class="row" style="justify-content:space-between"><div class="wordmark" style="font-size:16px;color:#0B0B0C">Hora<span style="color:#8C6B2A">H</span></div><div class="small" style="color:#5E584E">${e(S.barb.nome)}</div></div>
         <div class="tk-time">${hhmm(d)}</div>
         <div style="font-size:15px;color:#3D3830;margin-top:4px">${e(dataLonga(d))}</div>
@@ -259,7 +259,7 @@ function telaOk() {
         ${S.barb.whatsapp ? `<a class="btn" target="_blank" rel="noopener" href="${e(waLink(S.barb.whatsapp, `Olá! Agendei ${a.servico} para ${dataLonga(d)} às ${hhmm(d)}.`))}">${IC.wa} Falar com a barbearia</a>` : ''}
         <button class="btn btn-ghost" data-a="flip">Virar de volta</button>
       </div>
-    </div></div>
+    </div></div></div>
     <div class="row" style="justify-content:center"><button class="btn" data-a="meus">Meus horários</button><button class="btn btn-ghost" data-a="novo">Fazer outro agendamento</button></div>
   </div>`;
 }
@@ -280,7 +280,21 @@ function render() {
   if (S.step === 'welcome') tiltStage('stage', 'stageIn');
   if (S.step === 'home') { tiltStage('coverBox', 'cover'); proximoLivre(); cartaoFid(); }
   if (S.step === 'meus') carregarMeus();
+  if (S.step === 'ok') ticket3d();
   const f = $('#pt'); if (f) f.addEventListener('input', () => (f.value = mascaraTel(f.value)));
+}
+
+// ticket de confirmação: gira com o dedo/mouse ou com a inclinação do celular, com brilho holográfico
+let tkOri = null;
+function ticket3d() {
+  const box = document.getElementById('tkBox'), el = document.getElementById('tkTilt');
+  if (!box || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const girar = (x, y) => { el.style.transform = `rotateY(${(x * 22).toFixed(2)}deg) rotateX(${(-y * 16).toFixed(2)}deg)`; el.style.setProperty('--hx', (x * 60).toFixed(1) + '%'); el.style.setProperty('--hy', (y * 60).toFixed(1) + '%'); el.style.setProperty('--ang', ((x + y) * 140).toFixed(0) + 'deg'); };
+  box.addEventListener('pointermove', (ev) => { const r = box.getBoundingClientRect(); girar((ev.clientX - r.left) / r.width - 0.5, (ev.clientY - r.top) / r.height - 0.5); });
+  box.addEventListener('pointerleave', () => girar(0, 0));
+  if (tkOri) removeEventListener('deviceorientation', tkOri);
+  tkOri = (ev) => { if (ev.gamma == null || !document.getElementById('tkTilt')) return; girar(Math.max(-0.5, Math.min(0.5, ev.gamma / 45)), Math.max(-0.5, Math.min(0.5, (ev.beta - 45) / 50))); };
+  if (window.DeviceOrientationEvent && matchMedia('(pointer:coarse)').matches) addEventListener('deviceorientation', tkOri);
 }
 
 function tiltStage(boxId, elId) {
@@ -345,7 +359,8 @@ function bind() {
     } catch (err) { erro(err); }
   };
 }
-function go(step) { S.step = step; render(); }
+const ORDEM_PASSOS = ['welcome', 'email', 'perfil', 'home', 'pro', 'hora', 'ok', 'meus'];
+function go(step) { const a = ORDEM_PASSOS.indexOf(S.step), b = ORDEM_PASSOS.indexOf(step); document.documentElement.dataset.dir = b < a ? 'volta' : 'vai'; S.step = step; render(); }
 const svcAtual = () => S.servicos.find((s) => s.id === S.svc);
 
 async function salvarPerfil(f) {
@@ -469,9 +484,11 @@ async function cartaoFid() {
     const { data } = await sb.rpc('fidelidade_minha', { p_barb: S.barb.id });
     if (!data || !document.getElementById('fidBox')) return;
     const meta = Number(data.meta) || 10, n = Math.min(Number(data.cortes) || 0, meta), falta = meta - n;
+    const chave = 'horah_fid_' + S.barb.id; let antes = n; try { antes = Number(localStorage.getItem(chave) ?? n); localStorage.setItem(chave, String(n)); } catch (_) {}
+    const novo = n > antes ? n - 1 : -1;
     box.innerHTML = `<div class="pad" style="margin-top:16px"><div class="fid">
       <div class="row" style="justify-content:space-between"><span style="font-weight:600">Cartão fidelidade</span><span class="small" style="color:var(--gold);font-weight:600">${n}/${meta}</span></div>
-      <div class="selos">${[...Array(meta)].map((_, i) => `<i class="${i < n ? 'on' : ''}">${i < n ? '✓' : i + 1}</i>`).join('')}</div>
+      <div class="selos">${[...Array(meta)].map((_, i) => `<i class="${i < n ? 'on' : ''}${i === novo ? ' carimba' : ''}">${i < n ? '✓' : i + 1}</i>`).join('')}</div>
       <div class="small" style="margin-top:10px;color:var(--tx2)">${falta <= 0 ? `Cartão completo! Você ganhou: ${e(data.premio)}. É só avisar no seu próximo atendimento.` : `Faltam ${falta} ${falta === 1 ? 'atendimento' : 'atendimentos'} para ganhar ${e(data.premio)}.`}</div>
     </div></div>`;
   } catch (_) {}

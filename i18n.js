@@ -8,6 +8,7 @@ export const EN = LANG === 'en';
 document.documentElement.lang = EN ? 'en' : 'pt-BR';
 
 const D = {
+"🎁 Prêmio": "🎁 Reward",
 "Até 4 profissionais": "Up to 4 professionals",
 "5 ou mais profissionais": "5+ professionals",
 "Relatórios completos": "Full reports",
