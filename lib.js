@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612092142';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612092142';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612092149';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612092149';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -150,7 +150,7 @@ export const PERMS = [
   ['caixa', 'Ver o caixa'], ['relatorios', 'Ver relatórios e exportar dados'], ['whatsapp', 'Mandar mensagem no WhatsApp']
 ];
 export const PAPEIS = { dono: 'Dono', admin: 'Administrador', barbeiro: 'Barbeiro', recepcao: 'Recepção' };
-export const PRECOS = { BR: { essencial: 79, profissional: 99 }, US: { essencial: 19.9, profissional: 29.9 } };
+export const PRECOS = { BR: { essencial: 79.9, profissional: 99 }, US: { essencial: 19.9, profissional: 29.9 } };
 export const PLANOS = {
   essencial: { nome: 'Essencial', get preco() { return PRECOS[REG.pais].essencial; }, limite: 'Até 6 profissionais' },
   profissional: { nome: 'Profissional', get preco() { return PRECOS[REG.pais].profissional; }, limite: '7 ou mais profissionais' }
@@ -158,8 +158,8 @@ export const PLANOS = {
 export const DIAS_TESTE = 3;
 // links de pagamento da Kiwify (cole aqui o link do checkout de cada plano)
 export const CHECKOUT = {
-  BR: { essencial: '', profissional: '' },
-  US: { essencial: '', profissional: '' }
+  BR: { essencial: 'https://pay.kiwify.com.br/CvoSCjI', profissional: 'https://pay.kiwify.com.br/kjzQDjz' },
+  US: { essencial: 'https://pay.kiwify.com/QP7cEJK', profissional: 'https://pay.kiwify.com/MMAZ3OS' }
 };
 export const linkPagar = (plano) => (CHECKOUT[REG.pais] || CHECKOUT.BR)[plano] || '';
 
@@ -296,4 +296,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612092142';
+export const VERSAO = '202612092149';
