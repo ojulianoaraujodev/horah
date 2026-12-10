@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612092200';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612092200';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612092209';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612092209';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -158,7 +158,7 @@ export const PLANOS = {
 export const DIAS_TESTE = 3;
 // links de pagamento da Kiwify (cole aqui o link do checkout de cada plano)
 export const CHECKOUT = {
-  BR: { essencial: 'https://pay.kiwify.com.br/CvoSCjI', profissional: 'https://pay.kiwify.com.br/kjzQDjz' },
+  BR: { essencial: 'https://pay.kiwify.com.br/CvoSCjI', profissional: 'https://pay.kiwify.com.br/ZUzuQ8N' },
   US: { essencial: 'https://pay.kiwify.com/QP7cEJK', profissional: 'https://pay.kiwify.com/MMAZ3OS' }
 };
 export const linkPagar = (plano) => (CHECKOUT[REG.pais] || CHECKOUT.BR)[plano] || '';
@@ -296,4 +296,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612092200';
+export const VERSAO = '202612092209';

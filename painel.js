@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, linkPagar, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
-} from './lib.js?v=202612092200';
-import { BARB_KEY } from './negocio.js?v=202612092200';
-import { abaRelatorios } from './relatorios.js?v=202612092200';
+} from './lib.js?v=202612092209';
+import { BARB_KEY } from './negocio.js?v=202612092209';
+import { abaRelatorios } from './relatorios.js?v=202612092209';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
