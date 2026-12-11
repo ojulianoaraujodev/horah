@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajuda · HoraH</title>
+<meta name="description" content="Perguntas frequentes sobre a HoraH: configuração, agenda, equipe, clientes, planos e pagamento.">
+<link rel="icon" href="/icon-app-32.png" type="image/png">
+<link rel="icon" href="/icon-app.svg" type="image/svg+xml">
+<link rel="stylesheet" href="horah.css?v=202612111630">
+<script>try{var t=localStorage.getItem('horah_tema')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+.doc{max-width:780px;margin:0 auto;padding:32px 22px 64px;line-height:1.65;color:var(--tx2)}
+.doc h1{color:var(--tx);font-size:32px;margin:24px 0 6px}
+.doc h2{color:var(--gold);font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;margin:36px 0 10px}
+.doc b{color:var(--tx)}
+.doc ol,.doc ul{padding-left:20px;margin:8px 0}
+.busca-ajuda{width:100%;margin:18px 0 6px}
+.faq{border:1px solid var(--line,rgba(244,239,230,.1));border-radius:14px;margin:8px 0;background:var(--card,rgba(255,255,255,.02));transition:border-color .2s}
+.faq[open]{border-color:rgba(201,164,92,.45)}
+.faq summary{cursor:pointer;list-style:none;padding:14px 44px 14px 16px;color:var(--tx);font-weight:600;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:22px;font-weight:400;transition:transform .25s}
+.faq[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.faq .r{padding:0 16px 14px}
+.vid{width:100%;max-width:360px;display:block;margin:12px auto 0;border-radius:22px;border:1px solid rgba(201,164,92,.3);background:#000}
+.nada{display:none;margin-top:16px}
+</style>
+</head>
+<body>
+<main class="doc" data-lang="pt">
+  <div class="row" style="justify-content:space-between"><a class="wordmark" href="./">Hora<span>H</span></a><a href="#" data-trocar="en" class="small">English</a></div>
+  <h1>Central de ajuda</h1>
+  <p>Respostas rápidas para configurar e usar a HoraH. Não achou o que precisava? Escreva para <b><a href="mailto:ojulianoaraujodev@gmail.com">ojulianoaraujodev@gmail.com</a></b>.</p>
+  <input class="inp busca-ajuda" type="search" placeholder="Buscar uma dúvida… (ex.: comissão, pausa, cancelar)" aria-label="Buscar na ajuda">
+  <p class="nada muted">Nenhuma pergunta encontrada. Tente outra palavra ou fale com a gente pelo e-mail acima.</p>
+
+  <section data-video hidden>
+    <h2>Primeiros passos em vídeo</h2>
+    <video class="vid" controls playsinline preload="metadata" poster="ajuda/primeiros-passos-pt.jpg"><source src="ajuda/primeiros-passos-pt.mp4" type="video/mp4"></video>
+  </section>
+
+  <h2>Começando</h2>
+  <details class="faq"><summary>Como deixo minha barbearia pronta para receber agendamentos?</summary><div class="r">
+    <p>São 5 passos, todos em <b>Personalização</b> e <b>Equipe</b>:</p>
+    <ol>
+      <li><b>Identidade:</b> nome, endereço, WhatsApp, Instagram, logo, capa e as cores da sua marca.</li>
+      <li><b>Serviços:</b> cadastre cada serviço com preço e duração. Dá para escolher prontos da lista.</li>
+      <li><b>Agenda e regras:</b> dias e horários de funcionamento, pausa de almoço e regras de agendamento.</li>
+      <li><b>Equipe:</b> convide os profissionais pelo e-mail deles.</li>
+      <li><b>Divulgue o link:</b> copie o link no menu lateral e coloque na bio do Instagram e no WhatsApp.</li>
+    </ol></div></details>
+  <details class="faq"><summary>Onde está o link para os meus clientes?</summary><div class="r"><p>No menu lateral do painel, em <b>Link dos clientes</b>. Use <b>Copiar</b> para colar na bio do Instagram, no status e no WhatsApp Business. O botão <b>Ver como cliente</b> mostra exatamente o que o cliente vê.</p></div></details>
+  <details class="faq"><summary>Como funciona o teste grátis?</summary><div class="r"><p>Toda conta nova tem 3 dias com tudo liberado, inclusive as funções do plano Profissional, sem cobrança. No fim do teste, o painel mostra o botão para ativar o plano. O que você cadastrou continua salvo.</p></div></details>
+  <details class="faq"><summary>Posso usar no celular?</summary><div class="r"><p>Sim. O painel funciona no navegador do celular. No Android, abra o painel no Chrome e use o menu ⋮ › <b>Instalar app</b> (ou Adicionar à tela inicial). No iPhone, toque em Compartilhar › <b>Adicionar à Tela de Início</b>. O HoraH fica com ícone próprio, como um aplicativo.</p></div></details>
+
+  <h2>Agenda e equipe</h2>
+  <details class="faq"><summary>Como remarco um horário?</summary><div class="r"><p>Na <b>Agenda</b>, arraste o horário para a nova hora ou para a coluna de outro profissional.</p></div></details>
+  <details class="faq"><summary>Como marco um horário pelo cliente (por telefone ou no balcão)?</summary><div class="r"><p>Na <b>Agenda</b>, toque em <b>+ Novo horário</b>. Escolha o cliente (ou cadastre na hora), o serviço, o profissional e o horário.</p></div></details>
+  <details class="faq"><summary>Como configuro a pausa do almoço, folgas e feriados?</summary><div class="r"><p>A pausa fica em <b>Personalização › Agenda e regras</b>. Folgas de um profissional, férias e feriados ficam em <b>Personalização › Folgas e bloqueios</b>. Na agenda também existe o botão <b>Bloquear período</b>.</p></div></details>
+  <details class="faq"><summary>O que cada papel da equipe pode fazer?</summary><div class="r">
+    <p>O <b>Dono</b> pode tudo, inclusive plano e permissões. Para <b>Administrador</b>, <b>Barbeiro</b> e <b>Recepção</b>, o dono liga ou desliga cada permissão em <b>Equipe e permissões</b>: ver a agenda de todos, criar e remarcar horários, clientes, serviços e preços, personalização, equipe, caixa, relatórios e WhatsApp.</p></div></details>
+  <details class="faq"><summary>O profissional convidado não aparece. O que faço?</summary><div class="r"><p>O convite fica como <b>convite pendente</b> até a pessoa entrar na HoraH com o mesmo e-mail que você digitou (pelo Google ou por e-mail). Confira se o e-mail está certo. Depois do primeiro login, ela aparece na equipe.</p></div></details>
+  <details class="faq"><summary>Como defino as regras de agendamento?</summary><div class="r"><p>Em <b>Personalização › Agenda e regras</b> você escolhe a antecedência mínima para agendar, até quando o cliente pode cancelar sozinho e outras regras. Elas valem para o link dos clientes.</p></div></details>
+
+  <h2>Clientes e fidelidade</h2>
+  <details class="faq"><summary>Como os clientes se cadastram?</summary><div class="r"><p>No primeiro agendamento pelo seu link, o cliente entra com o Google ou com o e-mail e informa nome e WhatsApp. Nas próximas vezes ele já entra direto, e o cadastro aparece na aba <b>Clientes</b>.</p></div></details>
+  <details class="faq"><summary>O cliente precisa baixar algum aplicativo?</summary><div class="r"><p>Não. Tudo funciona pelo navegador, a partir do seu link.</p></div></details>
+  <details class="faq"><summary>Como funciona o cartão fidelidade? <span class="pill pro-pill">Profissional</span></summary><div class="r"><p>Ative em <b>Personalização › Agenda e regras › Fidelidade e retorno</b> e escolha a meta (por exemplo, 10 cortes) e o prêmio. Cada atendimento marcado como <b>concluído</b> carimba o cartão. Quando o cliente completa, aparece o botão <b>🎁 Prêmio</b> na aba Clientes para você resgatar.</p></div></details>
+  <details class="faq"><summary>O que é a lista "Clientes para chamar"? <span class="pill pro-pill">Profissional</span></summary><div class="r"><p>Na agenda, a HoraH mostra quem está há muitos dias sem agendar (13 dias por padrão, ajustável em Agenda e regras). O botão <b>Chamar</b> abre o WhatsApp com uma mensagem pronta convidando o cliente a voltar.</p></div></details>
+  <details class="faq"><summary>A HoraH manda lembrete automático para o cliente?</summary><div class="r"><p>Ainda não há envio automático. Em cada horário da agenda existe o botão de <b>WhatsApp</b>, que abre a conversa com o cliente para você confirmar ou lembrar em um toque.</p></div></details>
+
+  <h2>Caixa e relatórios</h2>
+  <details class="faq"><summary>Como funcionam o caixa e as comissões?</summary><div class="r"><p>Ao <b>concluir</b> um atendimento, você informa a forma de pagamento e o valor entra no caixa. A comissão de cada profissional usa a porcentagem definida ao lado do nome dele, em <b>Equipe e permissões</b>. Saídas e retiradas são lançadas na aba <b>Caixa</b>, onde também aparece quanto falta pagar a cada um.</p></div></details>
+  <details class="faq"><summary>Como exporto os dados para planilha? <span class="pill pro-pill">Profissional</span></summary><div class="r"><p>Na aba <b>Relatórios</b>, escolha o período e use <b>Exportar agendamentos</b>, <b>Exportar clientes</b> ou <b>Exportar caixa</b>. O arquivo abre no Excel e no Google Planilhas.</p></div></details>
+
+  <h2>Planos e pagamento</h2>
+  <details class="faq"><summary>Qual a diferença entre os planos?</summary><div class="r"><p><b>Essencial (R$ 79,90/mês):</b> até 4 profissionais, com agenda, link de agendamento, equipe, clientes, caixa e comissões. <b>Profissional (R$ 99,90/mês):</b> 5 profissionais ou mais, e ainda clientes para chamar, cartão fidelidade e relatórios completos com exportação.</p></div></details>
+  <details class="faq"><summary>Como mudo de plano?</summary><div class="r"><p>Em <b>Personalização › Identidade</b>, no quadro do plano, toque no botão do outro plano e faça o pagamento. A mudança vale assim que o pagamento é confirmado.</p></div></details>
+  <details class="faq"><summary>Como cancelo? Tem multa?</summary><div class="r"><p>Não tem multa nem fidelidade. Cancele pela área do comprador da Kiwify (o link vem no e-mail da compra) ou fale com a gente. O acesso continua até o fim do mês já pago. Na primeira compra, você pode pedir reembolso integral em até 7 dias. Veja os <a href="termos.html">Termos de Uso</a>.</p></div></details>
+  <details class="faq"><summary>O que acontece se o pagamento atrasar?</summary><div class="r"><p>O painel avisa alguns dias antes do vencimento. Se vencer, o link dos clientes fica pausado para novos agendamentos até o pagamento. Nada é apagado: assim que o pagamento é confirmado, tudo volta a funcionar.</p></div></details>
+
+  <h2>Para clientes da barbearia</h2>
+  <details class="faq"><summary>Como cancelo ou remarco meu horário?</summary><div class="r"><p>Abra o link da barbearia e toque em <b>Meus horários</b>. Lá você cancela o horário, dentro do prazo que a barbearia permite, e pode marcar outro em seguida. Fora desse prazo, aparece o botão para falar com a barbearia pelo WhatsApp.</p></div></details>
+  <details class="faq"><summary>Meus dados ficam seguros?</summary><div class="r"><p>Sim. Seus dados só ficam visíveis para a barbearia em que você se cadastrou. Veja a <a href="politica.html">Política de Privacidade</a>.</p></div></details>
+
+  <p style="margin-top:40px"><a href="./">← Voltar para a HoraH</a></p>
+</main>
+
+<main class="doc" data-lang="en" hidden>
+  <div class="row" style="justify-content:space-between"><a class="wordmark" href="./">Hora<span>H</span></a><a href="#" data-trocar="pt" class="small">Português</a></div>
+  <h1>Help center</h1>
+  <p>Quick answers to set up and use HoraH. Can't find what you need? Email <b><a href="mailto:ojulianoaraujodev@gmail.com">ojulianoaraujodev@gmail.com</a></b>.</p>
+  <input class="inp busca-ajuda" type="search" placeholder="Search a question… (e.g. commission, break, cancel)" aria-label="Search help">
+  <p class="nada muted">No questions found. Try another word or email us at the address above.</p>
+
+  <section data-video hidden>
+    <h2>Getting started video</h2>
+    <video class="vid" controls playsinline preload="metadata" poster="ajuda/primeiros-passos-en.jpg"><source src="ajuda/primeiros-passos-en.mp4" type="video/mp4"></video>
+  </section>
+
+  <h2>Getting started</h2>
+  <details class="faq"><summary>How do I get my shop ready to take bookings?</summary><div class="r">
+    <p>Five steps, all under <b>Customization</b> and <b>Team</b>:</p>
+    <ol>
+      <li><b>Branding:</b> name, address, WhatsApp, Instagram, logo, cover photo and your brand colors.</li>
+      <li><b>Services:</b> add each service with its price and length. You can pick ready-made ones from the list.</li>
+      <li><b>Schedule and rules:</b> opening days and hours, lunch break and booking rules.</li>
+      <li><b>Team:</b> invite your professionals by email.</li>
+      <li><b>Share your link:</b> copy it from the side menu and put it in your Instagram bio and on WhatsApp.</li>
+    </ol></div></details>
+  <details class="faq"><summary>Where is my clients' booking link?</summary><div class="r"><p>In the dashboard's side menu, under <b>Client link</b>. Tap <b>Copy</b> to paste it into your Instagram bio, status and WhatsApp Business. <b>View as client</b> shows exactly what your clients see.</p></div></details>
+  <details class="faq"><summary>How does the free trial work?</summary><div class="r"><p>Every new account gets 3 days with everything unlocked, including Professional features, at no charge. When the trial ends, the dashboard shows a button to activate your plan. Everything you set up is kept.</p></div></details>
+  <details class="faq"><summary>Can I use it on my phone?</summary><div class="r"><p>Yes. The dashboard works in your phone's browser. On Android, open the dashboard in Chrome and use menu ⋮ › <b>Install app</b> (or Add to Home screen). On iPhone, tap Share › <b>Add to Home Screen</b>. HoraH gets its own icon, like an app.</p></div></details>
+
+  <h2>Schedule and team</h2>
+  <details class="faq"><summary>How do I reschedule an appointment?</summary><div class="r"><p>In <b>Schedule</b>, drag the appointment to the new time or to another professional's column.</p></div></details>
+  <details class="faq"><summary>How do I book for a client (by phone or at the front desk)?</summary><div class="r"><p>In <b>Schedule</b>, tap <b>+ New appointment</b>. Pick the client (or add one on the spot), the service, the professional and the time.</p></div></details>
+  <details class="faq"><summary>How do I set the lunch break, days off and holidays?</summary><div class="r"><p>The break is under <b>Customization › Schedule and rules</b>. A professional's days off, vacations and holidays are under <b>Customization › Time off and blocks</b>. The schedule also has a <b>Block time</b> button.</p></div></details>
+  <details class="faq"><summary>What can each team role do?</summary><div class="r">
+    <p>The <b>Owner</b> can do everything, including plan and permissions. For <b>Manager</b>, <b>Barber</b> and <b>Front desk</b>, the owner turns each permission on or off in <b>Team and permissions</b>: see everyone's schedule, book and reschedule, clients, services and prices, customization, team, cash register, reports and WhatsApp.</p></div></details>
+  <details class="faq"><summary>The professional I invited doesn't show up. What do I do?</summary><div class="r"><p>The invite stays <b>pending</b> until that person signs in to HoraH with the same email you typed (with Google or by email). Check the email address. After their first sign-in, they appear on the team.</p></div></details>
+  <details class="faq"><summary>How do I set booking rules?</summary><div class="r"><p>Under <b>Customization › Schedule and rules</b> you choose the minimum notice to book, how late clients can cancel on their own, and other rules. They apply to your booking link.</p></div></details>
+
+  <h2>Clients and loyalty</h2>
+  <details class="faq"><summary>How do clients sign up?</summary><div class="r"><p>On their first booking through your link, clients sign in with Google or email and enter their name and WhatsApp. Next time they go straight in, and they show up in the <b>Clients</b> tab.</p></div></details>
+  <details class="faq"><summary>Do clients need to download an app?</summary><div class="r"><p>No. Everything works in the browser, from your link.</p></div></details>
+  <details class="faq"><summary>How does the loyalty card work? <span class="pill pro-pill">Professional</span></summary><div class="r"><p>Turn it on under <b>Customization › Schedule and rules › Loyalty and return visits</b> and choose the goal (for example, 10 cuts) and the reward. Every appointment marked <b>completed</b> stamps the card. When a client completes it, a <b>🎁 Reward</b> button appears in the Clients tab so you can redeem it.</p></div></details>
+  <details class="faq"><summary>What is the "Clients to reach out to" list? <span class="pill pro-pill">Professional</span></summary><div class="r"><p>On the schedule, HoraH shows who hasn't booked in a while (13 days by default, adjustable in Schedule and rules). The <b>Reach out</b> button opens WhatsApp with a ready message inviting the client back.</p></div></details>
+  <details class="faq"><summary>Does HoraH send automatic reminders to clients?</summary><div class="r"><p>Not automatically yet. Every appointment on the schedule has a <b>WhatsApp</b> button that opens the chat with the client so you can confirm or remind them in one tap.</p></div></details>
+
+  <h2>Cash register and reports</h2>
+  <details class="faq"><summary>How do the cash register and commissions work?</summary><div class="r"><p>When you <b>complete</b> an appointment, you enter the payment method and the amount goes into the cash register. Each professional's commission uses the percentage set next to their name in <b>Team and permissions</b>. Expenses and withdrawals are entered in the <b>Cash register</b> tab, which also shows how much you owe each person.</p></div></details>
+  <details class="faq"><summary>How do I export data to a spreadsheet? <span class="pill pro-pill">Professional</span></summary><div class="r"><p>In the <b>Reports</b> tab, choose the period and use the export buttons for appointments, clients or cash register. The file opens in Excel and Google Sheets.</p></div></details>
+
+  <h2>Plans and payment</h2>
+  <details class="faq"><summary>What's the difference between the plans?</summary><div class="r"><p><b>Essential ($19.90 for 1 month):</b> up to 4 professionals, with schedule, booking link, team, clients, cash register and commissions. <b>Professional ($29.90 for 1 month):</b> 5 or more professionals, plus clients to reach out to, loyalty card and full reports with export.</p></div></details>
+  <details class="faq"><summary>Does it renew automatically?</summary><div class="r"><p>No. Outside Brazil, each payment is a one-time purchase that adds 1 month of access. The dashboard reminds you a few days before it ends, with a button to renew.</p></div></details>
+  <details class="faq"><summary>How do I change plans?</summary><div class="r"><p>Under <b>Customization › Branding</b>, in the plan box, tap the other plan's button and pay. The change applies as soon as the payment is confirmed.</p></div></details>
+  <details class="faq"><summary>Can I get a refund?</summary><div class="r"><p>Yes. On your first purchase, you can ask for a full refund within 7 days. See the <a href="termos.html?lang=en">Terms of Use</a>.</p></div></details>
+  <details class="faq"><summary>What happens when my access ends?</summary><div class="r"><p>Your booking link is paused for new bookings until you renew. Nothing is deleted: as soon as the payment is confirmed, everything works again.</p></div></details>
+
+  <h2>For the shop's clients</h2>
+  <details class="faq"><summary>How do I cancel or reschedule my appointment?</summary><div class="r"><p>Open the shop's link and tap <b>My appointments</b>. You can cancel there, within the time the shop allows, and then book a new time. After that, a button lets you message the shop on WhatsApp.</p></div></details>
+  <details class="faq"><summary>Is my data safe?</summary><div class="r"><p>Yes. Your data is only visible to the shop you signed up with. See the <a href="politica.html?lang=en">Privacy Policy</a>.</p></div></details>
+
+  <p style="margin-top:40px"><a href="./">← Back to HoraH</a></p>
+</main>
+<script>
+(function () {
+  var en; try { var s = localStorage.getItem('horah_lang'); en = s ? s === 'en' : !/^pt/i.test(navigator.language || ''); } catch (e) { en = false; }
+  if (/[?&]lang=en/.test(location.search)) en = true; if (/[?&]lang=pt/.test(location.search)) en = false;
+  function mostrar(l) {
+    document.querySelectorAll('main[data-lang]').forEach(function (m) { m.hidden = m.dataset.lang !== l; });
+    document.documentElement.lang = l === 'en' ? 'en' : 'pt-BR';
+    document.title = l === 'en' ? 'Help · HoraH' : 'Ajuda · HoraH';
+  }
+  mostrar(en ? 'en' : 'pt');
+  document.addEventListener('click', function (ev) { var t = ev.target.closest('[data-trocar]'); if (!t) return; ev.preventDefault(); mostrar(t.dataset.trocar); try { localStorage.setItem('horah_lang', t.dataset.trocar); } catch (e) {} });
+  // busca: mostra só as perguntas com a palavra digitada (sem acento, sem maiúscula)
+  var norm = function (s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+  document.querySelectorAll('.busca-ajuda').forEach(function (inp) {
+    var main = inp.closest('main');
+    inp.addEventListener('input', function () {
+      var q = norm(inp.value.trim()), vis = 0;
+      main.querySelectorAll('.faq').forEach(function (f) {
+        var ok = !q || norm(f.textContent).indexOf(q) >= 0; f.hidden = !ok; if (ok) vis++;
+        if (q && ok) f.open = true; if (!q) f.open = false;
+      });
+      main.querySelectorAll('h2').forEach(function (h) {
+        var n = h.nextElementSibling, tem = false;
+        while (n && n.classList && n.classList.contains('faq')) { if (!n.hidden) tem = true; n = n.nextElementSibling; }
+        if (!h.closest('[data-video]')) h.hidden = !!q && !tem;
+      });
+      main.querySelector('.nada').style.display = vis ? 'none' : 'block';
+      var vd = main.querySelector('[data-video]'); if (vd) vd.style.display = q ? 'none' : '';
+    });
+  });
+  // vídeo só aparece quando o arquivo existe
+  document.querySelectorAll('[data-video] video').forEach(function (v) {
+    v.addEventListener('loadedmetadata', function () { v.closest('[data-video]').hidden = false; });
+    v.load();
+  });
+})();
+</script>
+</body>
+</html>

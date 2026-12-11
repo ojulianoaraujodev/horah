@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, linkPagar, ehPro, LIMITE_ESSENCIAL, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
-} from './lib.js?v=202612111617';
-import { BARB_KEY } from './negocio.js?v=202612111617';
-import { abaRelatorios } from './relatorios.js?v=202612111617';
+} from './lib.js?v=202612111630';
+import { BARB_KEY } from './negocio.js?v=202612111630';
+import { abaRelatorios } from './relatorios.js?v=202612111630';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -120,6 +120,7 @@ function desenhar() {
         <button class="btn btn-sm btn-gold" data-a="vercliente" style="width:100%;margin-bottom:8px">Ver como cliente</button>
         <div class="row" style="gap:8px"><button class="btn btn-sm" data-a="copiar">Copiar</button><a class="btn btn-sm btn-ghost" href="#/b/${e(P.barb.slug)}" target="_blank" rel="noopener">Abrir</a></div>
       </div>
+      <a class="nav" href="ajuda.html" target="_blank" rel="noopener"><i></i>Ajuda</a>
       <div class="row" style="gap:8px;flex-wrap:nowrap">${botaoTema()}<button class="nav" data-a="sair" style="flex:1"><i style="background:transparent"></i>Sair</button></div>
     </nav>
     <main class="main">

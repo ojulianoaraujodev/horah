@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612111617';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612111630';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
@@ -17,7 +17,7 @@ const T = EN ? {
   pro: ['Alert for clients who stop booking', 'Loyalty card (e.g. 10 cuts = 1 free)', 'Full reports and spreadsheet export', '5 or more professionals'],
   passosH: 'How the trial works',
   passos: [['Create your shop', 'Pick a plan, a name and your link. Takes a few minutes.'], ['Add team and services', 'Invite your barbers, set permissions and upload photos.'], ['Share the link', 'Clients sign in with Google and book on their own.']],
-  rodape: 'HoraH · booking for barbershops and salons', pol: 'Privacy Policy', ter: 'Terms of Use', entrar: 'I have an account · Sign in'
+  rodape: 'HoraH · booking for barbershops and salons', pol: 'Privacy Policy', ter: 'Terms of Use', aj: 'Help', entrar: 'I have an account · Sign in'
 } : {
   eyebrow: 'Para barbearias e salões de beleza',
   h1: ['Seu cliente agenda.', 'Você <span class="g">corta.</span>'],
@@ -34,7 +34,7 @@ const T = EN ? {
   pro: ['Aviso de clientes que pararam de agendar', 'Cartão fidelidade (ex.: 10 cortes = 1 grátis)', 'Relatórios completos e exportação', '5 profissionais ou mais'],
   passosH: 'Como funciona o teste',
   passos: [['Crie a conta da barbearia', 'Escolha o plano, o nome e o seu link. Leva poucos minutos.'], ['Cadastre equipe e serviços', 'Convide os barbeiros, defina as permissões e envie suas fotos.'], ['Mande o link aos clientes', 'Eles entram com o Google e agendam sozinhos.']],
-  rodape: 'HoraH · agendamento para barbearias e salões', pol: 'Política de Privacidade', ter: 'Termos de Uso', entrar: 'Já sou cliente · Entrar'
+  rodape: 'HoraH · agendamento para barbearias e salões', pol: 'Política de Privacidade', ter: 'Termos de Uso', aj: 'Ajuda', entrar: 'Já sou cliente · Entrar'
 };
 const ck = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 const preco = (pais, id) => { const v = PRECOS[pais][id]; return pais === 'US' ? '$' + v.toFixed(2) : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); };
@@ -103,7 +103,7 @@ export function landing() {
         ${T.passos.map(([t, d], i) => `<div class="card tilt" style="padding:22px"><div style="font-family:var(--disp);font-size:28px;color:var(--gold)">${i + 1}</div><div style="margin-top:10px;font-size:16px;font-weight:600">${t}</div><div class="small muted" style="margin-top:6px;line-height:1.55">${d}</div></div>`).join('')}
       </div>
     </section>
-    <footer class="small muted" style="text-align:center">${T.rodape} · <a href="politica.html${EN ? '?lang=en' : ''}">${T.pol}</a> · <a href="termos.html${EN ? '?lang=en' : ''}">${T.ter}</a></footer>
+    <footer class="small muted" style="text-align:center">${T.rodape} · <a href="politica.html${EN ? '?lang=en' : ''}">${T.pol}</a> · <a href="termos.html${EN ? '?lang=en' : ''}">${T.ter}</a> · <a href="ajuda.html${EN ? '?lang=en' : ''}">${T.aj}</a></footer>
   </div>`);
   efeitos();
 }

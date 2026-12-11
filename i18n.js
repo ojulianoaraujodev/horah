@@ -451,6 +451,7 @@ const D = {
 "Planos": "Plans",
 "Política de Privacidade": "Privacy Policy",
 "Termos de Uso": "Terms of Use",
+"Ajuda": "Help",
 "Ao criar a conta, você concorda com os": "By creating your account, you agree to the",
 "e a": "and the",
 "Poste e secador": "Barber pole and dryer",
