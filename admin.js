@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612111604';
+import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612111617';
 
 const A = { lista: [], busca: '', filtro: 'todas' };
 const precoDe = (b) => (PRECOS[b.pais || 'BR'] || PRECOS.BR)[b.plano] || 0;

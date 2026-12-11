@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612111604';
+import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612111617';
 
 export const BARB_KEY = 'horah_barb';
 
@@ -129,6 +129,7 @@ export async function criar(planoInicial) {
           <div style="flex:1"><div style="font-weight:600">${p.nome} · <span data-preco="${id}">${money(p.preco)}</span>/mês</div><div class="small muted">${p.limite}</div></div></label>`).join('')}
       </fieldset>
       <button class="btn btn-gold btn-lg" type="submit">Criar e abrir o painel</button>
+      <p class="small muted" style="margin:0"><span>Ao criar a conta, você concorda com os</span> <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> <span>e a</span> <a href="politica.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
       <p class="small muted" style="margin:0">Entrando como ${e(u.email)} · <a href="#" data-a="sair">trocar conta</a></p>
     </form>
   </div></div></div>`);
