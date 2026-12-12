@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612120040';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612120040';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612120054';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612120054';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -305,4 +305,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612120040';
+export const VERSAO = '202612120054';

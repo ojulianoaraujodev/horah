@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612120040';
+import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612120054';
 
 const A = { lista: [], busca: '', filtro: 'todas' };
 const precoDe = (b) => (PRECOS[b.pais || 'BR'] || PRECOS.BR).mes || 0;

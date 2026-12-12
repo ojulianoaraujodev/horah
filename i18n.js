@@ -181,6 +181,19 @@ const D = {
 "Concluir atendimento": "Complete appointment",
 "Concluir e agendar": "Finish and book",
 "Concluir e registrar": "Complete and record",
+"Anotado": "On tab",
+"Anotado (a receber)": "On tab (to receive)",
+"Anotar (pagar depois)": "Put on tab (pay later)",
+"Anotados · a receber": "On tab · to receive",
+"Anotado · a receber": "On tab · to receive",
+"Recebi": "Received",
+"Receber pagamento": "Receive payment",
+"Registrar recebimento": "Record payment",
+"Lembrar pelo WhatsApp": "Remind on WhatsApp",
+"Valor a receber (R$)": "Amount to receive (R$)",
+"Valor a receber ($)": "Amount to receive ($)",
+"O atendimento fica concluído e o valor aparece no Caixa em \"Anotados · a receber\" até o cliente pagar.": "The appointment is marked completed and the amount shows in the Register under \"On tab · to receive\" until the client pays.",
+
 "Concluído": "Completed",
 "Concluído ·": "Completed ·",
 "Conectado": "Connected",
@@ -857,6 +870,11 @@ const plural = (n, um, varios) => (Number(n) === 1 ? um : varios);
 // frases com números e nomes no meio
 const DIAS_EN = { Domingo: 'Sunday', Segunda: 'Monday', 'Terça': 'Tuesday', Quarta: 'Wednesday', Quinta: 'Thursday', Sexta: 'Friday', 'Sábado': 'Saturday' };
 const P = [
+  [/^(\d+) atendimentos? pagos?$/, (m) => `${m[1]} paid appointment${m[1] === '1' ? '' : 's'}`],
+  [/^Anotado em (.+), recebido$/, (m) => `On tab since ${m[1]}, received`],
+  [/^Recebido · (.+) no (.+)\.$/, (m) => `Received · ${m[1]} via ${tr(m[2])}.`],
+  [/^Concluído · (.+) anotado para pagar depois\.$/, (m) => `Completed · ${m[1]} put on tab.`],
+  [/^(.+) · anotado em (.+)$/, (m) => `${tr(m[1])} · on tab since ${m[2]}`],
   [/^sem agendar há (\d+)\+ dias$/, (m) => `no booking in ${m[1]}+ days`],
   [/^Última visita há (\d+) dias$/, (m) => `Last visit ${m[1]} days ago`],
   [/^(\d+) atendimentos$/, (m) => `${m[1]} visits`],

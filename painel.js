@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
-  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
-} from './lib.js?v=202612120040';
-import { BARB_KEY } from './negocio.js?v=202612120040';
-import { abaRelatorios } from './relatorios.js?v=202612120040';
+  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais, tr
+} from './lib.js?v=202612120054';
+import { BARB_KEY } from './negocio.js?v=202612120054';
+import { abaRelatorios } from './relatorios.js?v=202612120054';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -436,9 +436,10 @@ function desenharClientes() {
 // =====================================================================
 // CAIXA
 // =====================================================================
-const FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro', credito: 'Crédito', debito: 'Débito', outro: 'Outro' };
+const FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro', credito: 'Crédito', debito: 'Débito', outro: 'Outro', anotar: 'Anotado' };
 // Pix só existe no Brasil: nos EUA a forma de pagamento não aparece para escolher
-const formasPais = () => Object.entries(FORMAS).filter(([k]) => !(k === 'pix' && REG.pais === 'US'));
+const formasPais = () => Object.entries(FORMAS).filter(([k]) => k !== 'anotar' && !(k === 'pix' && REG.pais === 'US'));
+const dataPg = (a) => new Date(a.pago_em || a.inicio);
 const CATS = {
   entrada: ['Venda de produto', 'Serviço avulso', 'Gorjeta', 'Outros'],
   saida: ['Aluguel', 'Produtos e materiais', 'Contas (luz, água, internet)', 'Comissão', 'Salários', 'Marketing', 'Impostos e taxas', 'Manutenção', 'Outros'],
@@ -457,29 +458,39 @@ function faixaCaixa() {
 
 async function abaCaixa() {
   const [de, ate] = faixaCaixa();
-  const [ag, lc] = await Promise.all([
-    sb.from('agendamentos').select('id,inicio,status,servico_nome,preco,valor_pago,forma_pagamento,pago_em,profissional_id,clientes(nome)')
+  const cols = 'id,inicio,status,servico_nome,preco,valor_pago,forma_pagamento,pago_em,profissional_id,clientes(nome,telefone)';
+  const [ag, rc, an, lc] = await Promise.all([
+    sb.from('agendamentos').select(cols)
       .eq('barbearia_id', P.barb.id).gte('inicio', de.toISOString()).lt('inicio', ate.toISOString()).in('status', ['marcado', 'concluido']),
+    // anotados de períodos anteriores que foram pagos neste período
+    sb.from('agendamentos').select(cols).eq('barbearia_id', P.barb.id).eq('status', 'concluido')
+      .gte('pago_em', de.toISOString()).lt('pago_em', ate.toISOString()).lt('inicio', de.toISOString()),
+    // tudo o que está anotado e ainda não foi pago, de qualquer data
+    sb.from('agendamentos').select(cols).eq('barbearia_id', P.barb.id).eq('status', 'concluido').eq('forma_pagamento', 'anotar').order('inicio', { ascending: true }),
     sb.from('lancamentos').select('*').eq('barbearia_id', P.barb.id).gte('data', de.toISOString()).lt('data', ate.toISOString()).order('data', { ascending: false })
   ]);
-  if (ag.error) throw ag.error; if (lc.error) throw lc.error;
-  CX.ags = ag.data || []; CX.lanc = lc.data || [];
+  for (const r of [ag, rc, an, lc]) if (r.error) throw r.error;
+  CX.ags = ag.data || []; CX.receb = rc.data || []; CX.anot = an.data || []; CX.lanc = lc.data || [];
   desenharCaixa();
 }
 
 function desenharCaixa() {
-  const [, , rotulo] = faixaCaixa();
+  const [de, ate, rotulo] = faixaCaixa();
   const valorAt = (a) => Number(a.valor_pago ?? a.preco ?? 0);
   const concl = CX.ags.filter((a) => a.status === 'concluido');
+  // entra no caixa quando o dinheiro entra: pelo dia do pagamento (anotados só depois de recebidos)
+  const pagos = [...concl, ...CX.receb].filter((a) => a.forma_pagamento !== 'anotar' && dataPg(a) >= de && dataPg(a) < ate);
+  const anotPer = concl.filter((a) => a.forma_pagamento === 'anotar');
+  const aReceber = CX.anot.reduce((s, a) => s + valorAt(a), 0);
   const marc = CX.ags.filter((a) => a.status === 'marcado');
   const soma = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
   const lE = CX.lanc.filter((l) => l.tipo === 'entrada'), lS = CX.lanc.filter((l) => l.tipo === 'saida'), lR = CX.lanc.filter((l) => l.tipo === 'retirada');
-  const entradas = soma(concl, valorAt) + soma(lE, (l) => Number(l.valor));
+  const entradas = soma(pagos, valorAt) + soma(lE, (l) => Number(l.valor));
   const saidas = soma(lS, (l) => Number(l.valor)), retiradas = soma(lR, (l) => Number(l.valor));
   const saldo = entradas - saidas - retiradas, previsto = soma(marc, (a) => Number(a.preco || 0));
   // por forma de pagamento
   const formas = {};
-  concl.forEach((a) => { const k = a.forma_pagamento || 'nao'; formas[k] = (formas[k] || 0) + valorAt(a); });
+  pagos.forEach((a) => { const k = a.forma_pagamento || 'nao'; formas[k] = (formas[k] || 0) + valorAt(a); });
   lE.forEach((l) => { const k = l.forma_pagamento || 'nao'; formas[k] = (formas[k] || 0) + Number(l.valor); });
   const fList = Object.entries(formas).sort((a, b) => b[1] - a[1]);
   const fMax = Math.max(1, ...fList.map((x) => x[1]));
@@ -492,7 +503,8 @@ function desenharCaixa() {
   });
   // movimentações
   const movs = [
-    ...concl.map((a) => ({ data: new Date(a.pago_em || a.inicio), tipo: 'entrada', titulo: a.servico_nome + (a.clientes?.nome ? ' · ' + a.clientes.nome : ''), sub: 'Atendimento', valor: valorAt(a), forma: a.forma_pagamento })),
+    ...pagos.map((a) => ({ data: dataPg(a), tipo: 'entrada', titulo: a.servico_nome + (a.clientes?.nome ? ' · ' + a.clientes.nome : ''), sub: new Date(a.inicio) < de ? `Anotado em ${dm(new Date(a.inicio))}, recebido` : 'Atendimento', valor: valorAt(a), forma: a.forma_pagamento })),
+    ...anotPer.map((a) => ({ data: new Date(a.inicio), tipo: 'anotado', titulo: a.servico_nome + (a.clientes?.nome ? ' · ' + a.clientes.nome : ''), sub: 'Anotado · a receber', valor: valorAt(a) })),
     ...CX.lanc.map((l) => ({ id: l.id, data: new Date(l.data), tipo: l.tipo, titulo: l.descricao || l.categoria, sub: TIPO_TXT[l.tipo] + ' · ' + l.categoria, valor: Number(l.valor), forma: l.forma_pagamento }))
   ].sort((a, b) => b.data - a.data);
   const kp = (l, v, cor, sub) => `<div class="kpi tilt"><div class="small muted">${l}</div><div class="v" data-contar style="color:${cor}">${money(v)}</div>${sub ? `<div class="small muted" style="margin-top:4px">${sub}</div>` : ''}</div>`;
@@ -513,11 +525,22 @@ function desenharCaixa() {
       </div>
     </div>
     <div class="kpis stagger">
-      ${kp('Entradas', entradas, 'var(--ok)', `${concl.length} atendimento${concl.length === 1 ? '' : 's'} concluído${concl.length === 1 ? '' : 's'}`)}
+      ${kp('Entradas', entradas, 'var(--ok)', `${pagos.length} atendimento${pagos.length === 1 ? '' : 's'} pago${pagos.length === 1 ? '' : 's'}`)}
       ${kp('Saídas', saidas, 'var(--err)', 'Despesas e comissões')}
       ${kp('Retiradas', retiradas, 'var(--tx2)', 'Saques do caixa')}
       ${kp('Saldo', saldo, saldo < 0 ? 'var(--err)' : 'var(--gold)', previsto > 0 ? `+ ${money(previsto)} a receber de agendados` : 'Entradas − saídas − retiradas')}
     </div>
+    ${CX.anot.length ? `<div class="card stack anotados" style="gap:4px">
+      <div class="row" style="justify-content:space-between;padding-bottom:6px"><div style="font-weight:600">Anotados · a receber <span class="small muted">(${CX.anot.length})</span></div><div class="gold" style="font-weight:600">${money(aReceber)}</div></div>
+      ${CX.anot.map((a) => { const tel = a.clientes?.telefone, nome = a.clientes?.nome || 'Cliente';
+        const msg = REG.pais === 'US' ? `Hi ${nome.split(' ')[0]}! It's ${P.barb.nome}. Just a reminder about the ${money(valorAt(a))} from your ${a.servico_nome} on ${dm(new Date(a.inicio))}. Thanks!` : `Olá, ${nome.split(' ')[0]}! Aqui é da ${P.barb.nome}. Passando para lembrar dos ${money(valorAt(a))} do ${a.servico_nome} de ${dm(new Date(a.inicio))}. Obrigado!`;
+        return `<div class="list-row" style="flex-wrap:wrap">
+        <div style="width:54px;text-align:center" class="small muted">${dm(new Date(a.inicio))}</div>
+        <div style="flex:1 1 160px;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(nome)}</div><div class="small muted">${e(a.servico_nome)}</div></div>
+        <div style="font-weight:600" class="gold">${money(valorAt(a))}</div>
+        <div class="row" style="gap:6px;flex-wrap:nowrap">${tel ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${e(waLink(tel, msg))}" aria-label="Lembrar pelo WhatsApp">${IC.wa || 'WhatsApp'}</a>` : ''}<button class="btn btn-sm btn-gold" data-receber="${a.id}">Recebi</button></div>
+      </div>`; }).join('')}
+    </div>` : ''}
     <div class="row" style="align-items:flex-start;gap:18px">
       <div class="card stack" style="flex:1 1 300px;min-width:0;gap:14px">
         <div style="font-weight:600">Entradas por forma de pagamento</div>
@@ -538,14 +561,14 @@ function desenharCaixa() {
       ${movs.length ? movs.map((x) => `<div class="list-row">
         <div style="width:54px;text-align:center" class="small muted">${dm(x.data)}<br>${hhmm(x.data)}</div>
         <div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(x.titulo)}</div><div class="small muted">${e(x.sub)}${x.forma ? ' · ' + FORMAS[x.forma] : ''}</div></div>
-        <div style="font-weight:600;color:${x.tipo === 'entrada' ? 'var(--ok)' : x.tipo === 'saida' ? 'var(--err)' : 'var(--tx2)'}">${x.tipo === 'entrada' ? '+' : '−'} ${money(x.valor)}</div>
+        <div style="font-weight:600;color:${x.tipo === 'entrada' ? 'var(--ok)' : x.tipo === 'saida' ? 'var(--err)' : 'var(--tx2)'}">${x.tipo === 'entrada' ? '+ ' : x.tipo === 'anotado' ? '' : '− '}${money(x.valor)}</div>
         ${x.id ? `<button class="btn btn-sm btn-ghost" data-del="${x.id}" aria-label="Excluir lançamento">✕</button>` : '<span style="width:44px"></span>'}
       </div>`).join('') : '<p class="muted small" style="margin:0">Nada neste período. Atendimentos concluídos e lançamentos aparecem aqui.</p>'}
     </div>
   </div>`;
   contar($('#tab'));
   $('#tab').onclick = async (ev) => {
-    const t = ev.target.closest('[data-per],[data-nav],[data-novo],[data-pagar],[data-del]'); if (!t) return;
+    const t = ev.target.closest('[data-per],[data-nav],[data-novo],[data-pagar],[data-del],[data-receber]'); if (!t) return;
     try {
       if (t.dataset.per) { CX.periodo = t.dataset.per; CX.ref = startOfDay(new Date()); await abaCaixa(); }
       if (t.dataset.nav) {
@@ -554,6 +577,7 @@ function desenharCaixa() {
         await abaCaixa();
       }
       if (t.dataset.novo) novoLancamento(t.dataset.novo);
+      if (t.dataset.receber) abrirPagamento(CX.anot.find((x) => x.id === t.dataset.receber), true);
       if (t.dataset.pagar) {
         const m = P.membros.find((x) => x.id === t.dataset.pagar), v = Number(t.dataset.valor);
         if (!confirm(`Registrar o pagamento de ${money(v)} de comissão para ${m.nome}?`)) return;
@@ -604,26 +628,35 @@ function novoLancamento(tipo) {
   });
 }
 
-function abrirPagamento(a) {
+// receber = true: cliente pagando um atendimento que foi anotado
+function abrirPagamento(a, receber = false) {
+  if (!a) return;
   const dlg = document.createElement('dialog');
+  const opcoes = [...formasPais(), ...(receber ? [] : [['anotar', 'Anotar (pagar depois)']])];
   dlg.innerHTML = `<form method="dialog" class="stack" style="gap:14px">
-    <h2 style="font-size:20px">Concluir atendimento</h2>
-    <p class="small muted" style="margin:0">${e(a.servico_nome)} · ${e(a.clientes?.nome || 'Cliente')}</p>
-    <div class="field"><label for="pv">Valor recebido (${SIM()})</label><input class="inp" id="pv" type="number" min="0" step="0.01" required value="${Number(a.preco || 0)}" inputmode="decimal"></div>
+    <h2 style="font-size:20px">${receber ? 'Receber pagamento' : 'Concluir atendimento'}</h2>
+    <p class="small muted" style="margin:0">${e(a.servico_nome)} · ${e(a.clientes?.nome || 'Cliente')}${receber ? ` · anotado em ${dm(new Date(a.inicio))}` : ''}</p>
+    <div class="field"><label for="pv" id="pvL">Valor recebido (${SIM()})</label><input class="inp" id="pv" type="number" min="0" step="0.01" required value="${Number(a.valor_pago ?? a.preco ?? 0)}" inputmode="decimal"></div>
     <div class="field"><span class="small" style="color:var(--tx2)">Forma de pagamento</span>
-      <div class="row" style="gap:8px">${formasPais().map(([k, v], i) => `<label class="btn btn-sm" style="cursor:pointer"><input type="radio" name="pf" value="${k}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--gold)">${v}</label>`).join('')}</div></div>
-    <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-gold" value="ok">Concluir e registrar</button></div>
+      <div class="row" style="gap:8px">${opcoes.map(([k, v], i) => `<label class="btn btn-sm" style="cursor:pointer"><input type="radio" name="pf" value="${k}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--gold)">${v}</label>`).join('')}</div>
+      <div class="small muted" id="pfNota" hidden>O atendimento fica concluído e o valor aparece no Caixa em "Anotados · a receber" até o cliente pagar.</div></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-gold" value="ok" id="pvOk">${receber ? 'Registrar recebimento' : 'Concluir e registrar'}</button></div>
   </form>`;
   document.body.appendChild(dlg); dlg.showModal();
+  dlg.querySelectorAll('input[name=pf]').forEach((r) => (r.onchange = () => {
+    const an = dlg.querySelector('input[name=pf]:checked')?.value === 'anotar';
+    $('#pfNota', dlg).hidden = !an; $('#pvL', dlg).textContent = tr(an ? `Valor a receber (${SIM()})` : `Valor recebido (${SIM()})`);
+  }));
   dlg.addEventListener('close', async () => {
-    const ok = dlg.returnValue === 'ok', valor = Number($('#pv', dlg).value), forma = dlg.querySelector('input[name=pf]:checked')?.value;
+    const ok = dlg.returnValue === 'ok', valor = Math.max(0, Number($('#pv', dlg).value) || 0), forma = dlg.querySelector('input[name=pf]:checked')?.value;
     dlg.remove();
     if (!ok) return;
     try {
-      const { error } = await sb.from('agendamentos').update({ status: 'concluido', valor_pago: Math.max(0, valor || 0), forma_pagamento: forma, pago_em: new Date().toISOString() }).eq('id', a.id);
+      const anotar = forma === 'anotar';
+      const { error } = await sb.from('agendamentos').update({ status: 'concluido', valor_pago: valor, forma_pagamento: forma, pago_em: anotar ? null : new Date().toISOString() }).eq('id', a.id);
       if (error) throw error;
-      toast(`Concluído · ${money(valor)} no ${FORMAS[forma]}.`);
-      await abaAgenda();
+      toast(receber ? `Recebido · ${money(valor)} no ${FORMAS[forma]}.` : anotar ? `Concluído · ${money(valor)} anotado para pagar depois.` : `Concluído · ${money(valor)} no ${FORMAS[forma]}.`);
+      if (receber) await abaCaixa(); else await abaAgenda();
     } catch (err) { erro(err); }
   });
 }

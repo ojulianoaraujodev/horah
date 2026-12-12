@@ -1,16 +1,16 @@
-import { sb, destinoPendente, loading, mount, e, iniciarTema } from './lib.js?v=202612120040';
-import { iniciarIdioma } from './i18n.js?v=202612120040';
+import { sb, destinoPendente, loading, mount, e, iniciarTema } from './lib.js?v=202612120054';
+import { iniciarIdioma } from './i18n.js?v=202612120054';
 iniciarTema();
 iniciarIdioma();
 
 const rotas = [
-  [/^#?\/?$/, () => import('./landing.js?v=202612120040').then((m) => m.landing())],
-  [/^#\/planos$/, () => import('./landing.js?v=202612120040').then((m) => m.landing())],
-  [/^#\/entrar$/, () => import('./negocio.js?v=202612120040').then((m) => m.entrar())],
-  [/^#\/criar(?:\?plano=(\w+))?$/, (p) => import('./negocio.js?v=202612120040').then((m) => m.criar(p[1]))],
-  [/^#\/painel$/, () => import('./painel.js?v=202612120040').then((m) => m.painel())],
-  [/^#\/admin$/, () => import('./admin.js?v=202612120040').then((m) => m.admin())],
-  [/^#\/b\/([a-z0-9-]+)(\?ver=1)?$/, (p) => import('./cliente.js?v=202612120040').then((m) => m.cliente(p[1], !!p[2]))]
+  [/^#?\/?$/, () => import('./landing.js?v=202612120054').then((m) => m.landing())],
+  [/^#\/planos$/, () => import('./landing.js?v=202612120054').then((m) => m.landing())],
+  [/^#\/entrar$/, () => import('./negocio.js?v=202612120054').then((m) => m.entrar())],
+  [/^#\/criar(?:\?plano=(\w+))?$/, (p) => import('./negocio.js?v=202612120054').then((m) => m.criar(p[1]))],
+  [/^#\/painel$/, () => import('./painel.js?v=202612120054').then((m) => m.painel())],
+  [/^#\/admin$/, () => import('./admin.js?v=202612120054').then((m) => m.admin())],
+  [/^#\/b\/([a-z0-9-]+)(\?ver=1)?$/, (p) => import('./cliente.js?v=202612120054').then((m) => m.cliente(p[1], !!p[2]))]
 ];
 
 // Favicon: dourado na página de vendas, preto com anel no sistema (painel, login, agendamento do cliente)
