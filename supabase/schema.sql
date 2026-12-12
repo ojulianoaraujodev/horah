@@ -246,7 +246,7 @@ create policy ag_equipe_editar on public.agendamentos for update
 -- Funções chamadas pelo app
 -- =====================================================================
 
--- Dono cria a barbearia (começa com 3 dias de teste)
+-- Dono cria a barbearia (começa com 7 dias de teste)
 create or replace function public.criar_barbearia(p_nome text, p_slug text, p_plano text default 'essencial')
 returns uuid language plpgsql security definer set search_path = public as $$
 declare b uuid; u record;
@@ -1095,3 +1095,247 @@ exception when others then
 end $$;
 revoke all on function public.kiwify_receber(jsonb, boolean) from public, anon, authenticated;
 grant execute on function public.kiwify_receber(jsonb, boolean) to service_role;
+-- =====================================================================
+-- HoraH — administração: país na lista e "adicionar dias" livre
+-- Pode rodar mais de uma vez.
+-- =====================================================================
+drop function if exists public.admin_listar();
+create or replace function public.admin_listar()
+returns table (id uuid, slug text, nome text, plano text, teste_ate timestamptz, assinatura_ativa boolean,
+               pago_ate timestamptz, obs_admin text, criado_em timestamptz, dono_email text, dono_nome text,
+               profissionais bigint, clientes bigint, agendamentos_30d bigint, liberada boolean, pais text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.eh_admin_horah() then raise exception 'Acesso restrito à administração da HoraH'; end if;
+  return query
+    select b.id, b.slug, b.nome, b.plano, b.teste_ate, b.assinatura_ativa, b.pago_ate, b.obs_admin, b.criado_em,
+           d.email, d.nome,
+           (select count(*) from membros m where m.barbearia_id = b.id and m.atende and m.ativo),
+           (select count(*) from clientes c where c.barbearia_id = b.id),
+           (select count(*) from agendamentos a where a.barbearia_id = b.id and a.criado_em > now() - interval '30 days'),
+           public.barbearia_liberada(b), b.pais
+    from barbearias b
+    left join lateral (select m2.email, m2.nome from membros m2 where m2.barbearia_id = b.id and m2.papel = 'dono' order by m2.criado_em limit 1) d on true
+    order by b.criado_em desc;
+end $$;
+
+create or replace function public.admin_definir(p_id uuid, p_acao text, p_plano text default null, p_obs text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not public.eh_admin_horah() then raise exception 'Acesso restrito à administração da HoraH'; end if;
+  if p_acao in ('dias', 'teste_dias') then
+    n := nullif(trim(coalesce(p_obs, '')), '')::int;
+    if n is null or n = 0 or abs(n) > 3650 then raise exception 'Informe um número de dias entre -3650 e 3650'; end if;
+  end if;
+  if p_acao = 'mes' then
+    update barbearias set assinatura_ativa = true,
+      pago_ate = greatest(coalesce(pago_ate, now()), now()) + interval '1 month' where id = p_id;
+  elsif p_acao = 'dias' then
+    -- soma (ou tira) dias de acesso pago a partir do que ainda resta
+    update barbearias set assinatura_ativa = true,
+      pago_ate = greatest(coalesce(pago_ate, now()), now()) + make_interval(days => n) where id = p_id;
+  elsif p_acao = 'teste_dias' then
+    update barbearias set teste_ate = greatest(teste_ate, now()) + make_interval(days => n) where id = p_id;
+  elsif p_acao = 'sem_prazo' then
+    update barbearias set assinatura_ativa = true, pago_ate = null where id = p_id;
+  elsif p_acao = 'teste7' then
+    update barbearias set teste_ate = greatest(teste_ate, now()) + interval '7 days' where id = p_id;
+  elsif p_acao = 'pausar' then
+    update barbearias set assinatura_ativa = false, pago_ate = null, teste_ate = least(teste_ate, now()) where id = p_id;
+  elsif p_acao = 'plano' then
+    update barbearias set plano = p_plano where id = p_id;
+  elsif p_acao = 'obs' then
+    update barbearias set obs_admin = nullif(trim(p_obs), '') where id = p_id;
+  else
+    raise exception 'Ação desconhecida';
+  end if;
+end $$;
+grant execute on function public.admin_listar(), public.admin_definir(uuid, text, text, text) to authenticated;
+-- =====================================================================
+-- HoraH — planos: Essencial até 4 profissionais, Profissional 5+;
+-- funções exclusivas do Profissional (cartão fidelidade) e troca de plano
+-- só pelo pagamento depois que a assinatura está ativa.
+-- Pode rodar mais de uma vez.
+-- =====================================================================
+
+-- Profissional pago, ou qualquer plano durante o teste grátis (o teste mostra tudo)
+create or replace function public.barbearia_pro(b public.barbearias)
+returns boolean language sql stable as $$
+  select b.plano = 'profissional' or (not coalesce(b.assinatura_ativa, false) and b.teste_ate > now());
+$$;
+
+-- Essencial: até 4 profissionais atendendo
+create or replace function public.checar_limite_plano()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare lim int; n int;
+begin
+  if new.atende and new.ativo then
+    select case plano when 'profissional' then null else 4 end into lim from barbearias where id = new.barbearia_id;
+    if lim is null then return new; end if;
+    select count(*) into n from membros
+      where barbearia_id = new.barbearia_id and atende and ativo and id <> new.id;
+    if n >= lim then
+      raise exception 'Seu plano permite até % profissionais. Mude para o plano Profissional para adicionar mais.', lim;
+    end if;
+  end if;
+  return new;
+end $$;
+
+-- Depois de pagar, o plano só muda pelo pagamento (Kiwify) ou pela administração
+create or replace function public.proteger_barbearia()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or public.eh_admin_horah() or current_setting('horah.sistema', true) = 'on' then return new; end if;
+  if (new.permissoes is distinct from old.permissoes) and coalesce(public.meu_papel(old.id), '') <> 'dono' then
+    raise exception 'Só o Dono pode alterar permissões';
+  end if;
+  if (new.plano is distinct from old.plano or new.slug is distinct from old.slug)
+     and coalesce(public.meu_papel(old.id), '') <> 'dono' then
+    raise exception 'Só o Dono pode alterar plano e link';
+  end if;
+  if new.plano is distinct from old.plano and coalesce(old.assinatura_ativa, false) then
+    raise exception 'Para mudar de plano, faça o pagamento do novo plano.';
+  end if;
+  if new.teste_ate is distinct from old.teste_ate or new.assinatura_ativa is distinct from old.assinatura_ativa
+     or new.pago_ate is distinct from old.pago_ate or new.obs_admin is distinct from old.obs_admin then
+    raise exception 'Teste e assinatura são controlados pela HoraH';
+  end if;
+  return new;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Cartão fidelidade: a cada N atendimentos concluídos, um prêmio
+-- Regras em barbearias.regras: fid_ativo (bool), fid_meta (int, padrão 10), fid_premio (texto)
+-- ---------------------------------------------------------------------
+create table if not exists public.fidelidade_resgates (
+  id            uuid primary key default gen_random_uuid(),
+  barbearia_id  uuid not null references public.barbearias(id) on delete cascade,
+  cliente_id    uuid not null references public.clientes(id) on delete cascade,
+  criado_em     timestamptz not null default now(),
+  criado_por    uuid default auth.uid()
+);
+create index if not exists fid_res_idx on public.fidelidade_resgates (barbearia_id, cliente_id, criado_em desc);
+alter table public.fidelidade_resgates enable row level security;   -- sem políticas: acesso só pelas funções abaixo
+
+-- atendimentos concluídos desde o último prêmio
+create or replace function public.fid_cortes(p_barb uuid, p_cliente uuid)
+returns int language sql stable security definer set search_path = public as $$
+  select count(*)::int from agendamentos a
+  where a.barbearia_id = p_barb and a.cliente_id = p_cliente and a.status = 'concluido'
+    and a.inicio > coalesce((select max(r.criado_em) from fidelidade_resgates r where r.barbearia_id = p_barb and r.cliente_id = p_cliente), '-infinity'::timestamptz);
+$$;
+revoke all on function public.fid_cortes(uuid, uuid) from public, anon, authenticated;
+
+-- para a equipe: contagem de todos os clientes
+create or replace function public.fidelidade_painel(p_barb uuid)
+returns table (cliente_id uuid, cortes int, resgates int)
+language plpgsql stable security definer set search_path = public as $$
+declare b public.barbearias;
+begin
+  select * into b from barbearias where id = p_barb;
+  if b.id is null or not public.eh_membro(p_barb) or not public.barbearia_pro(b) then return; end if;
+  return query
+    select c.id, public.fid_cortes(p_barb, c.id),
+           (select count(*)::int from fidelidade_resgates r where r.barbearia_id = p_barb and r.cliente_id = c.id)
+    from clientes c where c.barbearia_id = p_barb;
+end $$;
+
+-- para a equipe: entregar o prêmio (zera o cartão)
+create or replace function public.fidelidade_resgatar(p_barb uuid, p_cliente uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare b public.barbearias; meta int;
+begin
+  select * into b from barbearias where id = p_barb;
+  if b.id is null or not public.eh_membro(p_barb) then raise exception 'Sem acesso'; end if;
+  if not public.barbearia_pro(b) then raise exception 'O cartão fidelidade é do plano Profissional.'; end if;
+  if not exists (select 1 from clientes where id = p_cliente and barbearia_id = p_barb) then raise exception 'Cliente não encontrado'; end if;
+  meta := greatest(coalesce((b.regras ->> 'fid_meta')::int, 10), 1);
+  if public.fid_cortes(p_barb, p_cliente) < meta then raise exception 'Este cliente ainda não completou o cartão.'; end if;
+  insert into fidelidade_resgates (barbearia_id, cliente_id) values (p_barb, p_cliente);
+end $$;
+
+-- para o cliente logado: o próprio cartão
+create or replace function public.fidelidade_minha(p_barb uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare b public.barbearias; c uuid;
+begin
+  select * into b from barbearias where id = p_barb;
+  if b.id is null or not public.barbearia_pro(b) or not coalesce((b.regras ->> 'fid_ativo')::boolean, false) then return null; end if;
+  select id into c from clientes where barbearia_id = p_barb and user_id = auth.uid();
+  return jsonb_build_object('meta', greatest(coalesce((b.regras ->> 'fid_meta')::int, 10), 1),
+                            'premio', coalesce(nullif(b.regras ->> 'fid_premio', ''), '1 corte grátis'),
+                            'cortes', case when c is null then 0 else public.fid_cortes(p_barb, c) end);
+end $$;
+
+grant execute on function public.fidelidade_painel(uuid), public.fidelidade_resgatar(uuid, uuid), public.fidelidade_minha(uuid) to authenticated;
+
+-- HoraH — teste grátis passa de 3 para 7 dias
+-- 1) contas novas começam com 7 dias
+alter table public.barbearias alter column teste_ate set default (now() + interval '7 days');
+-- 2) quem está em teste agora (sem assinatura) também ganha os 7 dias, contados da criação da conta
+update public.barbearias
+   set teste_ate = criado_em + interval '7 days'
+ where not coalesce(assinatura_ativa, false)
+   and teste_ate > now()
+   and teste_ate < criado_em + interval '7 days';
+
+
+-- 3) pagamento único (EUA) feito durante o teste não perde os dias de teste que sobravam
+create or replace function public.kiwify_aplicar(p_id bigint)
+returns text language plpgsql security definer set search_path = public as $$
+declare ev public.kiwify_eventos; b uuid; res text; validade timestamptz;
+begin
+  select * into ev from kiwify_eventos where id = p_id;
+  if ev.id is null then return 'evento não encontrado'; end if;
+  if not ev.valido then
+    update kiwify_eventos set resultado = 'ignorado: assinatura do aviso inválida' where id = p_id;
+    return 'ignorado';
+  end if;
+  if coalesce(ev.evento, '') not in ('order_approved', 'subscription_renewed', 'order_refunded', 'chargeback', 'subscription_canceled', 'subscription_late')
+     and coalesce(ev.status, '') not in ('paid', 'refunded', 'chargedback') then
+    update kiwify_eventos set resultado = 'sem ação para este evento' where id = p_id;
+    return 'sem ação';
+  end if;
+  select m.barbearia_id into b from membros m join barbearias x on x.id = m.barbearia_id
+    where m.papel = 'dono' and lower(m.email) = lower(ev.email)
+    order by x.criado_em desc limit 1;
+  if b is null then
+    update kiwify_eventos set resultado = 'aguardando: comprador ainda não criou a barbearia' where id = p_id;
+    return 'aguardando';
+  end if;
+
+  perform set_config('horah.sistema', 'on', true);   -- libera a trava de assinatura só nesta operação
+  if ev.evento in ('order_approved', 'subscription_renewed') or ev.status = 'paid' then
+    -- o mesmo pedido não libera duas vezes (a Kiwify pode reenviar o aviso)
+    if ev.pedido_id is not null and exists (select 1 from kiwify_eventos k where k.pedido_id = ev.pedido_id and k.id <> ev.id and k.resultado like 'liberada%') then
+      update kiwify_eventos set resultado = 'ignorado: pedido já aplicado' where id = p_id;
+      return 'ignorado';
+    end if;
+    if ev.proximo_pagamento is not null then
+      -- assinatura: vale até a próxima cobrança + 3 dias de folga
+      validade := ev.proximo_pagamento + interval '3 days';
+    else
+      -- pagamento único (1 mês): soma 1 mês ao que ainda resta, para quem renova antes de vencer
+      -- pagamento único: soma 1 mês ao que ainda resta (do plano pago ou do teste grátis)
+      select greatest(coalesce(x.pago_ate, now()), coalesce(x.teste_ate, now()), now()) + interval '1 month' into validade from barbearias x where x.id = b;
+    end if;
+    update barbearias set assinatura_ativa = true,
+      plano = coalesce(ev.plano, plano),
+      pago_ate = greatest(coalesce(pago_ate, now()), validade)
+      where id = b;
+    res := 'liberada até ' || to_char(validade at time zone 'America/Sao_Paulo', 'DD/MM/YYYY');
+  elsif ev.evento in ('order_refunded', 'chargeback') or ev.status in ('refunded', 'chargedback') then
+    update barbearias set assinatura_ativa = false, pago_ate = now() where id = b;
+    res := 'pausada (reembolso ou chargeback)';
+  elsif ev.evento = 'subscription_canceled' then
+    res := 'cancelada: continua liberada até o fim do período já pago';
+  elsif ev.evento = 'subscription_late' then
+    res := 'atrasada: pausa sozinha quando vencer o período pago';
+  else
+    res := 'sem ação para este evento';
+  end if;
+  perform set_config('horah.sistema', 'off', true);
+  update kiwify_eventos set barbearia_id = b, resultado = res where id = p_id;
+  return res;
+end $$;

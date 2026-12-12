@@ -1,15 +1,15 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612111954';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612112302';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
   eyebrow: 'For barbershops and beauty salons',
   h1: ['Your clients book.', 'You <span class="g">cut.</span>'],
-  lead: `Your own booking link, a schedule for the whole team, cash register and reports. For barbershops and salons in Brazil and the US. Try everything free for ${DIAS_TESTE} days.`,
+  lead: `Your own booking link, a schedule for the whole team, cash register and reports. One price for your whole team, with no per-barber fees. Try everything free for ${DIAS_TESTE} days.`,
   cta: `Start ${DIAS_TESTE}-day free trial`, como: 'How it works',
   f1: ['Appointment confirmed', 'Lucas · Haircut + Beard · 10:00'], f2: ['New client', 'booked through your link'], f3: ['Today\'s revenue', '$1,290'],
   featH: ['Run the whole shop', '<span class="g">from one screen.</span>'],
   feats: [['◷', 'Schedule', 'One column per professional. Drag to reschedule.'], ['⚇', 'Team', 'Owner, manager, barber and front desk, each with their own permissions.'], ['$', 'Register', 'Income by payment method and commissions calculated for you.'], ['✦', 'Your brand', 'Your colors, gallery and welcome animation on your booking link.']],
-  planH: ['Plans with', '<span class="g">everything you need.</span>'], br: '🇧🇷 Brazil', us: '🇺🇸 USA',
+  planH: ['Plans with', '<span class="g">everything you need.</span>'], planSub: 'One price for your whole team. No per-barber fees, no contract.', br: '🇧🇷 Brazil', us: '🇺🇸 USA',
   essencial: 'Essential', profissional: 'Professional', mes: 'per month', depois: `after ${DIAS_TESTE} free days`,
   lim: { essencial: 'Up to 4 professionals', profissional: '5 or more professionals' },
   tudo: 'Everything in Essential, plus:', testar: `Try free for ${DIAS_TESTE} days`, popular: 'Most complete',
@@ -26,7 +26,7 @@ const T = EN ? {
   f1: ['Horário confirmado', 'Lucas · Corte + Barba · 10:00'], f2: ['Novo cliente', 'agendou pelo seu link'], f3: ['Faturamento de hoje', 'R$ 1.290'],
   featH: ['Toda a barbearia', '<span class="g">numa tela só.</span>'],
   feats: [['◷', 'Agenda', 'Uma coluna por profissional. Arraste para remarcar.'], ['⚇', 'Equipe', 'Dono, administrador, barbeiro e recepção, cada um com sua permissão.'], ['$', 'Caixa', 'Entradas por forma de pagamento e comissões calculadas.'], ['✦', 'Sua marca', 'Suas cores, galeria e animação de boas-vindas no seu link.']],
-  planH: ['Planos com', '<span class="g">tudo o que você precisa.</span>'], br: '🇧🇷 Brasil', us: '🇺🇸 EUA',
+  planH: ['Planos com', '<span class="g">tudo o que você precisa.</span>'], planSub: 'Um preço para a equipe toda. Sem cobrança por barbeiro e sem contrato.', br: '🇧🇷 Brasil', us: '🇺🇸 EUA',
   essencial: 'Essencial', profissional: 'Profissional', mes: 'por mês', depois: `depois de ${DIAS_TESTE} dias grátis`,
   lim: { essencial: 'Até 4 profissionais', profissional: '5 ou mais profissionais' },
   tudo: 'Tudo do Essencial, mais:', testar: `Testar ${DIAS_TESTE} dias grátis`, popular: 'Mais completo',
@@ -91,6 +91,7 @@ export function landing() {
 
     <section class="stack" style="gap:18px" aria-label="${EN ? 'Plans' : 'Planos'}">
       <h2 class="lp-h2">${T.planH.join(' ')}</h2>
+      <p class="lead" style="margin:-6px 0 0">${T.planSub}</p>
       <div class="lp-sw" id="lpSw" role="group"><button data-p="BR" class="${EN ? '' : 'on'}">${T.br}</button><button data-p="US" class="${EN ? 'on' : ''}">${T.us}</button></div>
       <div class="lp-plans">
         ${['essencial', 'profissional'].map((id) => `<div class="lp-flip ${EN ? 'us' : ''} ${id === 'profissional' ? 'dest' : ''}">${id === 'profissional' ? `<span class="lp-pop">${T.popular}</span>` : ''}<div class="lp-in">${cartaoPlano(id, 'BR')}${cartaoPlano(id, 'US')}</div></div>`).join('')}
