@@ -259,7 +259,7 @@ const D = {
 "Envie uma foto do espaço": "Upload a photo of your place",
 "Equipe": "Team",
 "Equipe e permissões": "Team and permissions",
-"Escolha o plano, o nome e o seu link. Leva poucos minutos.": "Choose the plan, name and your link. It takes a few minutes.",
+"Escolha o nome e o seu link. Leva poucos minutos.": "Pick a name and your link. Takes a few minutes.",
 "Escolha o profissional": "Choose the professional",
 "Escolha o serviço": "Choose the service",
 "Escolha um período de até 2 anos.": "Choose a period of up to 2 years.",

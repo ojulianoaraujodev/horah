@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
-} from './lib.js?v=202612120008';
-import { BARB_KEY } from './negocio.js?v=202612120008';
-import { abaRelatorios } from './relatorios.js?v=202612120008';
+} from './lib.js?v=202612120040';
+import { BARB_KEY } from './negocio.js?v=202612120040';
+import { abaRelatorios } from './relatorios.js?v=202612120040';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -103,6 +103,7 @@ function avisoPlano() {
 
 function desenhar() {
   definirPais(P.barb.pais);
+  const navX = document.querySelector('.dash .side')?.scrollLeft || 0;
   const titulos = {
     agenda: ['Agenda', can('agenda_todos') ? 'Arraste um horário para remarcar' : 'Você está vendo só a sua agenda'],
     clientes: ['Clientes', 'Quem vem e quem faz aniversário este mês'],
@@ -130,8 +131,11 @@ function desenhar() {
       <div id="tab"><div class="loading" style="min-height:200px"><div class="spin"></div></div></div>
     </main>
   </div>`);
+  const side = $('.dash .side');
+  if (side) { side.scrollLeft = navX; const on = side.querySelector('.nav.on'); if (on && (on.offsetLeft < side.scrollLeft || on.offsetLeft + on.offsetWidth > side.scrollLeft + side.clientWidth)) side.scrollTo({ left: on.offsetLeft - 12, behavior: 'smooth' }); }
+  animarTab();
   app().onclick = async (ev) => {
-    const t = ev.target.closest('[data-tab]'); if (t) { P.tab = t.dataset.tab; P.sel = null; desenhar(); return; }
+    const t = ev.target.closest('[data-tab]'); if (t) { if (t.dataset.tab === P.tab) return; P.tab = t.dataset.tab; P.sel = null; desenhar(); return; }
     const a = ev.target.closest('[data-a]')?.dataset.a;
     if (a === 'sair') { try { localStorage.removeItem(BARB_KEY); } catch (_) {} await sair(); }
     if (ev.target.closest('[data-irplano]')) { P.tab = 'personalizar'; P.sub = 'identidade'; desenhar(); return; }
@@ -140,8 +144,13 @@ function desenhar() {
     if (ch) { ch.closest('.list-row')?.classList.add('foi'); try { const v = JSON.parse(localStorage.getItem(CHAMADOS_KEY) || '{}'); v[ch.dataset.chamei] = Date.now(); localStorage.setItem(CHAMADOS_KEY, JSON.stringify(v)); } catch (_) {} setTimeout(() => { P.chamar = (P.chamar || []).filter((c) => c.id !== ch.dataset.chamei); if (P.tab === 'agenda') desenharAgenda(); }, 400); }
     if (a === 'copiar') { try { await navigator.clipboard.writeText(linkCliente()); toast('Link copiado!'); } catch (_) { prompt('Copie o link:', linkCliente()); } }
   };
-  ({ agenda: abaAgenda, clientes: abaClientes, caixa: abaCaixa, relatorios: async () => { if (pro()) return abaRelatorios({ P, can }); $('#tab').innerHTML = bloqueioPro('Relatórios completos', 'Faturamento com comparação de períodos, ticket médio, horários de pico, desempenho de cada profissional, melhores clientes, quem sumiu, aniversariantes e exportação para planilha. O resumo do dia continua na Agenda e no Caixa.'); }, equipe: abaEquipe, personalizar: abaPersonalizar })[P.tab]().catch(erro);
+  ({ agenda: abaAgenda, clientes: abaClientes, caixa: abaCaixa, relatorios: async () => { if (pro()) return abaRelatorios({ P, can }); $('#tab').innerHTML = bloqueioPro('Relatórios completos', 'Faturamento com comparação de períodos, ticket médio, horários de pico, desempenho de cada profissional, melhores clientes, quem sumiu, aniversariantes e exportação para planilha. O resumo do dia continua na Agenda e no Caixa.'); }, equipe: abaEquipe, personalizar: abaPersonalizar })[P.tab]().then(fimAnim, (er) => { fimAnim(); erro(er); });
 }
+
+// A animação de entrada roda quando a aba abre. Cliques dentro da aba redesenham sem repetir o efeito.
+let animT;
+function animarTab() { clearTimeout(animT); $('#tab')?.classList.add('anim'); }
+function fimAnim() { clearTimeout(animT); animT = setTimeout(() => $('#tab')?.classList.remove('anim'), 1100); }
 
 // =====================================================================
 // AGENDA
@@ -263,7 +272,7 @@ function desenharAgenda() {
   $('#diaPick').onchange = (ev) => { const [y, m, dd] = ev.target.value.split('-').map(Number); if (y) { P.dia = new Date(y, m - 1, dd); P.sel = null; abaAgenda().catch(erro); } };
   tab.onclick = async (ev) => {
     const ap = ev.target.closest('[data-ap]');
-    if (ap) { P.sel = ap.dataset.ap; desenharAgenda(); return; }
+    if (ap) { P.sel = ap.dataset.ap; desenharAgenda(); const dt = $('#tab .detail'); if (dt) { dt.classList.add('surge'); const r = dt.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight - 160) dt.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     const b = ev.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;
     try {
@@ -491,8 +500,10 @@ function desenharCaixa() {
     <div class="row" style="justify-content:space-between">
       <div class="row" style="gap:8px">
         ${[['hoje', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês']].map(([k, l]) => `<button class="btn btn-sm ${CX.periodo === k ? 'btn-gold' : ''}" data-per="${k}">${l}</button>`).join('')}
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:nowrap">
         <button class="btn btn-sm" data-nav="-1" aria-label="Período anterior">‹</button>
-        <span style="font-weight:600;min-width:150px;text-align:center">${e(rotulo)}</span>
+        <span style="font-weight:600;min-width:150px;text-align:center;white-space:nowrap">${e(rotulo)}</span>
         <button class="btn btn-sm" data-nav="1" aria-label="Próximo período">›</button>
       </div>
       <div class="row" style="gap:8px">
@@ -807,7 +818,7 @@ async function abaPersonalizar() {
       <button class="btn btn-sm btn-gold" data-a="vercliente">Ver como cliente</button></div>
     <div id="subtab"><div class="loading" style="min-height:160px"><div class="spin"></div></div></div>
   </div>`;
-  $('#tab').querySelectorAll('[data-sub]').forEach((b) => (b.onclick = () => { P.sub = b.dataset.sub; abaPersonalizar(); }));
+  $('#tab').querySelectorAll('[data-sub]').forEach((b) => (b.onclick = () => { if (P.sub === b.dataset.sub) return; P.sub = b.dataset.sub; animarTab(); abaPersonalizar().then(fimAnim, fimAnim); }));
   await corpo();
 }
 

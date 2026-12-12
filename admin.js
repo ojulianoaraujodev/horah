@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612120008';
+import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612120040';
 
 const A = { lista: [], busca: '', filtro: 'todas' };
 const precoDe = (b) => (PRECOS[b.pais || 'BR'] || PRECOS.BR).mes || 0;
@@ -56,7 +56,7 @@ function desenhar() {
     </header>
     <div class="kpis">
       ${[['Barbearias', todas.length], ['Em teste', cont('teste')], ['Ativas', cont('ativa')], ['Pausadas', cont('pausada')], ['Receita mensal', mrr]]
-        .map(([l, v], i) => `<div class="kpi tilt"><div class="small muted">${l}</div><div class="v" ${i === 4 ? 'style="color:var(--gold);font-size:22px"' : 'data-contar'}>${v}</div></div>`).join('')}
+        .map(([l, v], i) => `<div class="kpi tilt"${i === 4 ? ' style="grid-column:span 2"' : ''}><div class="small muted">${l}</div><div class="v" ${i === 4 ? 'style="color:var(--gold);white-space:normal;overflow:visible;line-height:1.2"' : 'data-contar'}>${v}</div></div>`).join('')}
     </div>
     <div class="row" style="justify-content:space-between">
       <div class="row" style="gap:6px">${[['todas', 'Todas'], ['teste', 'Em teste'], ['ativa', 'Ativas'], ['pausada', 'Pausadas']]

@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612120008';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612120040';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
@@ -18,7 +18,7 @@ const T = EN ? {
   triExtra: { BR: ['One payment every 3 months', 'Pix, card or boleto'], US: ['One payment, 3 months of access', 'No subscription'] },
   extra: (v) => `More than 10 professionals? ${v}/month each extra.`,
   passosH: 'How the trial works',
-  passos: [['Create your shop', 'Pick a plan, a name and your link. Takes a few minutes.'], ['Add team and services', 'Invite your barbers, set permissions and upload photos.'], ['Share the link', 'Clients sign in with Google and book on their own.']],
+  passos: [['Create your shop', 'Pick a name and your link. Takes a few minutes.'], ['Add team and services', 'Invite your barbers, set permissions and upload photos.'], ['Share the link', 'Clients sign in with Google and book on their own.']],
   rodape: 'HoraH · booking for barbershops and salons', pol: 'Privacy Policy', ter: 'Terms of Use', aj: 'Help', entrar: 'I have an account · Sign in'
 } : {
   eyebrow: 'Para barbearias e salões de beleza',
@@ -37,7 +37,7 @@ const T = EN ? {
   triExtra: { BR: ['Um pagamento a cada 3 meses', 'Pix, cartão ou boleto'], US: ['Pagamento único por 3 meses', 'Sem assinatura'] },
   extra: (v) => `Mais de 10 profissionais? ${v}/mês por adicional.`,
   passosH: 'Como funciona o teste',
-  passos: [['Crie a conta da barbearia', 'Escolha o plano, o nome e o seu link. Leva poucos minutos.'], ['Cadastre equipe e serviços', 'Convide os barbeiros, defina as permissões e envie suas fotos.'], ['Mande o link aos clientes', 'Eles entram com o Google e agendam sozinhos.']],
+  passos: [['Crie a conta da barbearia', 'Escolha o nome e o seu link. Leva poucos minutos.'], ['Cadastre equipe e serviços', 'Convide os barbeiros, defina as permissões e envie suas fotos.'], ['Mande o link aos clientes', 'Eles entram com o Google e agendam sozinhos.']],
   rodape: 'HoraH · agendamento para barbearias e salões', pol: 'Política de Privacidade', ter: 'Termos de Uso', aj: 'Ajuda', entrar: 'Já sou cliente · Entrar'
 };
 const ck = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
@@ -48,7 +48,7 @@ function cartaoPlano(id, pais) {
   const tri = id === 'tri', P = PRECOS[pais];
   const lista = tri ? [T.economia(fmtv(pais, Math.round(P.mes * 3 - P.tri))), ...T.triExtra[pais]] : T.todas;
   return `<div class="lp-face ${pais === 'US' ? 'back' : ''}">
-    <div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap">
       <div><div class="lp-nm">${tri ? T.tri : T.mensal}</div><div class="small muted">${T.lim}</div></div>
       <span class="lp-flag">${pais === 'US' ? '🇺🇸' : '🇧🇷'}</span>
     </div>
@@ -77,7 +77,7 @@ export function landing() {
         <div class="eyebrow">${T.eyebrow}</div>
         <h1 class="lp-h1" id="lpTit">${T.h1.map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</h1>
         <p class="lead">${T.lead}</p>
-        <div class="row" style="gap:10px"><a class="btn btn-gold btn-lg lp-shine" href="#/criar?plano=essencial">${T.cta}</a><a class="btn btn-lg" href="#lpPassos" data-rolar>${T.como}</a></div>
+        <div class="row" style="gap:10px"><a class="btn btn-gold btn-lg lp-shine" href="#/criar">${T.cta}</a><a class="btn btn-lg" href="#lpPassos" data-rolar>${T.como}</a></div>
       </div>
       <div class="lp-stage" id="lpStage" aria-hidden="true">
         <div class="lp-scene" id="lpScene">
@@ -95,7 +95,7 @@ export function landing() {
       <div class="lp-grid">${T.feats.map(([ic, t, d]) => `<div class="card tilt lp-feat"><div class="lp-fic">${ic}</div><div class="lp-ft">${t}</div><div class="small muted" style="line-height:1.55">${d}</div></div>`).join('')}</div>
     </section>
 
-    <section class="stack" style="gap:18px" aria-label="${EN ? 'Plans' : 'Planos'}">
+    <section class="stack lp-psec" style="gap:18px" aria-label="${EN ? 'Plans' : 'Planos'}">
       <h2 class="lp-h2">${T.planH.join(' ')}</h2>
       <p class="lead" style="margin:-6px 0 0">${T.planSub}</p>
       <div class="lp-sw" id="lpSw" role="group"><button data-p="BR" class="${EN ? '' : 'on'}">${T.br}</button><button data-p="US" class="${EN ? 'on' : ''}">${T.us}</button></div>

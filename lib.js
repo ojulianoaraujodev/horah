@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612120008';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612120008';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612120040';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612120040';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -264,6 +264,7 @@ export function celebrar() {
 // ---------- números que sobem contando ----------
 export function contar(raiz = document) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const tb = document.getElementById('tab'); if (tb && !tb.classList.contains('anim')) return;
   raiz.querySelectorAll('[data-contar]').forEach((el) => {
     const txt = el.textContent.trim(), us = REG.pais === 'US';
     const m = us ? txt.match(/^(-?\$)?([\d,]+)(\.\d+)?$/) : txt.match(/^(-?R\$\s?)?([\d.]+)(,\d+)?$/);
@@ -304,4 +305,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612120008';
+export const VERSAO = '202612120040';
