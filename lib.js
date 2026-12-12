@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612112302';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612112302';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612120008';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612120008';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -150,25 +150,25 @@ export const PERMS = [
   ['caixa', 'Ver o caixa'], ['relatorios', 'Ver relatórios e exportar dados'], ['whatsapp', 'Mandar mensagem no WhatsApp']
 ];
 export const PAPEIS = { dono: 'Dono', admin: 'Administrador', barbeiro: 'Barbeiro', recepcao: 'Recepção' };
-export const PRECOS = { BR: { essencial: 79.9, profissional: 99.9 }, US: { essencial: 19.9, profissional: 29.9 } };
-export const PLANOS = {
-  essencial: { nome: 'Essencial', get preco() { return PRECOS[REG.pais].essencial; }, limite: 'Até 4 profissionais' },
-  profissional: { nome: 'Profissional', get preco() { return PRECOS[REG.pais].profissional; }, limite: '5 ou mais profissionais' }
-};
-// Profissional pago, ou qualquer plano durante o teste grátis (o teste mostra tudo)
-export const ehPro = (b) => !!b && (b.plano === 'profissional' || (!b.assinatura_ativa && new Date(b.teste_ate) > new Date()));
-export const LIMITE_ESSENCIAL = 4;
+// Plano único "Completo": tudo liberado, até 10 profissionais (+ adicional por profissional)
+export const PRECOS = { BR: { mes: 59, tri: 139, extra: 5 }, US: { mes: 29, tri: 69, extra: 5 } };
+export const LIMITE_PROFS = 10;
+const PLANO = { nome: 'Completo', get preco() { return PRECOS[REG.pais].mes; }, get tri() { return PRECOS[REG.pais].tri; }, limite: 'Até 10 profissionais' };
+// os dois nomes antigos apontam para o mesmo plano (contas criadas antes da mudança)
+export const PLANOS = { profissional: PLANO, essencial: PLANO };
+export const ehPro = (b) => !!b;
 export const FUNCOES = {
-  comum: ['Link de agendamento próprio', 'Agenda da equipe', 'Permissões por cargo', 'Caixa e comissões', 'Clientes e aniversários', 'Suas cores e galeria'],
-  pro: ['Alerta de cliente sem agendar', 'Cartão fidelidade', 'Relatórios completos e exportação']
+  todas: ['Link de agendamento próprio', 'Agenda da equipe', 'Permissões por cargo', 'Caixa e comissões', 'Clientes e aniversários', 'Suas cores e galeria',
+    'Aviso de clientes que pararam de agendar', 'Cartão fidelidade', 'Relatórios completos e exportação']
 };
 export const DIAS_TESTE = 7;
 // links de pagamento da Kiwify (cole aqui o link do checkout de cada plano)
 export const CHECKOUT = {
-  BR: { essencial: 'https://pay.kiwify.com.br/CvoSCjI', profissional: 'https://pay.kiwify.com.br/ZUzuQ8N' },
-  US: { essencial: 'https://pay.kiwify.com/QP7cEJK', profissional: 'https://pay.kiwify.com/MMAZ3OS' }
+  BR: { mes: 'https://pay.kiwify.com.br/Erc8g1e', tri: 'https://pay.kiwify.com.br/rhG04tM' },
+  US: { mes: 'https://pay.kiwify.com/pc13Z91', tri: 'https://pay.kiwify.com/9pPtuhR' }
 };
-export const linkPagar = (plano) => (CHECKOUT[REG.pais] || CHECKOUT.BR)[plano] || '';
+// linkPagar() = mensal; linkPagar(null, 'tri') = 3 meses
+export const linkPagar = (_plano, periodo = 'mes') => (CHECKOUT[REG.pais] || CHECKOUT.BR)[periodo] || '';
 
 export const ICONES = [['tesoura', 'Tesoura'], ['navalha', 'Navalha'], ['pente', 'Pente'], ['secador', 'Secador'], ['pincel', 'Pincel (cor)'],
   ['cachos', 'Cachos'], ['gota', 'Gota (tratamento)'], ['sobrancelha', 'Sobrancelha'], ['cilios', 'Cílios'], ['unhas', 'Unhas'],
@@ -304,4 +304,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612112302';
+export const VERSAO = '202612120008';

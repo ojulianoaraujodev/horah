@@ -1,9 +1,9 @@
 import {
   sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
-  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, linkPagar, ehPro, LIMITE_ESSENCIAL, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
-} from './lib.js?v=202612112302';
-import { BARB_KEY } from './negocio.js?v=202612112302';
-import { abaRelatorios } from './relatorios.js?v=202612112302';
+  iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais
+} from './lib.js?v=202612120008';
+import { BARB_KEY } from './negocio.js?v=202612120008';
+import { abaRelatorios } from './relatorios.js?v=202612120008';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -48,7 +48,7 @@ const TABS = [
 ];
 const podeTab = (t) => TABS.find((x) => x[0] === t)?.[2]();
 const pro = () => ehPro(P.barb);
-const selo = '<span class="pill pro-pill">Profissional</span>';
+const selo = '';
 // tela de "recurso do plano Profissional" com o caminho para mudar de plano
 function bloqueioPro(titulo, texto) {
   const link = linkPagar('profissional'), pago = !!P.barb.assinatura_ativa, dono = P.papel === 'dono';
@@ -86,7 +86,8 @@ function verComoCliente() {
 function avisoPlano() {
   const b = P.barb, pl = PLANOS[b.plano] || PLANOS.essencial, agora = new Date(), link = linkPagar(b.plano);
   const US = b.pais === 'US', item = US ? 'Seu plano' : 'Sua assinatura';
-  const pagar = (txt) => (link ? `<div class="banner-acoes"><a class="btn btn-gold" href="${e(link)}" target="_blank" rel="noopener">${txt}</a><span class="small">Use no pagamento o mesmo e-mail do seu login no HoraH.</span></div>` : '');
+  const tri = linkPagar(null, 'tri');
+  const pagar = (txt) => (link ? `<div class="banner-acoes"><a class="btn btn-gold" href="${e(link)}" target="_blank" rel="noopener">${txt}</a>${tri ? `<a class="btn" href="${e(tri)}" target="_blank" rel="noopener">3 meses por ${money(PRECOS[US ? 'US' : 'BR'].tri)}</a>` : ''}<span class="small">Use no pagamento o mesmo e-mail do seu login no HoraH.</span></div>` : '');
   const caixa = (erro, msg, txt) => `<div class="banner"${erro ? ' style="background:var(--errbg);color:var(--err2)"' : ''}><div>${msg}</div>${pagar(txt)}</div>`;
   if (b.assinatura_ativa) {
     if (!b.pago_ate) return '';
@@ -622,7 +623,7 @@ function abrirPagamento(a) {
 async function abaEquipe() {
   const dono = P.papel === 'dono';
   const ativos = P.membros.filter((m) => m.atende && m.ativo).length;
-  const limite = P.barb.plano === 'profissional' ? null : LIMITE_ESSENCIAL;
+  const limite = LIMITE_PROFS + Number(P.barb.extras || 0);
   $('#tab').innerHTML = `<div class="step stack" style="gap:18px">
     <div class="card stack" style="gap:4px">
       ${P.membros.map((m) => `<div class="list-row" style="flex-wrap:wrap">
@@ -635,7 +636,7 @@ async function abaEquipe() {
         ${m.atende ? `<button class="btn btn-sm" data-perfil="${m.id}">Perfil e agenda</button>` : ''}
         ${m.papel !== 'dono' ? `<button class="btn btn-sm btn-ghost" data-remover="${m.id}">Remover</button>` : ''}
       </div>`).join('')}
-      <div class="small muted" style="padding-top:8px">Profissionais na agenda: ${ativos}${limite ? ' de ' + limite + ' do plano Essencial' : ' (plano Profissional, sem limite)'}.</div>
+      <div class="small muted" style="padding-top:8px">Profissionais na agenda: ${ativos} de ${limite} incluídos no plano. Cada profissional adicional custa ${money(PRECOS[P.barb.pais === 'US' ? 'US' : 'BR'].extra)} por mês.</div>
     </div>
     <form id="fConv" class="card stack" style="gap:12px">
       <div style="font-weight:600">Convidar pessoa</div>
@@ -850,11 +851,11 @@ function subIdentidade() {
           <div class="field"><label for="bfuso">Fuso horário</label><select class="inp" id="bfuso">${FUSOS[b.pais === 'US' ? 'US' : 'BR'].map(([v, l]) => `<option value="${v}" ${b.fuso === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         </div>
       </div>
-      ${dono ? `<div class="card stack" style="gap:10px"><div style="font-weight:600">Plano</div>
-        ${b.assinatura_ativa ? `<div class="small">Plano atual: <b>${PLANOS[b.plano]?.nome || b.plano}</b> · ${money(PLANOS[b.plano]?.preco || 0)}/mês · ${PLANOS[b.plano]?.limite || ''}</div>
-          ${Object.entries(PLANOS).filter(([id]) => id !== b.plano && linkPagar(id)).map(([id, p]) => `<a class="btn btn-sm ${id === 'profissional' ? 'btn-gold' : ''}" style="align-self:flex-start" href="${e(linkPagar(id))}" target="_blank" rel="noopener">Mudar para o ${p.nome} · ${money(p.preco)}/mês</a>`).join('')}
-          <div class="small muted">A troca vale a partir do pagamento do novo plano. Use o mesmo e-mail do seu login no HoraH.</div>`
-        : Object.entries(PLANOS).map(([id, p]) => `<label class="row small" style="gap:10px"><input type="radio" name="plano" value="${id}" ${b.plano === id ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)">${p.nome} · ${money(p.preco)}/mês · ${p.limite}${id === 'profissional' ? ' · + fidelidade, aviso de retorno e relatórios' : ''}</label>`).join('') + '<div class="small muted">No teste grátis você usa tudo, inclusive as funções do Profissional.</div>'}
+      ${dono ? `<div class="card stack" style="gap:10px"><div style="font-weight:600">Plano Completo</div>
+        <div class="small">Tudo liberado · até ${LIMITE_PROFS + Number(b.extras || 0)} profissionais · ${money(PRECOS[b.pais === 'US' ? 'US' : 'BR'].mes)}/mês ou ${money(PRECOS[b.pais === 'US' ? 'US' : 'BR'].tri)} a cada 3 meses</div>
+        ${b.assinatura_ativa ? `<div class="small muted">${b.pago_ate ? 'Liberado até ' + dm(new Date(b.pago_ate)) + '.' : 'Plano ativo.'} ${b.pais === 'US' ? 'Para renovar, faça um novo pagamento quando quiser: o tempo é somado ao que já tem.' : 'A renovação é automática pela Kiwify.'}</div>` : '<div class="small muted">Durante o teste grátis você já usa tudo. Para continuar depois, escolha mensal ou 3 meses.</div>'}
+        ${!b.assinatura_ativa || b.pais === 'US' ? `<div class="row" style="gap:8px;flex-wrap:wrap">${linkPagar() ? `<a class="btn btn-sm btn-gold" href="${e(linkPagar())}" target="_blank" rel="noopener">${b.assinatura_ativa ? 'Renovar' : 'Ativar'} · ${money(PRECOS[b.pais === 'US' ? 'US' : 'BR'].mes)}/mês</a>` : ''}${linkPagar(null, 'tri') ? `<a class="btn btn-sm" href="${e(linkPagar(null, 'tri'))}" target="_blank" rel="noopener">3 meses · ${money(PRECOS[b.pais === 'US' ? 'US' : 'BR'].tri)}</a>` : ''}</div><div class="small muted">Use no pagamento o mesmo e-mail do seu login no HoraH.</div>` : ''}
+        <div class="small muted">Precisa de mais de ${LIMITE_PROFS + Number(b.extras || 0)} profissionais? Cada adicional custa ${money(PRECOS[b.pais === 'US' ? 'US' : 'BR'].extra)} por mês. Fale com a HoraH: agendahorah@gmail.com</div>
       </div>` : ''}
       <button class="btn btn-gold btn-lg">Salvar identidade</button>
     </div>
@@ -880,7 +881,6 @@ function subIdentidade() {
       const mud = { pais: $('#bpais').value, fuso: $('#bfuso').value, nome: $('#bn').value.trim(), boas_vindas: $('#bv').value.trim() || null, endereco: $('#be').value.trim() || null, maps_url: $('#bm').value.trim() || null,
         whatsapp: $('#bw').value.trim() || null, instagram: ig || null, cor: corSel && corSel.toUpperCase() !== '#C9A45C' ? corSel.toUpperCase() : null,
         cena: f.querySelector('input[name=cena]:checked')?.value || 'barbearia', tema_padrao: $('#tp').value };
-      const pl = f.querySelector('input[name=plano]:checked'); if (pl && pl.value !== P.barb.plano) mud.plano = pl.value;
       await salvarBarb(mud); aplicarMarca(P.barb.cor); toast('Identidade salva.'); desenhar();
     } catch (err) { erro(err); }
   };

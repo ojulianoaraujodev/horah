@@ -1,7 +1,7 @@
-import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612112302';
+import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612120008';
 
 const A = { lista: [], busca: '', filtro: 'todas' };
-const precoDe = (b) => (PRECOS[b.pais || 'BR'] || PRECOS.BR)[b.plano] || 0;
+const precoDe = (b) => (PRECOS[b.pais || 'BR'] || PRECOS.BR).mes || 0;
 const fmt = (pais, v) => (pais === 'US' ? '$' : 'R$ ') + Number(v).toLocaleString(pais === 'US' ? 'en-US' : 'pt-BR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
 const data = (iso) => { const d = new Date(iso); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
 
@@ -74,9 +74,9 @@ function desenhar() {
           </div>
           <span class="pill" style="background:${b.sit.cor}22;color:${b.sit.cor}">${e(b.sit.txt)}</span>
         </div>
-        <div class="small muted">${b.profissionais} profissionais · ${b.clientes} clientes · ${b.agendamentos_30d} agendamentos nos últimos 30 dias</div>
+        <div class="small muted">${b.profissionais} de ${10 + Number(b.extras || 0)} profissionais · ${b.clientes} clientes · ${b.agendamentos_30d} agendamentos nos últimos 30 dias</div>
         <div class="row" style="gap:8px">
-          <select class="inp" data-plano style="width:auto;height:40px" aria-label="Plano">${Object.entries(PLANOS).map(([id, p]) => `<option value="${id}" ${b.plano === id ? 'selected' : ''}>${p.nome} · ${fmt(b.pais || 'BR', (PRECOS[b.pais || 'BR'] || PRECOS.BR)[id])}</option>`).join('')}</select>
+          <label class="row small" style="gap:6px;flex-wrap:nowrap" title="Profissionais adicionais (R$ 5 / US$ 5 por mês cada)">Adicionais <input class="inp" data-extras type="number" min="0" max="500" step="1" value="${Number(b.extras || 0)}" style="width:72px;height:40px" aria-label="Profissionais adicionais"></label>
           <button class="btn btn-sm btn-gold" data-a="mes">Ativar +30 dias</button>
           <button class="btn btn-sm" data-a="sem_prazo">Ativar sem prazo</button>
           <button class="btn btn-sm" data-a="teste7">Teste +7 dias</button>
@@ -115,7 +115,7 @@ function desenhar() {
   };
   root.onchange = async (ev) => {
     const id = ev.target.closest('[data-id]')?.dataset.id; if (!id) return;
-    if (ev.target.matches('[data-plano]')) await acao(id, 'plano', ev.target.value, null, 'Plano atualizado.');
+    if (ev.target.matches('[data-extras]')) { const n = Math.max(0, parseInt(ev.target.value, 10) || 0); await acao(id, 'extras', null, String(n), `Limite: ${10 + n} profissionais (${n} ${n === 1 ? 'adicional' : 'adicionais'}).`); }
     if (ev.target.matches('[data-obs]')) await acao(id, 'obs', null, ev.target.value, 'Anotação salva.');
   };
 }

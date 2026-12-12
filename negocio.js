@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612112302';
+import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612120008';
 
 export const BARB_KEY = 'horah_barb';
 
@@ -110,7 +110,7 @@ export async function criar(planoInicial) {
     bindLogin();
     return;
   }
-  const plano = PLANOS[planoInicial] ? planoInicial : 'essencial';
+  
   mount(`${figuras(6)}<div class="split">${ladoEsquerdo()}<div class="split-r"><div>
     <form id="fCriar" class="step stack" style="gap:16px">
       <h1 style="font-size:28px">Sua barbearia</h1>
@@ -124,10 +124,8 @@ export async function criar(planoInicial) {
         <div class="field"><label for="cfuso">Fuso horário</label><select class="inp" id="cfuso">${FUSOS[REG.pais].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
       </div>
       <div class="field"><label for="cw">WhatsApp da barbearia</label><input class="inp" id="cw" type="tel" placeholder="${telPlaceholder()}" inputmode="tel"></div>
-      <fieldset class="stack" style="border:0;padding:0;margin:0;gap:10px"><legend class="small" style="color:var(--tx2);margin-bottom:8px">Plano depois do teste</legend>
-        ${Object.entries(PLANOS).map(([id, p]) => `<label class="pro" style="cursor:pointer"><input type="radio" name="plano" value="${id}" ${id === plano ? 'checked' : ''} style="accent-color:var(--gold);width:20px;height:20px">
-          <div style="flex:1"><div style="font-weight:600">${p.nome} · <span data-preco="${id}">${money(p.preco)}</span>/mês</div><div class="small muted">${p.limite}</div></div></label>`).join('')}
-      </fieldset>
+      <div class="card stack" style="gap:4px;padding:14px 16px"><div style="font-weight:600">Plano Completo · <span data-preco="mes">${money(PRECOS[REG.pais].mes)}</span>/mês</div>
+        <div class="small muted">Tudo liberado · até 10 profissionais · <span data-preco="tri">${money(PRECOS[REG.pais].tri)}</span> a cada 3 meses</div></div>
       <button class="btn btn-gold btn-lg" type="submit">Criar e abrir o painel</button>
       <p class="small muted" style="margin:0"><span>Ao criar a conta, você concorda com os</span> <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> <span>e a</span> <a href="politica.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
       <p class="small muted" style="margin:0">Entrando como ${e(u.email)} · <a href="#" data-a="sair">trocar conta</a></p>
@@ -142,14 +140,14 @@ export async function criar(planoInicial) {
     definirPais(ev.target.value);
     $('#cfuso').innerHTML = FUSOS[REG.pais].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
     wa.placeholder = telPlaceholder(); wa.value = mascaraTel(wa.value);
-    app().querySelectorAll('[data-preco]').forEach((x) => (x.textContent = money(PLANOS[x.dataset.preco].preco)));
+    app().querySelectorAll('[data-preco]').forEach((x) => (x.textContent = money(PRECOS[REG.pais][x.dataset.preco])));
   };
   app().onclick = async (ev) => { if (ev.target.closest('[data-a="sair"]')) { ev.preventDefault(); await sair(); } };
   app().onsubmit = async (ev) => {
     ev.preventDefault();
     const btn = ev.target.querySelector('button[type=submit]'); btn.disabled = true;
     try {
-      const planoSel = ev.target.querySelector('input[name=plano]:checked').value;
+      const planoSel = 'profissional';
       const { data: id, error } = await sb.rpc('criar_barbearia', { p_nome: nome.value.trim(), p_slug: slug.value, p_plano: planoSel });
       if (error) throw error;
       const extra = { pais: $('#cpais').value, fuso: $('#cfuso').value };

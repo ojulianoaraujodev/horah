@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612112302';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612120008';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
@@ -10,11 +10,13 @@ const T = EN ? {
   featH: ['Run the whole shop', '<span class="g">from one screen.</span>'],
   feats: [['◷', 'Schedule', 'One column per professional. Drag to reschedule.'], ['⚇', 'Team', 'Owner, manager, barber and front desk, each with their own permissions.'], ['$', 'Register', 'Income by payment method and commissions calculated for you.'], ['✦', 'Your brand', 'Your colors, gallery and welcome animation on your booking link.']],
   planH: ['Plans with', '<span class="g">everything you need.</span>'], planSub: 'One price for your whole team. No per-barber fees, no contract.', br: '🇧🇷 Brazil', us: '🇺🇸 USA',
-  essencial: 'Essential', profissional: 'Professional', mes: 'per month', depois: `after ${DIAS_TESTE} free days`,
-  lim: { essencial: 'Up to 4 professionals', profissional: '5 or more professionals' },
-  tudo: 'Everything in Essential, plus:', testar: `Try free for ${DIAS_TESTE} days`, popular: 'Most complete',
-  comum: ['Booking link with your brand', 'Team schedule with drag to reschedule', 'Roles: owner, manager, barber, front desk', 'WhatsApp button on every appointment', 'Clients, history and birthdays', 'Cash register and commissions'],
-  pro: ['Alert for clients who stop booking', 'Loyalty card (e.g. 10 cuts = 1 free)', 'Full reports and spreadsheet export', '5 or more professionals'],
+  mensal: 'Monthly', tri: '3 months', lim: 'Everything unlocked · up to 10 professionals',
+  sub: { mes: { BR: 'per month', US: 'for 1 month' }, tri: { BR: 'every 3 months', US: 'for 3 months' } },
+  depois: `after ${DIAS_TESTE} free days`, porMes: (v) => `just ${v}/month`, economia: (v) => `Save ${v}`,
+  testar: `Try free for ${DIAS_TESTE} days`, popular: 'Best value', tudoMes: 'Everything in Monthly, plus:',
+  todas: ['Booking link with your brand', 'Team schedule with drag to reschedule', 'Roles: owner, manager, barber, front desk', 'WhatsApp button on every appointment', 'Clients, history and birthdays', 'Cash register and commissions', 'Loyalty card (e.g. 10 cuts = 1 free)', 'Alert for clients who stop booking', 'Full reports and spreadsheet export'],
+  triExtra: { BR: ['One payment every 3 months', 'Pix, card or boleto'], US: ['One payment, 3 months of access', 'No subscription'] },
+  extra: (v) => `More than 10 professionals? ${v}/month each extra.`,
   passosH: 'How the trial works',
   passos: [['Create your shop', 'Pick a plan, a name and your link. Takes a few minutes.'], ['Add team and services', 'Invite your barbers, set permissions and upload photos.'], ['Share the link', 'Clients sign in with Google and book on their own.']],
   rodape: 'HoraH · booking for barbershops and salons', pol: 'Privacy Policy', ter: 'Terms of Use', aj: 'Help', entrar: 'I have an account · Sign in'
@@ -27,30 +29,34 @@ const T = EN ? {
   featH: ['Toda a barbearia', '<span class="g">numa tela só.</span>'],
   feats: [['◷', 'Agenda', 'Uma coluna por profissional. Arraste para remarcar.'], ['⚇', 'Equipe', 'Dono, administrador, barbeiro e recepção, cada um com sua permissão.'], ['$', 'Caixa', 'Entradas por forma de pagamento e comissões calculadas.'], ['✦', 'Sua marca', 'Suas cores, galeria e animação de boas-vindas no seu link.']],
   planH: ['Planos com', '<span class="g">tudo o que você precisa.</span>'], planSub: 'Um preço para a equipe toda. Sem cobrança por barbeiro e sem contrato.', br: '🇧🇷 Brasil', us: '🇺🇸 EUA',
-  essencial: 'Essencial', profissional: 'Profissional', mes: 'por mês', depois: `depois de ${DIAS_TESTE} dias grátis`,
-  lim: { essencial: 'Até 4 profissionais', profissional: '5 ou mais profissionais' },
-  tudo: 'Tudo do Essencial, mais:', testar: `Testar ${DIAS_TESTE} dias grátis`, popular: 'Mais completo',
-  comum: ['Link de agendamento com a sua marca', 'Agenda da equipe com arrastar para remarcar', 'Permissões: dono, administrador, barbeiro, recepção', 'WhatsApp em cada agendamento', 'Clientes, histórico e aniversários', 'Caixa e comissões'],
-  pro: ['Aviso de clientes que pararam de agendar', 'Cartão fidelidade (ex.: 10 cortes = 1 grátis)', 'Relatórios completos e exportação', '5 profissionais ou mais'],
+  mensal: 'Mensal', tri: '3 meses', lim: 'Tudo liberado · até 10 profissionais',
+  sub: { mes: { BR: 'por mês', US: 'por 1 mês' }, tri: { BR: 'a cada 3 meses', US: 'por 3 meses' } },
+  depois: `depois de ${DIAS_TESTE} dias grátis`, porMes: (v) => `sai ${v}/mês`, economia: (v) => `Economize ${v}`,
+  testar: `Testar ${DIAS_TESTE} dias grátis`, popular: 'Mais vantajoso', tudoMes: 'Tudo do Mensal, e ainda:',
+  todas: ['Link de agendamento com a sua marca', 'Agenda da equipe com arrastar para remarcar', 'Permissões: dono, administrador, barbeiro, recepção', 'WhatsApp em cada agendamento', 'Clientes, histórico e aniversários', 'Caixa e comissões', 'Cartão fidelidade (ex.: 10 cortes = 1 grátis)', 'Aviso de clientes que pararam de agendar', 'Relatórios completos e exportação'],
+  triExtra: { BR: ['Um pagamento a cada 3 meses', 'Pix, cartão ou boleto'], US: ['Pagamento único por 3 meses', 'Sem assinatura'] },
+  extra: (v) => `Mais de 10 profissionais? ${v}/mês por adicional.`,
   passosH: 'Como funciona o teste',
   passos: [['Crie a conta da barbearia', 'Escolha o plano, o nome e o seu link. Leva poucos minutos.'], ['Cadastre equipe e serviços', 'Convide os barbeiros, defina as permissões e envie suas fotos.'], ['Mande o link aos clientes', 'Eles entram com o Google e agendam sozinhos.']],
   rodape: 'HoraH · agendamento para barbearias e salões', pol: 'Política de Privacidade', ter: 'Termos de Uso', aj: 'Ajuda', entrar: 'Já sou cliente · Entrar'
 };
 const ck = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
-const preco = (pais, id) => { const v = PRECOS[pais][id]; return pais === 'US' ? '$' + v.toFixed(2) : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); };
+const fmtv = (pais, v) => (pais === 'US' ? '$' + (Number.isInteger(v) ? v : v.toFixed(2)) : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }));
+const preco = (pais, id) => fmtv(pais, PRECOS[pais][id]);
 
 function cartaoPlano(id, pais) {
-  const pro = id === 'profissional';
-  const lista = pro ? T.pro : [T.lim.essencial, ...T.comum];
+  const tri = id === 'tri', P = PRECOS[pais];
+  const lista = tri ? [T.economia(fmtv(pais, Math.round(P.mes * 3 - P.tri))), ...T.triExtra[pais]] : T.todas;
   return `<div class="lp-face ${pais === 'US' ? 'back' : ''}">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><div class="lp-nm">${T[id]}</div><div class="small muted">${pro ? T.lim.profissional : T.lim.essencial}</div></div>
+      <div><div class="lp-nm">${tri ? T.tri : T.mensal}</div><div class="small muted">${T.lim}</div></div>
       <span class="lp-flag">${pais === 'US' ? '🇺🇸' : '🇧🇷'}</span>
     </div>
-    <div class="lp-val">${preco(pais, id)}</div><div class="small muted">${T.mes} · ${T.depois}</div>
-    ${pro ? `<div class="lp-tudo">${T.tudo}</div>` : ''}
+    <div class="lp-val">${preco(pais, id)}</div><div class="small muted">${T.sub[id][pais]} · ${tri ? T.porMes(fmtv(pais, Math.round(P.tri / 3))) : T.depois}</div>
+    ${tri ? `<div class="lp-tudo">${T.tudoMes}</div>` : ''}
     <div class="lp-list">${lista.map((f) => `<div>${ck}<span>${e(f)}</span></div>`).join('')}</div>
-    <a class="btn btn-lg ${pro ? 'btn-gold lp-shine' : ''}" href="#/criar?plano=${id}">${T.testar}</a>
+    <a class="btn btn-lg ${tri ? 'btn-gold lp-shine' : ''}" href="#/criar">${T.testar}</a>
+    <div class="small muted" style="text-align:center">${T.extra(fmtv(pais, P.extra))}</div>
   </div>`;
 }
 
@@ -94,7 +100,7 @@ export function landing() {
       <p class="lead" style="margin:-6px 0 0">${T.planSub}</p>
       <div class="lp-sw" id="lpSw" role="group"><button data-p="BR" class="${EN ? '' : 'on'}">${T.br}</button><button data-p="US" class="${EN ? 'on' : ''}">${T.us}</button></div>
       <div class="lp-plans">
-        ${['essencial', 'profissional'].map((id) => `<div class="lp-flip ${EN ? 'us' : ''} ${id === 'profissional' ? 'dest' : ''}">${id === 'profissional' ? `<span class="lp-pop">${T.popular}</span>` : ''}<div class="lp-in">${cartaoPlano(id, 'BR')}${cartaoPlano(id, 'US')}</div></div>`).join('')}
+        ${['mes', 'tri'].map((id) => `<div class="lp-flip ${EN ? 'us' : ''} ${id === 'tri' ? 'dest' : ''}">${id === 'tri' ? `<span class="lp-pop">${T.popular}</span>` : ''}<div class="lp-in">${cartaoPlano(id, 'BR')}${cartaoPlano(id, 'US')}</div></div>`).join('')}
       </div>
     </section>
 
