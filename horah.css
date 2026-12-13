@@ -463,4 +463,19 @@ dialog{max-height:calc(100vh - 32px);overflow:auto}
 .dir-logo img{width:100%;height:100%;object-fit:cover}
 .dir-txt{padding:30px 16px 16px;display:flex;flex-direction:column;gap:2px}
 .dir-nm{font-size:16px;font-weight:600}
-@media (max-width:560px){.lp-perto{display:none}}
+/* destaque do diretório na página de vendas */
+.lp-perto{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:560px){.lp-perto span{display:none}.lp-perto{padding-inline:10px}}
+.lp-dir{display:flex;align-items:center;gap:18px;padding:22px 24px;border-radius:24px;text-decoration:none;color:var(--tx);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));
+  box-shadow:0 14px 40px -24px color-mix(in srgb,var(--gold) 70%,transparent)}
+.lp-dir:hover{border-color:var(--gold)}
+.lp-dir-pin{flex:0 0 auto;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--gold);color:#1a1408;animation:lpPin 2.6s ease-in-out infinite}
+@keyframes lpPin{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.lp-dir-txt{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.lp-dir-txt .eyebrow{margin:0}
+.lp-dir-txt b{font-size:clamp(18px,2.4vw,22px);font-weight:600;line-height:1.2}
+.lp-dir-txt small{font-size:14px;line-height:1.5}
+.lp-dir-btn{flex:0 0 auto;white-space:nowrap}
+@media (max-width:640px){.lp-dir{flex-direction:column;align-items:flex-start;padding:20px}.lp-dir-btn{align-self:stretch;justify-content:center;text-align:center}}
+@media (prefers-reduced-motion:reduce){.lp-dir-pin{animation:none}}
