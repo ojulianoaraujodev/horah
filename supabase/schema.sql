@@ -1652,3 +1652,8 @@ end $$;
 alter table public.barbearias drop constraint if exists barbearias_slug_reservado;
 alter table public.barbearias add constraint barbearias_slug_reservado check (slug not in
   ('ajuda', 'termos', 'politica', 'index', 'img', 'supabase', 'favicon', 'manifest', 'admin', 'painel', 'entrar', 'criar', 'planos', 'app', 'api', 'www', 'login', 'b', 'horah', 'icon', 'ver'));
+
+-- HoraH — atualização: função personalizada da pessoa (ex.: Esteticista), com as permissões de um dos papéis
+alter table public.membros add column if not exists funcao text;
+alter table public.membros drop constraint if exists membros_funcao_check;
+alter table public.membros add constraint membros_funcao_check check (funcao is null or length(trim(funcao)) between 2 and 40);

@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612122318';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612122318';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612122325';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612122325';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -164,6 +164,11 @@ export const PERMS = [
   ['caixa', 'Ver o caixa'], ['relatorios', 'Ver relatórios e exportar dados'], ['whatsapp', 'Mandar mensagem no WhatsApp']
 ];
 export const PAPEIS = { dono: 'Dono', admin: 'Administrador', barbeiro: 'Barbeiro', recepcao: 'Recepção' };
+// Nome do papel "quem atende" conforme o tipo de negócio (o valor interno continua 'barbeiro')
+const PRO_CENA = { barbearia: 'Barbeiro', salao: 'Cabeleireiro(a)', unhas: 'Manicure', estetica: 'Esteticista' };
+export const nomePapel = (p, cena) => (p === 'barbeiro' ? PRO_CENA[cena] || 'Profissional' : PAPEIS[p] || p);
+// Nome que aparece para a pessoa: a função personalizada, se houver, ou o papel
+export const funcaoDe = (m, cena) => (m?.funcao && m.papel !== 'dono' ? m.funcao : nomePapel(m?.papel, cena));
 // Plano único "Completo": tudo liberado, até 10 profissionais (+ adicional por profissional)
 export const PRECOS = { BR: { mes: 59, tri: 139, extra: 5 }, US: { mes: 29, tri: 69, extra: 5 } };
 export const LIMITE_PROFS = 10;
@@ -319,4 +324,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612122318';
+export const VERSAO = '202612122325';

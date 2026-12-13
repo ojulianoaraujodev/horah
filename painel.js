@@ -1,9 +1,9 @@
 import {
-  linkBarbearia, sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
+  nomePapel, funcaoDe, linkBarbearia, sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais, tr
-} from './lib.js?v=202612122318';
-import { BARB_KEY } from './negocio.js?v=202612122318';
-import { abaRelatorios } from './relatorios.js?v=202612122318';
+} from './lib.js?v=202612122325';
+import { BARB_KEY } from './negocio.js?v=202612122325';
+import { abaRelatorios } from './relatorios.js?v=202612122325';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -114,7 +114,7 @@ function desenhar() {
   }[P.tab];
   mount(`<div class="dash">
     <nav class="side" aria-label="Menu do painel">
-      <div class="brand" style="padding:0 10px 18px"><a class="wordmark" href="#/painel">Hora<span>H</span></a><div class="small muted" style="margin-top:4px">${e(P.barb.nome)}</div><div class="small gold" style="margin-top:2px">${e(PAPEIS[P.papel])}</div></div>
+      <div class="brand" style="padding:0 10px 18px"><a class="wordmark" href="#/painel">Hora<span>H</span></a><div class="small muted" style="margin-top:4px">${e(P.barb.nome)}</div><div class="small gold" style="margin-top:2px">${e(funcaoDe(P.me || { papel: P.papel }, P.barb.cena))}</div></div>
       ${TABS.filter((t) => t[2]()).map(([id, nome]) => `<button class="nav ${P.tab === id ? 'on' : ''}" data-tab="${id}" aria-current="${P.tab === id ? 'page' : 'false'}"><i></i>${nome}</button>`).join('')}
       <div class="linkbox card" style="margin-top:auto;padding:14px">
         <div class="small muted">Link dos clientes</div>
@@ -673,7 +673,7 @@ async function abaEquipe() {
       ${P.membros.map((m) => `<div class="list-row" style="flex-wrap:wrap">
         <div class="avatar" style="width:42px;height:42px;font-size:12px">${m.foto_url ? `<img src="${e(m.foto_url)}" alt="">` : e(iniciais(m.nome))}</div>
         <div style="flex:1 1 180px;min-width:0"><div style="font-weight:600">${e(m.nome)} ${m.user_id ? '' : '<span class="pill" style="background:rgba(244,239,230,.08);color:var(--tx3)">convite pendente</span>'}</div><div class="small muted">${e(m.email)}</div></div>
-        ${m.papel === 'dono' ? '<span class="pill">Dono</span>' : `<select class="inp" data-papel="${m.id}" style="width:auto;height:40px" aria-label="Papel de ${e(m.nome)}">${['admin', 'barbeiro', 'recepcao'].map((p) => `<option value="${p}" ${m.papel === p ? 'selected' : ''}>${PAPEIS[p]}</option>`).join('')}</select>`}
+        ${m.papel === 'dono' ? '<span class="pill">Dono</span>' : `<select class="inp" data-papel="${m.id}" style="width:auto;height:40px" aria-label="Função de ${e(m.nome)}">${['barbeiro', 'recepcao', 'admin'].map((p) => `<option value="${p}" ${m.papel === p && !m.funcao ? 'selected' : ''}>${e(nomePapel(p, P.barb.cena))}</option>`).join('')}${m.funcao ? `<option value="=" selected>${e(m.funcao)}</option>` : ''}<option value="outra">Outra função…</option></select>`}
         <input class="inp" data-esp="${m.id}" value="${e(m.especialidade || '')}" placeholder="Especialidade" style="width:180px;height:40px" aria-label="Especialidade de ${e(m.nome)}">
         ${can('caixa') && m.atende ? `<label class="row small" style="gap:6px;flex-wrap:nowrap">Comissão <input class="inp" data-com="${m.id}" type="number" min="0" max="100" step="1" value="${Number(m.comissao_pct || 0)}" style="width:76px;height:40px" aria-label="Comissão de ${e(m.nome)} em porcentagem">%</label>` : ''}
         <label class="row small" style="gap:6px;flex-wrap:nowrap"><button type="button" class="sw" role="switch" aria-checked="${m.atende}" data-atende="${m.id}" aria-label="${e(m.nome)} atende na agenda"><span></span></button>Atende</label>
@@ -687,17 +687,19 @@ async function abaEquipe() {
       <div class="row" style="align-items:flex-end">
         <div class="field" style="flex:1 1 160px"><label for="cvn">Nome</label><input class="inp" id="cvn" required></div>
         <div class="field" style="flex:1 1 200px"><label for="cve">E-mail (o mesmo do Google dela)</label><input class="inp" id="cve" type="email" required></div>
-        <div class="field" style="flex:0 1 160px"><label for="cvp">Papel</label><select class="inp" id="cvp"><option value="barbeiro">Barbeiro</option><option value="recepcao">Recepção</option><option value="admin">Administrador</option></select></div>
+        <div class="field" style="flex:0 1 180px"><label for="cvp">Função</label><select class="inp" id="cvp">${['barbeiro', 'recepcao', 'admin'].map((p) => `<option value="${p}">${e(nomePapel(p, P.barb.cena))}</option>`).join('')}<option value="outra">Outra função…</option></select></div>
+        <div class="field" id="cvOutra" style="flex:1 1 160px;display:none"><label for="cvf">Nome da função</label><input class="inp" id="cvf" maxlength="40" placeholder="Ex.: Esteticista, Maquiadora"></div>
+        <div class="field" id="cvOutraP" style="flex:0 1 180px;display:none"><label for="cvb">Mesmas permissões de</label><select class="inp" id="cvb">${['barbeiro', 'recepcao', 'admin'].map((p) => `<option value="${p}">${e(nomePapel(p, P.barb.cena))}</option>`).join('')}</select></div>
         <label class="row small" style="gap:6px;height:48px"><input type="checkbox" id="cva" checked style="width:20px;height:20px;accent-color:var(--gold)">Atende na agenda</label>
         <button class="btn btn-gold">Convidar</button>
       </div>
-      <div class="small muted">A pessoa entra em <b style="color:var(--tx)">${e(location.host)}/#/entrar</b> com esse e-mail e já cai no painel com o papel escolhido.</div>
+      <div class="small muted">A pessoa entra em <b style="color:var(--tx)">${e(location.host)}/#/entrar</b> com esse e-mail e já cai no painel com a função escolhida. Uma função personalizada segue as permissões que você escolher.</div>
     </form>
     <div class="row" style="justify-content:space-between"><h2 style="font-size:18px;font-weight:500">O que cada papel pode fazer</h2>${dono ? '' : '<span class="small muted">Só o Dono altera as permissões.</span>'}</div>
     <div class="mx">
-      <div class="mx-row h"><span>Permissão</span><span>Dono</span><span>Administrador</span><span>Barbeiro</span><span>Recepção</span></div>
+      <div class="mx-row h"><span>Permissão</span><span>Dono</span><span>${e(nomePapel('admin', P.barb.cena))}</span><span>${e(nomePapel('barbeiro', P.barb.cena))}</span><span>${e(nomePapel('recepcao', P.barb.cena))}</span></div>
       ${PERMS.map(([k, l]) => `<div class="mx-row"><span>${l}</span><span class="small gold">Sempre</span>
-        ${['admin', 'barbeiro', 'recepcao'].map((p) => `<span><button class="sw" role="switch" aria-checked="${!!P.barb.permissoes?.[p]?.[k]}" data-perm="${p}.${k}" aria-label="${l} para ${PAPEIS[p]}" ${dono ? '' : 'disabled'}><span></span></button></span>`).join('')}
+        ${['admin', 'barbeiro', 'recepcao'].map((p) => `<span><button class="sw" role="switch" aria-checked="${!!P.barb.permissoes?.[p]?.[k]}" data-perm="${p}.${k}" aria-label="${l} para ${e(nomePapel(p, P.barb.cena))}" ${dono ? '' : 'disabled'}><span></span></button></span>`).join('')}
       </div>`).join('')}
     </div>
   </div>`;
@@ -734,18 +736,33 @@ async function abaEquipe() {
   tab.onchange = async (ev) => {
     try {
       const sp = ev.target.closest('[data-papel]');
-      if (sp) { const { error } = await sb.from('membros').update({ papel: sp.value }).eq('id', sp.dataset.papel); if (error) throw error; P.membros.find((x) => x.id === sp.dataset.papel).papel = sp.value; toast('Papel atualizado.'); }
+      if (sp) {
+        const m = P.membros.find((x) => x.id === sp.dataset.papel);
+        if (sp.value === '=') return;
+        if (sp.value === 'outra') {
+          const nome = (prompt(tr(`Nome da função de ${m.nome} (ex.: Esteticista, Maquiadora):`), m.funcao || '') || '').trim().slice(0, 40);
+          if (nome.length < 2) { abaEquipe(); return; }
+          const { error } = await sb.from('membros').update({ funcao: nome }).eq('id', m.id); if (error) throw error;
+          m.funcao = nome; toast(tr(`Função de ${m.nome}: ${nome}. Permissões continuam as de ${nomePapel(m.papel, P.barb.cena)}.`)); abaEquipe(); return;
+        }
+        const { error } = await sb.from('membros').update({ papel: sp.value, funcao: null }).eq('id', m.id); if (error) throw error;
+        m.papel = sp.value; m.funcao = null; toast('Função atualizada.'); abaEquipe();
+      }
       const cm = ev.target.closest('[data-com]');
       if (cm) { const v = Math.min(100, Math.max(0, Number(cm.value) || 0)); const { data, error } = await sb.from('membros').update({ comissao_pct: v }).eq('id', cm.dataset.com).select(); if (error) throw error; if (!data?.length) throw new Error('Só o Dono pode alterar a própria comissão.'); P.membros.find((x) => x.id === cm.dataset.com).comissao_pct = v; toast('Comissão salva.'); }
       const es = ev.target.closest('[data-esp]');
       if (es) { const { error } = await sb.from('membros').update({ especialidade: es.value.trim() || null }).eq('id', es.dataset.esp); if (error) throw error; toast('Especialidade salva.'); }
     } catch (err) { erro(err); }
   };
+  $('#cvp').onchange = () => { const o = $('#cvp').value === 'outra'; $('#cvOutra').style.display = $('#cvOutraP').style.display = o ? '' : 'none'; if (o) $('#cvf').focus(); };
   tab.onsubmit = async (ev) => {
     ev.preventDefault();
     try {
+      const outra = $('#cvp').value === 'outra', funcao = $('#cvf').value.trim();
+      if (outra && funcao.length < 2) { toast('Escreva o nome da função.'); $('#cvf').focus(); return; }
       const { data, error } = await sb.from('membros').insert({
-        barbearia_id: P.barb.id, nome: $('#cvn').value.trim(), email: $('#cve').value.trim().toLowerCase(), papel: $('#cvp').value, atende: $('#cva').checked
+        barbearia_id: P.barb.id, nome: $('#cvn').value.trim(), email: $('#cve').value.trim().toLowerCase(),
+        papel: outra ? $('#cvb').value : $('#cvp').value, funcao: outra ? funcao : null, atende: $('#cva').checked
       }).select().single();
       if (error) throw error;
       P.membros.push(data); toast('Convite criado. Avise a pessoa para entrar com esse e-mail.'); abaEquipe();

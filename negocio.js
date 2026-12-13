@@ -1,4 +1,4 @@
-import { SLUGS_RESERVADOS, sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612122318';
+import { nomePapel, SLUGS_RESERVADOS, sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612122325';
 
 export const BARB_KEY = 'horah_barb';
 
@@ -59,7 +59,7 @@ export async function entrar() {
       ${formLogin('Área do negócio', 'Para donos, administradores, barbeiros e recepção.')}
       <div class="card grid2" style="margin-top:4px;gap:12px 16px">
         ${[['dono', 'Tudo, inclusive financeiro'], ['admin', 'Gestão, sem financeiro'], ['barbeiro', 'A própria agenda'], ['recepcao', 'Agenda de todos e clientes']]
-          .map(([p, d]) => `<div><div style="font-size:13px;font-weight:600;color:${p === 'dono' ? 'var(--gold)' : 'var(--tx)'}">${PAPEIS[p]}</div><div class="small muted" style="margin-top:2px">${d}</div></div>`).join('')}
+          .map(([p, d]) => `<div><div style="font-size:13px;font-weight:600;color:${p === 'dono' ? 'var(--gold)' : 'var(--tx)'}">${nomePapel(p)}</div><div class="small muted" style="margin-top:2px">${d}</div></div>`).join('')}
       </div>
       <p class="small muted" style="margin:6px 0 0">Ainda não usa a HoraH? <a href="#/planos">Cadastrar minha barbearia ou salão</a></p>
     </div></div></div></div>`);
@@ -82,7 +82,7 @@ export async function entrar() {
   if (barbs.length === 1) { escolher(barbs[0].id); return; }
   mount(`${figuras(6)}<div class="split">${ladoEsquerdo()}<div class="split-r"><div class="step stack" style="gap:12px">
     <h1 style="font-size:26px">Qual barbearia?</h1>
-    ${barbs.map((b) => `<button class="pro tilt" data-id="${b.id}"><div class="ini">${e(b.nome.slice(0, 2).toUpperCase())}</div><div style="flex:1"><div style="font-weight:600">${e(b.nome)}</div><div class="small muted">${PAPEIS[b.papel]}</div></div></button>`).join('')}
+    ${barbs.map((b) => `<button class="pro tilt" data-id="${b.id}"><div class="ini">${e(b.nome.slice(0, 2).toUpperCase())}</div><div style="flex:1"><div style="font-weight:600">${e(b.nome)}</div><div class="small muted">${nomePapel(b.papel)}</div></div></button>`).join('')}
     <button class="btn btn-ghost" data-a="sair">Sair</button>
   </div></div></div>`);
   app().onclick = async (ev) => {

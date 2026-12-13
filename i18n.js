@@ -188,6 +188,16 @@ const D = {
 "Concluir atendimento": "Complete appointment",
 "Concluir e agendar": "Finish and book",
 "Concluir e registrar": "Complete and record",
+"Cabeleireiro(a)": "Stylist",
+"Esteticista": "Esthetician",
+"Função": "Role",
+"Outra função…": "Other role…",
+"Nome da função": "Role name",
+"Mesmas permissões de": "Same permissions as",
+"Ex.: Esteticista, Maquiadora": "E.g.: Esthetician, Makeup artist",
+"Função atualizada.": "Role updated.",
+"Escreva o nome da função.": "Type the role name.",
+
 "Você já tem uma barbearia": "You already have a barbershop",
 "Ir para o painel": "Go to dashboard",
 "A conta": "The account",
@@ -619,6 +629,7 @@ const D = {
 "cadeira ocupada.": "chair taken.",
 "clientes que se cadastraram no período": "clients who signed up in the period",
 "com esse e-mail e já cai no painel com o papel escolhido.": "with that email and lands in the dashboard with the chosen role.",
+"com esse e-mail e já cai no painel com a função escolhida. Uma função personalizada segue as permissões que você escolher.": "with that email and lands in the dashboard with the chosen role. A custom role follows the permissions you choose.",
 "com o primeiro livre": "with the first available",
 "como favorito": "as favorite",
 "convite pendente": "invite pending",
@@ -886,6 +897,9 @@ const plural = (n, um, varios) => (Number(n) === 1 ? um : varios);
 // frases com números e nomes no meio
 const DIAS_EN = { Domingo: 'Sunday', Segunda: 'Monday', 'Terça': 'Tuesday', Quarta: 'Wednesday', Quinta: 'Thursday', Sexta: 'Friday', 'Sábado': 'Saturday' };
 const P = [
+  [/^Nome da função de (.+) \(ex\.: Esteticista, Maquiadora\):$/, (m) => `Role name for ${m[1]} (e.g.: Esthetician, Makeup artist):`],
+  [/^Função de (.+): (.+)\. Permissões continuam as de (.+)\.$/, (m) => `${m[1]}'s role: ${m[2]}. Permissions stay as ${tr(m[3])}.`],
+  [/^Função de (.+)$/, (m) => `Role of ${m[1]}`],
   [/^A conta (.+) já é Dono de (.+)\. Cada e-mail pode ter só 1 barbearia\.$/, (m) => `The account ${m[1]} already owns ${m[2]}. Each email can have only 1 barbershop.`],
   [/^(\d+) atendimentos? pagos?$/, (m) => `${m[1]} paid appointment${m[1] === '1' ? '' : 's'}`],
   [/^Anotado em (.+), recebido$/, (m) => `On tab since ${m[1]}, received`],
