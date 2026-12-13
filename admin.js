@@ -1,4 +1,4 @@
-import { linkBarbearia, sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612122336';
+import { linkBarbearia, sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612122341';
 
 const A = { lista: [], busca: '', filtro: 'todas' };
 const precoDe = (b) => (PRECOS[b.pais || 'BR'] || PRECOS.BR).mes || 0;

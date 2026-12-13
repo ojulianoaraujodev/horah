@@ -1,9 +1,9 @@
 import {
   nomePapel, funcaoDe, linkBarbearia, sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais, tr
-} from './lib.js?v=202612122336';
-import { BARB_KEY } from './negocio.js?v=202612122336';
-import { abaRelatorios } from './relatorios.js?v=202612122336';
+} from './lib.js?v=202612122341';
+import { BARB_KEY } from './negocio.js?v=202612122341';
+import { abaRelatorios } from './relatorios.js?v=202612122341';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -1002,7 +1002,7 @@ function subServicos() {
         ${lista.map((s) => `<div class="list-row" style="flex-wrap:wrap" data-svc="${s.id}">
         <label class="thumb" style="cursor:pointer" title="Trocar foto">${s.imagem_url ? `<img src="${e(s.imagem_url)}" alt="">` : IC[s.icone] || IC.tesoura}<input type="file" accept="image/*" class="sr" data-foto="${s.id}"></label>
         <input class="inp" data-f="nome" value="${e(s.nome)}" style="flex:1 1 170px;height:40px" aria-label="Nome do serviço">
-        <select class="inp" data-f="categoria" style="width:auto;height:40px" aria-label="Categoria">${CATEGORIAS.map((c) => `<option ${(s.categoria || 'Outros') === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <select class="inp" data-f="categoria" style="width:auto;height:40px" aria-label="Categoria">${categoriasTodas().map((c) => `<option value="${e(c)}" ${(s.categoria || 'Outros') === c ? 'selected' : ''}>${e(c)}</option>`).join('')}<option value="__nova">Outra categoria…</option></select>
         <input class="inp" data-f="duracao_min" type="number" min="5" max="600" step="5" value="${s.duracao_min}" style="width:82px;height:40px" aria-label="Duração em minutos"><span class="small muted">min</span>
         <label class="row small" style="gap:6px;flex-wrap:nowrap" title="Mostra &quot;a partir de&quot; antes do preço"><input type="checkbox" data-f="preco_a_partir" ${s.preco_a_partir ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--gold)">a partir de</label>
         <input class="inp" data-f="preco" type="number" min="0" step="0.01" value="${Number(s.preco)}" style="width:92px;height:40px" aria-label="Preço"><span class="small muted">${SIM()}</span>
@@ -1024,6 +1024,11 @@ function subServicos() {
       if (f === 'duracao_min') v = Math.max(5, parseInt(v, 10) || 30);
       if (f === 'preco') v = Math.max(0, Number(v) || 0);
       if (f === 'nome' && !v.trim()) return toast('O serviço precisa de um nome.', true);
+      if (f === 'categoria' && v === '__nova') {
+        const nome = (prompt(tr('Nome da categoria (ex.: Massagem, Podologia):')) || '').trim().slice(0, 40);
+        if (nome.length < 2) { subServicos(); return; }
+        v = nome;
+      }
       await salvarSvc(id, { [f]: v }); toast('Salvo.');
       if (f === 'icone' || f === 'categoria') subServicos();
     } catch (err) { erro(err); }
@@ -1135,8 +1140,13 @@ function novoBloqueio(depois, dia = new Date()) {
   });
 }
 
+// categorias padrão + as que a barbearia criou (antes de "Outros")
+function categoriasTodas() {
+  const extras = [...new Set(P.servicos.map((s) => s.categoria).filter((c) => c && !CATEGORIAS.includes(c)))].sort();
+  return [...CATEGORIAS.slice(0, -1), ...extras, 'Outros'];
+}
 function gruposServicos() {
-  const ordem = (c) => { const i = CATEGORIAS.indexOf(c); return i < 0 ? 99 : i; };
+  const todas = categoriasTodas(); const ordem = (c) => { const i = todas.indexOf(c); return i < 0 ? 99 : i; };
   const mapa = new Map();
   P.servicos.forEach((s) => { const c = s.categoria || 'Outros'; if (!mapa.has(c)) mapa.set(c, []); mapa.get(c).push(s); });
   return [...mapa.entries()].sort((a, b) => ordem(a[0]) - ordem(b[0]));
@@ -1148,7 +1158,7 @@ function abrirCatalogo() {
   dlg.style.width = 'min(720px,94vw)';
   dlg.innerHTML = `<form method="dialog" class="stack" style="gap:14px">
     <h2 style="font-size:20px">Escolher serviços da lista</h2>
-    <p class="small muted" style="margin:0">Marque os que você oferece. Depois é só ajustar preço e tempo.</p>
+    <p class="small muted" style="margin:0">Marque os que você oferece, ou escreva um serviço que não está na lista lá embaixo. Depois é só ajustar preço e tempo.</p>
     <div style="max-height:60vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;padding-right:6px">
       ${Object.entries(CATALOGO).map(([cat, itens]) => `<fieldset style="border:0;padding:0;margin:0" class="stack">
         <legend class="small gold" style="letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">${cat}</legend>
@@ -1157,11 +1167,26 @@ function abrirCatalogo() {
           <span class="gold" style="display:flex;transform:scale(.75)">${IC[ic]}</span><span style="flex:1">${e(n)}<span class="muted"> · ${min} min${ja ? ' · já tem' : ''}</span></span></label>`; }).join('')}
       </fieldset>`).join('')}
     </div>
+    <div class="card stack" style="gap:10px;padding:14px">
+      <div style="font-weight:600">Outro serviço que não está na lista</div>
+      <div class="row" style="gap:10px;align-items:flex-end">
+        <div class="field" style="flex:2 1 200px"><label for="oNome">Nome do serviço</label><input class="inp" id="oNome" maxlength="60" placeholder="Ex.: Massagem relaxante"></div>
+        <div class="field" style="flex:0 1 110px"><label for="oMin">Minutos</label><input class="inp" id="oMin" type="number" min="5" max="600" step="5" value="60"></div>
+        <div class="field" style="flex:1 1 170px"><label for="oCat">Categoria</label><select class="inp" id="oCat">${categoriasTodas().map((c) => `<option value="${e(c)}" ${c === 'Outros' ? 'selected' : ''}>${e(c)}</option>`).join('')}<option value="__nova">Outra categoria…</option></select></div>
+        <div class="field" id="oCatNovaF" style="flex:1 1 170px;display:none"><label for="oCatNova">Nome da categoria</label><input class="inp" id="oCatNova" maxlength="40" placeholder="Ex.: Massagem"></div>
+      </div>
+    </div>
     <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" value="cancel">Cancelar</button><button class="btn btn-gold" value="ok">Adicionar selecionados</button></div>
   </form>`;
   document.body.appendChild(dlg); dlg.showModal();
+  $('#oCat', dlg).onchange = () => { const n = $('#oCat', dlg).value === '__nova'; $('#oCatNovaF', dlg).style.display = n ? '' : 'none'; if (n) $('#oCatNova', dlg).focus(); };
   dlg.addEventListener('close', async () => {
     const marcados = [...dlg.querySelectorAll('input[type=checkbox]:checked')].map((c) => [c.dataset.cat, CATALOGO[c.dataset.cat][Number(c.dataset.i)]]);
+    const oNome = $('#oNome', dlg).value.trim();
+    if (oNome) {
+      let cat = $('#oCat', dlg).value; if (cat === '__nova') cat = $('#oCatNova', dlg).value.trim().slice(0, 40) || 'Outros';
+      marcados.push([cat, [oNome, Math.min(600, Math.max(5, parseInt($('#oMin', dlg).value, 10) || 60)), 'brilho']]);
+    }
     const ok = dlg.returnValue === 'ok'; dlg.remove();
     if (!ok || !marcados.length) return;
     try {

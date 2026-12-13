@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612122336';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612122336';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612122341';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612122341';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -192,7 +192,7 @@ export const linkPagar = (_plano, periodo = 'mes') => (CHECKOUT[REG.pais] || CHE
 export const ICONES = [['tesoura', 'Tesoura'], ['navalha', 'Navalha'], ['pente', 'Pente'], ['secador', 'Secador'], ['pincel', 'Pincel (cor)'],
   ['cachos', 'Cachos'], ['gota', 'Gota (tratamento)'], ['sobrancelha', 'Sobrancelha'], ['cilios', 'Cílios'], ['unhas', 'Unhas'],
   ['maquiagem', 'Maquiagem'], ['brilho', 'Brilho']];
-export const CATEGORIAS = ['Cabelo', 'Barba', 'Química e cor', 'Tratamentos', 'Sobrancelha', 'Cílios', 'Unhas', 'Estética', 'Outros'];
+export const CATEGORIAS = ['Cabelo', 'Barba', 'Química e cor', 'Tratamentos', 'Sobrancelha', 'Cílios', 'Unhas', 'Limpeza de pele', 'Estética', 'Outros'];
 // Lista pronta: [nome, minutos, ícone]
 export const CATALOGO = {
   'Cabelo': [['Corte masculino', 45, 'tesoura'], ['Corte feminino', 60, 'tesoura'], ['Corte infantil', 30, 'tesoura'], ['Escova', 45, 'secador'], ['Penteado', 60, 'pente'], ['Lavagem', 20, 'gota']],
@@ -202,7 +202,8 @@ export const CATALOGO = {
   'Sobrancelha': [['Design de sobrancelha', 30, 'sobrancelha'], ['Ajuste de sobrancelha', 15, 'sobrancelha'], ['Sobrancelha com henna', 45, 'sobrancelha'], ['Brow lamination', 60, 'sobrancelha'], ['Micropigmentação', 120, 'pincel']],
   'Cílios': [['Extensão de cílios', 120, 'cilios'], ['Manutenção de cílios', 60, 'cilios'], ['Lash lifting', 60, 'cilios'], ['Remoção de cílios', 30, 'cilios']],
   'Unhas': [['Manicure', 45, 'unhas'], ['Pedicure', 45, 'unhas'], ['Mão e pé', 90, 'unhas'], ['Esmaltação em gel', 60, 'unhas'], ['Alongamento de unhas', 150, 'unhas'], ['Manutenção do alongamento', 90, 'unhas'], ['Spa dos pés', 60, 'gota']],
-  'Estética': [['Maquiagem', 60, 'maquiagem'], ['Depilação', 30, 'brilho'], ['Limpeza de pele', 60, 'gota'], ['Dia da noiva', 240, 'brilho']]
+  'Limpeza de pele': [['Limpeza de pele', 60, 'gota'], ['Limpeza de pele profunda', 90, 'gota'], ['Peeling', 45, 'brilho'], ['Hidratação facial', 45, 'gota'], ['Máscara facial', 30, 'brilho']],
+  'Estética': [['Maquiagem', 60, 'maquiagem'], ['Depilação', 30, 'brilho'], ['Dia da noiva', 240, 'brilho']]
 };
 
 // ---------- tema claro / escuro ----------
@@ -324,4 +325,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612122336';
+export const VERSAO = '202612122341';

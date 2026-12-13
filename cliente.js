@@ -1,7 +1,7 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, definirPais, telPlaceholder, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
-} from './lib.js?v=202612122336';
+} from './lib.js?v=202612122341';
 
 const S = {}; // estado da tela do cliente
 // minutos entre os horários oferecidos (configurável em Personalização > Agenda e regras)
@@ -181,7 +181,7 @@ function telaHome() {
 }
 
 function gruposCliente() {
-  const ordem = (c) => { const i = CATEGORIAS.indexOf(c); return i < 0 ? 99 : i; };
+  const ordem = (c) => { const i = CATEGORIAS.indexOf(c); return i < 0 ? CATEGORIAS.length - 1.5 : i; };
   const mapa = new Map();
   S.servicos.forEach((s) => { const c = s.categoria || 'Outros'; if (!mapa.has(c)) mapa.set(c, []); mapa.get(c).push(s); });
   return [...mapa.entries()].sort((a, b) => ordem(a[0]) - ordem(b[0]));
