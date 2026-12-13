@@ -1,5 +1,5 @@
 // HoraH · métricas (Google Analytics 4 + Pixel da Meta). Sem ID = desligado.
-export const GA_ID = '';       // ex.: 'G-XXXXXXXXXX'
+export const GA_ID = 'G-SE0ZS9GX2C';       // ex.: 'G-XXXXXXXXXX'
 export const PIXEL_ID = '';    // ex.: '1234567890123456'
 
 const ativo = () => !!(GA_ID || PIXEL_ID);
