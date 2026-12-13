@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612122353';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612122353';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612130002';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612130002';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -105,7 +105,7 @@ export function lembrarDestino(hash) { try { localStorage.setItem(NEXT, hash); }
 export function destinoPendente() { try { const h = localStorage.getItem(NEXT); localStorage.removeItem(NEXT); return h; } catch (_) { return null; } }
 const voltaPara = () => location.origin + '/';
 // Link curto do cliente: agendahorah.shop/nome-da-barbearia
-export const SLUGS_RESERVADOS = ['ajuda', 'termos', 'politica', 'index', 'img', 'supabase', 'favicon', 'manifest', 'admin', 'painel', 'entrar', 'criar', 'planos', 'app', 'api', 'www', 'login', 'b', 'horah', 'icon', 'ver'];
+export const SLUGS_RESERVADOS = ['ajuda', 'termos', 'politica', 'index', 'img', 'supabase', 'favicon', 'manifest', 'admin', 'painel', 'entrar', 'criar', 'planos', 'app', 'api', 'www', 'login', 'b', 'horah', 'icon', 'ver', 'perto', 'cidade', 'buscar'];
 export const linkBarbearia = (slug) => location.origin + '/' + slug;
 export function slugDoCaminho() {
   const m = location.pathname.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
@@ -114,6 +114,7 @@ export function slugDoCaminho() {
 export function rotaAtual() {
   const h = location.hash;
   if (h && h !== '#' && h !== '#/') return h;
+  if (/^\/(perto|cidade|buscar)\/?$/.test(location.pathname)) return '#/perto';
   const s = slugDoCaminho();
   return s ? '#/b/' + s : '#/';
 }
@@ -325,4 +326,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612122353';
+export const VERSAO = '202612130002';

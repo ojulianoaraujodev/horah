@@ -1,9 +1,9 @@
 import {
   nomePapel, funcaoDe, linkBarbearia, sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais, tr
-} from './lib.js?v=202612122353';
-import { BARB_KEY } from './negocio.js?v=202612122353';
-import { abaRelatorios } from './relatorios.js?v=202612122353';
+} from './lib.js?v=202612130002';
+import { BARB_KEY } from './negocio.js?v=202612130002';
+import { abaRelatorios } from './relatorios.js?v=202612130002';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -893,6 +893,7 @@ function camposEndereco(b) {
       <div class="field" style="flex:1 1 90px"><label for="enum">Número</label><input class="inp" id="enum" maxlength="10" value="${e(b.numero || '')}" placeholder="214"></div></div>
       <div class="field"><label for="ebai">Bairro</label><input class="inp" id="ebai" maxlength="60" value="${e(b.bairro || '')}" placeholder="Ex.: Moinhos de Vento"></div>`}
     <div class="field"><label for="ecomp">Complemento <span class="muted">(opcional)</span></label><input class="inp" id="ecomp" maxlength="60" value="${e(b.complemento || '')}" placeholder="${us ? 'Ex.: Suite 2' : 'Ex.: Sala 3'}"></div>
+    <label class="row" style="gap:10px;align-items:flex-start;margin-top:4px"><input type="checkbox" id="eDir" ${b.no_diretorio ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold);margin-top:2px"><span><span style="font-weight:600">Aparecer em "Barbearias na minha cidade"</span><br><span class="small muted">Clientes da sua cidade encontram sua barbearia na busca da HoraH e agendam pelo seu link.</span></span></label>
     <div class="small muted" id="eAviso">${us ? 'Aparece no app dos clientes e no botão "Como chegar".' : 'Digite o CEP para preencher o resto sozinho. Aparece no app dos clientes e no botão "Como chegar".'}</div>`;
 }
 function ligarEndereco() {
@@ -918,7 +919,7 @@ function ligarEndereco() {
 function lerEndereco() {
   const v = (id) => ($(id)?.value || '').trim() || null;
   const pais = $('#bpais')?.value || 'BR', us = pais === 'US';
-  const a = { cep: v('#ecep'), logradouro: v('#erua'), numero: us ? null : v('#enum'), complemento: v('#ecomp'), bairro: us ? null : v('#ebai'), cidade: v('#ecid'), uf: v('#euf') };
+  const a = { no_diretorio: !!$('#eDir')?.checked, cep: v('#ecep'), logradouro: v('#erua'), numero: us ? null : v('#enum'), complemento: v('#ecomp'), bairro: us ? null : v('#ebai'), cidade: v('#ecid'), uf: v('#euf') };
   // texto único usado no app do cliente, no calendário e no mapa
   const ruaNum = [a.logradouro, a.numero].filter(Boolean).join(', ');
   const local = us ? [a.cidade, [a.uf, a.cep].filter(Boolean).join(' ')].filter(Boolean).join(', ')
@@ -999,6 +1000,7 @@ function subIdentidade() {
         whatsapp: $('#bw').value.trim() || null, instagram: ig || null, cor: corSel && corSel.toUpperCase() !== '#C9A45C' ? corSel.toUpperCase() : null,
         cena: f.querySelector('input[name=cena]:checked')?.value || 'barbearia', tema_padrao: $('#tp').value, ...lerEndereco() };
       if (mud.cidade && !mud.uf) throw new Error(mud.pais === 'US' ? 'Escolha o estado.' : 'Escolha o estado (UF).');
+      if (mud.no_diretorio && (!mud.cidade || !mud.uf)) throw new Error('Para aparecer em "Barbearias na minha cidade", preencha a cidade e o estado.');
       await salvarBarb(mud); aplicarMarca(P.barb.cor); toast('Identidade salva.'); desenhar();
     } catch (err) { erro(err); }
   };

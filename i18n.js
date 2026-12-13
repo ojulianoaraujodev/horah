@@ -188,6 +188,25 @@ const D = {
 "Concluir atendimento": "Complete appointment",
 "Concluir e agendar": "Finish and book",
 "Concluir e registrar": "Complete and record",
+"Encontre e agende": "Find and book",
+"Barbearias na minha cidade": "Barbershops in my city",
+"Escolha onde você está para ver as barbearias e salões que agendam pela HoraH.": "Choose where you are to see barbershops and salons that take bookings on HoraH.",
+"Brasil": "Brazil",
+"Estados Unidos": "United States",
+"Nenhum ainda": "None yet",
+"Escolha a cidade": "Choose the city",
+"Tem uma barbearia ou salão?": "Own a barbershop or salon?",
+"Cadastre grátis, receba agendamentos pelo seu link e apareça aqui para os clientes da sua cidade.": "Sign up free, take bookings through your link and show up here for clients in your city.",
+"Conhecer a HoraH": "Discover HoraH",
+"agendamento para barbearias e salões": "booking for barbershops and salons",
+"Escolha o estado e a cidade.": "Choose the state and city.",
+"Ainda não há barbearias listadas neste país. Volte em breve!": "No barbershops listed in this country yet. Check back soon!",
+"Agendar horário": "Book a time",
+"Nenhuma barbearia listada nessa cidade ainda.": "No barbershops listed in this city yet.",
+"Aparecer em \"Barbearias na minha cidade\"": "Show in \"Barbershops in my city\"",
+"Clientes da sua cidade encontram sua barbearia na busca da HoraH e agendam pelo seu link.": "Clients in your city find your shop in HoraH search and book through your link.",
+"Para aparecer em \"Barbearias na minha cidade\", preencha a cidade e o estado.": "To show in \"Barbershops in my city\", fill in the city and state.",
+
 "CEP": "ZIP code",
 "ZIP code": "ZIP code",
 "Estado": "State",
@@ -946,6 +965,7 @@ const plural = (n, um, varios) => (Number(n) === 1 ? um : varios);
 // frases com números e nomes no meio
 const DIAS_EN = { Domingo: 'Sunday', Segunda: 'Monday', 'Terça': 'Tuesday', Quarta: 'Wednesday', Quinta: 'Thursday', Sexta: 'Friday', 'Sábado': 'Saturday' };
 const P = [
+  [/^(\d+) (opção|opções) em (.+)$/, (m) => `${m[1]} ${m[1] === '1' ? 'option' : 'options'} in ${m[3]}`],
   [/^Nome da função de (.+) \(ex\.: Esteticista, Maquiadora\):$/, (m) => `Role name for ${m[1]} (e.g.: Esthetician, Makeup artist):`],
   [/^Função de (.+): (.+)\. Permissões continuam as de (.+)\.$/, (m) => `${m[1]}'s role: ${m[2]}. Permissions stay as ${tr(m[3])}.`],
   [/^Função de (.+)$/, (m) => `Role of ${m[1]}`],

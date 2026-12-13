@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612122353';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612130002';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
@@ -19,7 +19,7 @@ const T = EN ? {
   extra: (v) => `More than 10 professionals? ${v}/month each extra.`,
   passosH: 'How the trial works',
   passos: [['Create your shop', 'Pick a name and your link. Takes a few minutes.'], ['Add team and services', 'Invite your barbers, set permissions and upload photos.'], ['Share the link', 'Clients sign in with Google and book on their own.']],
-  rodape: 'HoraH · booking for barbershops and salons', pol: 'Privacy Policy', ter: 'Terms of Use', aj: 'Help', entrar: 'I have an account · Sign in'
+  rodape: 'HoraH · booking for barbershops and salons', pol: 'Privacy Policy', ter: 'Terms of Use', aj: 'Help', perto: 'Barbershops in my city', entrar: 'I have an account · Sign in'
 } : {
   eyebrow: 'Para barbearias e salões de beleza',
   h1: ['Seu cliente agenda.', 'Você <span class="g">corta.</span>'],
@@ -38,7 +38,7 @@ const T = EN ? {
   extra: (v) => `Mais de 10 profissionais? ${v}/mês por adicional.`,
   passosH: 'Como funciona o teste',
   passos: [['Crie a conta da barbearia', 'Escolha o nome e o seu link. Leva poucos minutos.'], ['Cadastre equipe e serviços', 'Convide os barbeiros, defina as permissões e envie suas fotos.'], ['Mande o link aos clientes', 'Eles entram com o Google e agendam sozinhos.']],
-  rodape: 'HoraH · agendamento para barbearias e salões', pol: 'Política de Privacidade', ter: 'Termos de Uso', aj: 'Ajuda', entrar: 'Já sou cliente · Entrar'
+  rodape: 'HoraH · agendamento para barbearias e salões', pol: 'Política de Privacidade', ter: 'Termos de Uso', aj: 'Ajuda', perto: 'Barbearias na minha cidade', entrar: 'Já sou cliente · Entrar'
 };
 const ck = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 const fmtv = (pais, v) => (pais === 'US' ? '$' + (Number.isInteger(v) ? v : v.toFixed(2)) : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }));
@@ -69,7 +69,7 @@ export function landing() {
   <div class="wrap land">
     <header class="row" style="justify-content:space-between">
       <a class="wordmark" href="#/">Hora<span>H</span></a>
-      <div class="row" style="gap:8px">${botaoTema()}<a class="btn btn-sm" href="#/entrar">${T.entrar}</a></div>
+      <div class="row" style="gap:8px">${botaoTema()}<a class="btn btn-sm btn-ghost lp-perto" href="#/perto">${T.perto}</a><a class="btn btn-sm" href="#/entrar">${T.entrar}</a></div>
     </header>
 
     <section class="lp-hero" id="lpHero">
@@ -110,7 +110,7 @@ export function landing() {
         ${T.passos.map(([t, d], i) => `<div class="card tilt" style="padding:22px"><div style="font-family:var(--disp);font-size:28px;color:var(--gold)">${i + 1}</div><div style="margin-top:10px;font-size:16px;font-weight:600">${t}</div><div class="small muted" style="margin-top:6px;line-height:1.55">${d}</div></div>`).join('')}
       </div>
     </section>
-    <footer class="small muted" style="text-align:center">${T.rodape} · <a href="politica.html${EN ? '?lang=en' : ''}">${T.pol}</a> · <a href="termos.html${EN ? '?lang=en' : ''}">${T.ter}</a> · <a href="ajuda.html${EN ? '?lang=en' : ''}">${T.aj}</a></footer>
+    <footer class="small muted" style="text-align:center">${T.rodape} · <a href="politica.html${EN ? '?lang=en' : ''}">${T.pol}</a> · <a href="termos.html${EN ? '?lang=en' : ''}">${T.ter}</a> · <a href="ajuda.html${EN ? '?lang=en' : ''}">${T.aj}</a> · <a href="#/perto">${T.perto}</a></footer>
   </div>`);
   efeitos();
 }
