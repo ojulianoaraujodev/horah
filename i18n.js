@@ -2,7 +2,14 @@
 // Traduz a tela automaticamente: textos, placeholders, títulos, avisos e confirmações.
 export const LANG = (() => {
   try { const s = localStorage.getItem('horah_lang'); if (s === 'pt' || s === 'en') return s; } catch (_) {}
-  return /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
+  // 1) escolha manual (botão PT/EN)  2) país pelo fuso horário do aparelho  3) idioma do navegador  4) inglês
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (/^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Maceio|Araguaina|Santarem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Eirunepe|Noronha)$|^Brazil\//.test(tz)) return 'pt';
+    if (/^Europe\/Lisbon$|^Atlantic\/(Azores|Madeira)$|^Africa\/(Luanda|Maputo)$/.test(tz)) return 'pt';
+    if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Juneau|Sitka|Nome|Adak|Boise|Detroit|Menominee|Metlakatla|Yakutat|Indiana\/.*|Kentucky\/.*|North_Dakota\/.*)$|^Pacific\/Honolulu$|^US\//.test(tz)) return 'en';
+  } catch (_) {}
+  return /^pt/i.test(navigator.language || '') ? 'pt' : 'en';
 })();
 export const EN = LANG === 'en';
 document.documentElement.lang = EN ? 'en' : 'pt-BR';
