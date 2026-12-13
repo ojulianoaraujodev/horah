@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612122244';
+import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612122310';
 
 export const BARB_KEY = 'horah_barb';
 
@@ -110,7 +110,24 @@ export async function criar(planoInicial) {
     bindLogin();
     return;
   }
-  
+  // cada e-mail pode ser Dono de uma única barbearia
+  await sb.rpc('aceitar_convites');
+  const { data: minhas } = await sb.rpc('minhas_barbearias');
+  const propria = (minhas || []).find((b) => b.papel === 'dono');
+  if (propria) {
+    mount(`${figuras(6)}<div class="split">${ladoEsquerdo()}<div class="split-r"><div class="step stack" style="gap:16px">
+      <h1 style="font-size:26px">Você já tem uma barbearia</h1>
+      <p class="muted" style="margin:0;line-height:1.5">A conta <b style="color:var(--tx)">${e(u.email)}</b> já é Dono de <b style="color:var(--tx)">${e(propria.nome)}</b>. Cada e-mail pode ter só 1 barbearia.</p>
+      <button class="btn btn-gold btn-lg" data-id="${propria.id}">Ir para o painel</button>
+      <button class="btn btn-ghost" data-a="sair">Entrar com outra conta</button>
+      <p class="small muted" style="margin:0">Precisa de outra unidade? Fale com a HoraH: agendahorah@gmail.com</p>
+    </div></div></div>`);
+    app().onclick = async (ev) => {
+      const b = ev.target.closest('[data-id]'); if (b) escolher(b.dataset.id);
+      if (ev.target.closest('[data-a="sair"]')) await sair();
+    };
+    return;
+  }
   mount(`${figuras(6)}<div class="split">${ladoEsquerdo()}<div class="split-r"><div>
     <form id="fCriar" class="step stack" style="gap:16px">
       <h1 style="font-size:28px">Sua barbearia</h1>

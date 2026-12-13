@@ -188,6 +188,14 @@ const D = {
 "Concluir atendimento": "Complete appointment",
 "Concluir e agendar": "Finish and book",
 "Concluir e registrar": "Complete and record",
+"Você já tem uma barbearia": "You already have a barbershop",
+"Ir para o painel": "Go to dashboard",
+"A conta": "The account",
+"já é Dono de": "already owns",
+". Cada e-mail pode ter só 1 barbearia.": ". Each email can have only 1 barbershop.",
+"Esta conta já tem uma barbearia cadastrada. Cada e-mail pode ter só 1 barbearia. Se precisar de outra unidade, fale com a HoraH: agendahorah@gmail.com": "This account already has a barbershop. Each email can have only 1 barbershop. If you need another location, contact HoraH: agendahorah@gmail.com",
+"Precisa de outra unidade? Fale com a HoraH: agendahorah@gmail.com": "Need another location? Contact HoraH: agendahorah@gmail.com",
+
 "Anotado": "On tab",
 "Anotado (a receber)": "On tab (to receive)",
 "Anotar (pagar depois)": "Put on tab (pay later)",
@@ -877,6 +885,7 @@ const plural = (n, um, varios) => (Number(n) === 1 ? um : varios);
 // frases com números e nomes no meio
 const DIAS_EN = { Domingo: 'Sunday', Segunda: 'Monday', 'Terça': 'Tuesday', Quarta: 'Wednesday', Quinta: 'Thursday', Sexta: 'Friday', 'Sábado': 'Saturday' };
 const P = [
+  [/^A conta (.+) já é Dono de (.+)\. Cada e-mail pode ter só 1 barbearia\.$/, (m) => `The account ${m[1]} already owns ${m[2]}. Each email can have only 1 barbershop.`],
   [/^(\d+) atendimentos? pagos?$/, (m) => `${m[1]} paid appointment${m[1] === '1' ? '' : 's'}`],
   [/^Anotado em (.+), recebido$/, (m) => `On tab since ${m[1]}, received`],
   [/^Recebido · (.+) no (.+)\.$/, (m) => `Received · ${m[1]} via ${tr(m[2])}.`],
