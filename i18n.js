@@ -188,6 +188,12 @@ const D = {
 "Concluir atendimento": "Complete appointment",
 "Concluir e agendar": "Finish and book",
 "Concluir e registrar": "Complete and record",
+"Trocar capa": "Change cover",
+"+ Foto de capa": "+ Cover photo",
+"Remover capa": "Remove cover",
+"Trocar foto de capa": "Change cover photo",
+"Adicionar foto de capa": "Add cover photo",
+
 "Limpeza de pele profunda": "Deep facial cleansing",
 "Peeling": "Peel",
 "Hidratação facial": "Facial hydration",

@@ -447,3 +447,9 @@ dialog{max-height:calc(100vh - 32px);overflow:auto}
 .lp-psec{align-items:center;text-align:center}.lp-psec .lead{max-width:560px}.lp-psec .lp-plans{width:100%;text-align:left}
 .lp-psec .lp-sw{align-self:center}
 #tab .detail.surge{animation:flipIn .45s cubic-bezier(.2,.8,.2,1) both;scroll-margin-top:12px}
+/* capa do serviço com o ícone padrão por cima */
+.svc .img .ic-mini{position:absolute;left:10px;bottom:10px;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb, var(--card) 82%, transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:1}
+.svc .img .ic-mini svg{width:18px;height:18px}
+.svc .img img{transition:transform .4s ease}.svc:hover .img img{transform:scale(1.04)}
+.thumb-ic{position:absolute;right:2px;bottom:2px;width:22px;height:22px;border-radius:8px;background:var(--card);border:1px solid color-mix(in srgb, var(--gold) 50%, transparent);display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.thumb-ic svg{width:13px;height:13px}

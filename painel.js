@@ -1,9 +1,9 @@
 import {
   nomePapel, funcaoDe, linkBarbearia, sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais, tr
-} from './lib.js?v=202612122341';
-import { BARB_KEY } from './negocio.js?v=202612122341';
-import { abaRelatorios } from './relatorios.js?v=202612122341';
+} from './lib.js?v=202612122344';
+import { BARB_KEY } from './negocio.js?v=202612122344';
+import { abaRelatorios } from './relatorios.js?v=202612122344';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -1000,7 +1000,7 @@ function subServicos() {
       ${P.servicos.length ? gruposServicos().map(([cat, lista]) => `
         <div class="small gold" style="padding:14px 0 2px;letter-spacing:1px;text-transform:uppercase">${e(cat)}</div>
         ${lista.map((s) => `<div class="list-row" style="flex-wrap:wrap" data-svc="${s.id}">
-        <label class="thumb" style="cursor:pointer" title="Trocar foto">${s.imagem_url ? `<img src="${e(s.imagem_url)}" alt="">` : IC[s.icone] || IC.tesoura}<input type="file" accept="image/*" class="sr" data-foto="${s.id}"></label>
+        <label class="thumb" style="cursor:pointer;position:relative" title="${s.imagem_url ? 'Trocar foto de capa' : 'Adicionar foto de capa'}">${s.imagem_url ? `<img src="${e(s.imagem_url)}" alt=""><span class="thumb-ic">${IC[s.icone] || IC.tesoura}</span>` : IC[s.icone] || IC.tesoura}<input type="file" accept="image/*" class="sr" data-foto="${s.id}"></label>
         <input class="inp" data-f="nome" value="${e(s.nome)}" style="flex:1 1 170px;height:40px" aria-label="Nome do serviço">
         <select class="inp" data-f="categoria" style="width:auto;height:40px" aria-label="Categoria">${categoriasTodas().map((c) => `<option value="${e(c)}" ${(s.categoria || 'Outros') === c ? 'selected' : ''}>${e(c)}</option>`).join('')}<option value="__nova">Outra categoria…</option></select>
         <input class="inp" data-f="duracao_min" type="number" min="5" max="600" step="5" value="${s.duracao_min}" style="width:82px;height:40px" aria-label="Duração em minutos"><span class="small muted">min</span>
@@ -1008,7 +1008,8 @@ function subServicos() {
         <input class="inp" data-f="preco" type="number" min="0" step="0.01" value="${Number(s.preco)}" style="width:92px;height:40px" aria-label="Preço"><span class="small muted">${SIM()}</span>
         <select class="inp" data-f="icone" style="width:auto;height:40px" aria-label="Ícone padrão">${ICONES.map(([v, l]) => `<option value="${v}" ${s.icone === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <button type="button" class="sw" role="switch" aria-checked="${s.ativo}" data-f="ativo" aria-label="Serviço ativo"><span></span></button>
-        ${s.imagem_url ? `<button class="btn btn-sm btn-ghost" data-a="semFoto">Usar ícone padrão</button>` : ''}
+        <label class="btn btn-sm" style="cursor:pointer">${s.imagem_url ? 'Trocar capa' : '+ Foto de capa'}<input type="file" accept="image/*" class="sr" data-foto="${s.id}"></label>
+        ${s.imagem_url ? `<button class="btn btn-sm btn-ghost" data-a="semFoto">Remover capa</button>` : ''}
         <button class="btn btn-sm btn-ghost" data-a="delSvc">Excluir</button>
       </div>`).join('')}`).join('') : '<p class="muted">Nenhum serviço ainda. Comece pela lista pronta.</p>'}
       <div class="small muted" style="padding-top:8px">As mudanças salvam sozinhas. Quem faz cada serviço você escolhe em Equipe e permissões.</div>

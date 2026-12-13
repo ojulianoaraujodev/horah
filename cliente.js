@@ -1,7 +1,7 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, definirPais, telPlaceholder, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
-} from './lib.js?v=202612122341';
+} from './lib.js?v=202612122344';
 
 const S = {}; // estado da tela do cliente
 // minutos entre os horários oferecidos (configurável em Personalização > Agenda e regras)
@@ -172,7 +172,7 @@ function telaHome() {
     <div class="sec-h"><h2>Escolha o serviço</h2><span class="small muted">1 de 3</span></div>
     ${S.servicos.length ? `<div class="svc-grid stagger">${gruposCliente().map(([cat, lista], gi, arr) => (arr.length > 1 ? `<div class="eyebrow" style="grid-column:1/-1;padding:${gi ? '14px' : '0'} 4px 0">${e(cat)}</div>` : '') + lista.map((s) => `
       <button class="svc tilt ${S.svc === s.id ? 'on' : ''}" data-a="svc" data-id="${s.id}" aria-pressed="${S.svc === s.id}">
-        <div class="img">${s.imagem_url ? `<img src="${e(s.imagem_url)}" alt="">` : `<div class="ic">${IC[s.icone] || IC.tesoura}</div>`}
+        <div class="img">${s.imagem_url ? `<img src="${e(s.imagem_url)}" alt="" loading="lazy"><div class="ic ic-mini">${IC[s.icone] || IC.tesoura}</div>` : `<div class="ic">${IC[s.icone] || IC.tesoura}</div>`}
           ${S.svc === s.id ? `<div class="check">${IC.check}</div>` : ''}</div>
         <div class="txt"><div class="nm">${e(s.nome)}</div><div class="mt">${s.duracao_min} min${precoTxt(s) ? ' · ' + precoTxt(s) : ''}</div></div>
       </button>`).join('')).join('')}</div>` : '<p class="pad muted">Esta barbearia ainda não cadastrou serviços.</p>'}
