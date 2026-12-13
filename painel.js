@@ -1,9 +1,9 @@
 import {
   nomePapel, funcaoDe, linkBarbearia, sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais, tr
-} from './lib.js?v=202612122344';
-import { BARB_KEY } from './negocio.js?v=202612122344';
-import { abaRelatorios } from './relatorios.js?v=202612122344';
+} from './lib.js?v=202612122353';
+import { BARB_KEY } from './negocio.js?v=202612122353';
+import { abaRelatorios } from './relatorios.js?v=202612122353';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -874,6 +874,59 @@ async function abaPersonalizar() {
 }
 
 // ---------- Identidade ----------
+// ---------- Endereço (separado em campos, para o diretório de barbearias no futuro) ----------
+const UFS_BR = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
+const UFS_US = ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY'];
+function camposEndereco(b) {
+  const us = (b.pais || 'BR') === 'US';
+  // endereço antigo (texto livre) vai para o campo da rua, para não se perder
+  const rua = b.logradouro ?? (b.cidade ? '' : b.endereco || '');
+  const ufs = us ? UFS_US : UFS_BR;
+  return `<div style="font-weight:600">Endereço</div>
+    <div class="grid2">
+      <div class="field"><label for="ecep">${us ? 'ZIP code' : 'CEP'}</label><input class="inp" id="ecep" inputmode="numeric" maxlength="${us ? 10 : 9}" value="${e(b.cep || '')}" placeholder="${us ? '00000' : '00000-000'}"></div>
+      <div class="field"><label for="euf">${us ? 'Estado' : 'Estado (UF)'}</label><select class="inp" id="euf"><option value="">Escolha</option>${ufs.map((u) => `<option ${b.uf === u ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label for="ecid">Cidade</label><input class="inp" id="ecid" maxlength="60" value="${e(b.cidade || '')}" placeholder="${us ? 'Ex.: Miami' : 'Ex.: Porto Alegre'}"></div>
+    ${us ? `<div class="field"><label for="erua">Endereço (número e rua)</label><input class="inp" id="erua" maxlength="120" value="${e(rua)}" placeholder="Ex.: 214 Bedford Ave"></div>`
+      : `<div class="row" style="gap:12px;align-items:flex-end"><div class="field" style="flex:3 1 200px"><label for="erua">Rua</label><input class="inp" id="erua" maxlength="120" value="${e(rua)}" placeholder="Ex.: Rua Padre Chagas"></div>
+      <div class="field" style="flex:1 1 90px"><label for="enum">Número</label><input class="inp" id="enum" maxlength="10" value="${e(b.numero || '')}" placeholder="214"></div></div>
+      <div class="field"><label for="ebai">Bairro</label><input class="inp" id="ebai" maxlength="60" value="${e(b.bairro || '')}" placeholder="Ex.: Moinhos de Vento"></div>`}
+    <div class="field"><label for="ecomp">Complemento <span class="muted">(opcional)</span></label><input class="inp" id="ecomp" maxlength="60" value="${e(b.complemento || '')}" placeholder="${us ? 'Ex.: Suite 2' : 'Ex.: Sala 3'}"></div>
+    <div class="small muted" id="eAviso">${us ? 'Aparece no app dos clientes e no botão "Como chegar".' : 'Digite o CEP para preencher o resto sozinho. Aparece no app dos clientes e no botão "Como chegar".'}</div>`;
+}
+function ligarEndereco() {
+  const cep = $('#ecep'); if (!cep) return;
+  const us = $('#bpais')?.value === 'US';
+  cep.oninput = async () => {
+    if (us) { cep.value = cep.value.replace(/[^\d-]/g, '').slice(0, 10); return; }
+    const d = cep.value.replace(/\D/g, '').slice(0, 8);
+    cep.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
+    if (d.length !== 8) return;
+    try {
+      $('#eAviso').textContent = tr('Buscando o CEP…');
+      const r = await fetch(`https://viacep.com.br/ws/${d}/json/`).then((x) => x.json());
+      if (r.erro) { $('#eAviso').textContent = tr('CEP não encontrado. Preencha os campos abaixo.'); return; }
+      if (r.logradouro) $('#erua').value = r.logradouro;
+      if (r.bairro) $('#ebai').value = r.bairro;
+      if (r.localidade) $('#ecid').value = r.localidade;
+      if (r.uf) $('#euf').value = r.uf;
+      $('#eAviso').textContent = tr('Endereço encontrado. Agora coloque o número.'); $('#enum').focus();
+    } catch (_) { $('#eAviso').textContent = tr('Não foi possível buscar o CEP agora. Preencha os campos abaixo.'); }
+  };
+}
+function lerEndereco() {
+  const v = (id) => ($(id)?.value || '').trim() || null;
+  const pais = $('#bpais')?.value || 'BR', us = pais === 'US';
+  const a = { cep: v('#ecep'), logradouro: v('#erua'), numero: us ? null : v('#enum'), complemento: v('#ecomp'), bairro: us ? null : v('#ebai'), cidade: v('#ecid'), uf: v('#euf') };
+  // texto único usado no app do cliente, no calendário e no mapa
+  const ruaNum = [a.logradouro, a.numero].filter(Boolean).join(', ');
+  const local = us ? [a.cidade, [a.uf, a.cep].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+    : [a.bairro, [a.cidade, a.uf].filter(Boolean).join('/')].filter(Boolean).join(', ');
+  a.endereco = [ruaNum, a.complemento, local].filter(Boolean).join(us ? ', ' : ' - ').slice(0, 200) || null;
+  return a;
+}
+
 function subIdentidade() {
   const b = P.barb, dono = P.papel === 'dono', cor = (b.cor || '#C9A45C').toUpperCase();
   $('#subtab').innerHTML = `<form id="fIdent" class="step row" style="align-items:flex-start;gap:18px">
@@ -902,7 +955,6 @@ function subIdentidade() {
       <div class="card stack" style="gap:12px">
         <div class="field"><label for="bn">Nome</label><input class="inp" id="bn" value="${e(b.nome)}" required maxlength="80"></div>
         <div class="field"><label for="bv">Mensagem de boas-vindas</label><textarea class="inp" id="bv" maxlength="280" placeholder="Ex.: Bem-vindo! Aqui o café é por nossa conta ☕">${e(b.boas_vindas || '')}</textarea></div>
-        <div class="field"><label for="be">Endereço</label><input class="inp" id="be" value="${e(b.endereco || '')}" placeholder="Rua, número, bairro"></div>
         <div class="field"><label for="bm">Link do Google Maps (para "Como chegar")</label><input class="inp" id="bm" type="url" value="${e(b.maps_url || '')}" placeholder="https://maps.app.goo.gl/..."></div>
         <div class="grid2">
           <div class="field"><label for="bw">WhatsApp</label><input class="inp" id="bw" type="tel" value="${e(b.whatsapp || '')}" placeholder="${telPlaceholder()}"></div>
@@ -913,6 +965,7 @@ function subIdentidade() {
           <div class="field"><label for="bfuso">Fuso horário</label><select class="inp" id="bfuso">${FUSOS[b.pais === 'US' ? 'US' : 'BR'].map(([v, l]) => `<option value="${v}" ${b.fuso === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         </div>
       </div>
+      <div class="card stack" style="gap:12px" id="endCard">${camposEndereco(b)}</div>
       ${dono ? `<div class="card stack" style="gap:10px"><div style="font-weight:600">Plano Completo</div>
         <div class="small">Tudo liberado · até ${LIMITE_PROFS + Number(b.extras || 0)} profissionais · ${money(PRECOS[b.pais === 'US' ? 'US' : 'BR'].mes)}/mês ou ${money(PRECOS[b.pais === 'US' ? 'US' : 'BR'].tri)} a cada 3 meses</div>
         ${b.assinatura_ativa ? `<div class="small muted">${b.pago_ate ? 'Liberado até ' + dm(new Date(b.pago_ate)) + '.' : 'Plano ativo.'} ${b.pais === 'US' ? 'Para renovar, faça um novo pagamento quando quiser: o tempo é somado ao que já tem.' : 'A renovação é automática pela Kiwify.'}</div>` : '<div class="small muted">Durante o teste grátis você já usa tudo. Para continuar depois, escolha mensal ou 3 meses.</div>'}
@@ -929,7 +982,9 @@ function subIdentidade() {
     const p = ev.target.value; definirPais(p);
     $('#bfuso').innerHTML = FUSOS[p].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
     bw.placeholder = telPlaceholder(); bw.value = mascaraTel(bw.value);
+    const atual = lerEndereco(); $('#endCard').innerHTML = camposEndereco({ ...atual, pais: p }); ligarEndereco();
   };
+  ligarEndereco();
   f.querySelectorAll('[data-cor]').forEach((s) => (s.onclick = () => { corSel = s.dataset.cor; f.querySelectorAll('.swatch').forEach((x) => x.classList.toggle('on', x === s)); aplicarMarca(corSel); }));
   $('#corLivre').oninput = (ev) => { corSel = ev.target.value.toUpperCase(); f.querySelectorAll('.swatch').forEach((x) => x.classList.remove('on')); aplicarMarca(corSel); };
   f.querySelectorAll('[data-up]').forEach((inp) => (inp.onchange = async () => {
@@ -940,9 +995,10 @@ function subIdentidade() {
     ev.preventDefault();
     try {
       let ig = $('#bi').value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, '');
-      const mud = { pais: $('#bpais').value, fuso: $('#bfuso').value, nome: $('#bn').value.trim(), boas_vindas: $('#bv').value.trim() || null, endereco: $('#be').value.trim() || null, maps_url: $('#bm').value.trim() || null,
+      const mud = { pais: $('#bpais').value, fuso: $('#bfuso').value, nome: $('#bn').value.trim(), boas_vindas: $('#bv').value.trim() || null, maps_url: $('#bm').value.trim() || null,
         whatsapp: $('#bw').value.trim() || null, instagram: ig || null, cor: corSel && corSel.toUpperCase() !== '#C9A45C' ? corSel.toUpperCase() : null,
-        cena: f.querySelector('input[name=cena]:checked')?.value || 'barbearia', tema_padrao: $('#tp').value };
+        cena: f.querySelector('input[name=cena]:checked')?.value || 'barbearia', tema_padrao: $('#tp').value, ...lerEndereco() };
+      if (mud.cidade && !mud.uf) throw new Error(mud.pais === 'US' ? 'Escolha o estado.' : 'Escolha o estado (UF).');
       await salvarBarb(mud); aplicarMarca(P.barb.cor); toast('Identidade salva.'); desenhar();
     } catch (err) { erro(err); }
   };
