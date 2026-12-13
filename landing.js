@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612120054';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612122223';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
