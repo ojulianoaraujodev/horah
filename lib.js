@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612122310';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612122310';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612122318';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612122318';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -28,6 +28,7 @@ export function erro(err) {
 }
 function traduz(m) {
   if (/duplicate key.*slug/i.test(m)) return 'Esse link já está em uso. Escolha outro.';
+  if (/slug_reservado/i.test(m)) return 'Esse link é reservado. Escolha outro.';
   if (/duplicate key.*email/i.test(m)) return 'Essa pessoa já está na equipe.';
   if (/row-level security|permission denied/i.test(m)) return 'Seu papel não tem permissão para isso.';
   if (/rate limit/i.test(m)) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
@@ -102,15 +103,28 @@ export function mascaraTel(v) {
 const NEXT = 'horah_next';
 export function lembrarDestino(hash) { try { localStorage.setItem(NEXT, hash); } catch (_) {} }
 export function destinoPendente() { try { const h = localStorage.getItem(NEXT); localStorage.removeItem(NEXT); return h; } catch (_) { return null; } }
-const voltaPara = () => location.origin + location.pathname;
+const voltaPara = () => location.origin + '/';
+// Link curto do cliente: agendahorah.shop/nome-da-barbearia
+export const SLUGS_RESERVADOS = ['ajuda', 'termos', 'politica', 'index', 'img', 'supabase', 'favicon', 'manifest', 'admin', 'painel', 'entrar', 'criar', 'planos', 'app', 'api', 'www', 'login', 'b', 'horah', 'icon', 'ver'];
+export const linkBarbearia = (slug) => location.origin + '/' + slug;
+export function slugDoCaminho() {
+  const m = location.pathname.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
+  return m && !SLUGS_RESERVADOS.includes(m[1]) ? m[1] : null;
+}
+export function rotaAtual() {
+  const h = location.hash;
+  if (h && h !== '#' && h !== '#/') return h;
+  const s = slugDoCaminho();
+  return s ? '#/b/' + s : '#/';
+}
 
 export async function entrarGoogle() {
-  lembrarDestino(location.hash || '#/');
+  lembrarDestino(rotaAtual());
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: voltaPara() } });
   if (error) erro(error);
 }
 export async function entrarEmail(email) {
-  lembrarDestino(location.hash || '#/');
+  lembrarDestino(rotaAtual());
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: voltaPara() } });
   if (error) { erro(error); return false; }
   return true;
@@ -305,4 +319,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612122310';
+export const VERSAO = '202612122318';

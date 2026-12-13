@@ -1,16 +1,16 @@
-import { sb, destinoPendente, loading, mount, e, iniciarTema } from './lib.js?v=202612122310';
-import { iniciarIdioma } from './i18n.js?v=202612122310';
+import { sb, destinoPendente, loading, mount, e, iniciarTema, rotaAtual } from './lib.js?v=202612122318';
+import { iniciarIdioma } from './i18n.js?v=202612122318';
 iniciarTema();
 iniciarIdioma();
 
 const rotas = [
-  [/^#?\/?$/, () => import('./landing.js?v=202612122310').then((m) => m.landing())],
-  [/^#\/planos$/, () => import('./landing.js?v=202612122310').then((m) => m.landing())],
-  [/^#\/entrar$/, () => import('./negocio.js?v=202612122310').then((m) => m.entrar())],
-  [/^#\/criar(?:\?plano=(\w+))?$/, (p) => import('./negocio.js?v=202612122310').then((m) => m.criar(p[1]))],
-  [/^#\/painel$/, () => import('./painel.js?v=202612122310').then((m) => m.painel())],
-  [/^#\/admin$/, () => import('./admin.js?v=202612122310').then((m) => m.admin())],
-  [/^#\/b\/([a-z0-9-]+)(\?ver=1)?$/, (p) => import('./cliente.js?v=202612122310').then((m) => m.cliente(p[1], !!p[2]))]
+  [/^#?\/?$/, () => import('./landing.js?v=202612122318').then((m) => m.landing())],
+  [/^#\/planos$/, () => import('./landing.js?v=202612122318').then((m) => m.landing())],
+  [/^#\/entrar$/, () => import('./negocio.js?v=202612122318').then((m) => m.entrar())],
+  [/^#\/criar(?:\?plano=(\w+))?$/, (p) => import('./negocio.js?v=202612122318').then((m) => m.criar(p[1]))],
+  [/^#\/painel$/, () => import('./painel.js?v=202612122318').then((m) => m.painel())],
+  [/^#\/admin$/, () => import('./admin.js?v=202612122318').then((m) => m.admin())],
+  [/^#\/b\/([a-z0-9-]+)(\?ver=1)?$/, (p) => import('./cliente.js?v=202612122318').then((m) => m.cliente(p[1], !!p[2]))]
 ];
 
 // Favicon: dourado na página de vendas, preto com anel no sistema (painel, login, agendamento do cliente)
@@ -29,7 +29,7 @@ function trocarIcone(h) {
 }
 
 async function rotear() {
-  const h = location.hash || '#/';
+  const h = rotaAtual();
   trocarIcone(h);
   for (const [re, fn] of rotas) {
     const m = h.match(re);
@@ -50,7 +50,7 @@ async function iniciar() {
   await sb.auth.getSession();
   if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + location.hash);
   const destino = destinoPendente();
-  if (destino && destino !== location.hash) { location.hash = destino; return; }
+  if (destino && destino !== rotaAtual()) { location.hash = destino; return; }
   rotear();
 }
 

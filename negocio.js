@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612122310';
+import { SLUGS_RESERVADOS, sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612122318';
 
 export const BARB_KEY = 'horah_barb';
 
@@ -134,7 +134,7 @@ export async function criar(planoInicial) {
       <p class="muted" style="margin:0">Teste grátis por ${DIAS_TESTE} dias. Dá para mudar tudo depois.</p>
       <div class="field"><label for="cn">Nome da barbearia ou salão</label><input class="inp" id="cn" required maxlength="80" placeholder="Ex.: Barbearia do Centro"></div>
       <div class="field"><label for="cs">Seu link</label>
-        <div class="row" style="flex-wrap:nowrap;gap:0"><span class="small muted" style="padding:0 8px 0 0;white-space:nowrap">${e(location.host)}/#/b/</span><input class="inp" id="cs" required pattern="[a-z0-9]+(-[a-z0-9]+)*" minlength="3" maxlength="40" placeholder="barbearia-do-centro"></div>
+        <div class="row" style="flex-wrap:nowrap;gap:0"><span class="small muted" style="padding:0 8px 0 0;white-space:nowrap">${e(location.host)}/</span><input class="inp" id="cs" required pattern="[a-z0-9]+(-[a-z0-9]+)*" minlength="3" maxlength="40" placeholder="barbearia-do-centro"></div>
         <span class="small muted">Só letras minúsculas, números e hífen.</span></div>
       <div class="grid2">
         <div class="field"><label for="cpais">País</label><select class="inp" id="cpais">${[['BR', 'Brasil (R$)'], ['US', 'Estados Unidos (US$)']].map(([v, l]) => `<option value="${v}" ${REG.pais === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -164,6 +164,7 @@ export async function criar(planoInicial) {
     ev.preventDefault();
     const btn = ev.target.querySelector('button[type=submit]'); btn.disabled = true;
     try {
+      if (SLUGS_RESERVADOS.includes(slug.value)) { btn.disabled = false; toast('Esse link é reservado. Escolha outro.'); slug.focus(); return; }
       const planoSel = 'profissional';
       const { data: id, error } = await sb.rpc('criar_barbearia', { p_nome: nome.value.trim(), p_slug: slug.value, p_plano: planoSel });
       if (error) throw error;

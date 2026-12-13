@@ -304,6 +304,7 @@ const D = {
 "Essas regras valem para os agendamentos feitos pelo link. A equipe pode encaixar horários pelo painel normalmente.": "These rules apply to bookings made through the link. The team can still fit in appointments from the dashboard.",
 "Esse horário não está mais livre. Escolha outro.": "That time is no longer available. Choose another.",
 "Esse link já está em uso. Escolha outro.": "That link is already taken. Choose another.",
+"Esse link é reservado. Escolha outro.": "That link is reserved. Choose another.",
 "Esta barbearia ainda não cadastrou serviços.": "This shop hasn't added services yet.",
 "Este ano": "This year",
 "Este mês": "This month",

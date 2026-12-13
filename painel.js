@@ -1,9 +1,9 @@
 import {
-  sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
+  linkBarbearia, sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais, tr
-} from './lib.js?v=202612122310';
-import { BARB_KEY } from './negocio.js?v=202612122310';
-import { abaRelatorios } from './relatorios.js?v=202612122310';
+} from './lib.js?v=202612122318';
+import { BARB_KEY } from './negocio.js?v=202612122318';
+import { abaRelatorios } from './relatorios.js?v=202612122318';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -59,11 +59,11 @@ function bloqueioPro(titulo, texto) {
   </div>`;
 }
 const profissionais = () => P.membros.filter((m) => m.atende && m.ativo && (can('agenda_todos') || m.id === P.me?.id));
-const linkCliente = () => location.origin + location.pathname + '#/b/' + P.barb.slug;
+const linkCliente = () => linkBarbearia(P.barb.slug);
 
 // Mostra o app do cliente num celular, sem login e sem salvar nada
 function verComoCliente() {
-  const url = location.pathname + '#/b/' + P.barb.slug + '?ver=1';
+  const url = '/#/b/' + P.barb.slug + '?ver=1';
   const dlg = document.createElement('dialog');
   dlg.className = 'preview-dlg';
   dlg.innerHTML = `<div class="preview-wrap">
@@ -120,7 +120,7 @@ function desenhar() {
         <div class="small muted">Link dos clientes</div>
         <div class="small gold" style="word-break:break-all;margin:4px 0 10px">${e(linkCliente().replace(/^https?:\/\//, ''))}</div>
         <button class="btn btn-sm btn-gold" data-a="vercliente" style="width:100%;margin-bottom:8px">Ver como cliente</button>
-        <div class="row" style="gap:8px"><button class="btn btn-sm" data-a="copiar">Copiar</button><a class="btn btn-sm btn-ghost" href="#/b/${e(P.barb.slug)}" target="_blank" rel="noopener">Abrir</a></div>
+        <div class="row" style="gap:8px"><button class="btn btn-sm" data-a="copiar">Copiar</button><a class="btn btn-sm btn-ghost" href="${e(linkCliente())}" target="_blank" rel="noopener">Abrir</a></div>
       </div>
       <a class="nav" href="ajuda.html" target="_blank" rel="noopener"><i></i>Ajuda</a>
       <div class="row" style="gap:8px;flex-wrap:nowrap">${botaoTema()}<button class="nav" data-a="sair" style="flex:1"><i style="background:transparent"></i>Sair</button></div>

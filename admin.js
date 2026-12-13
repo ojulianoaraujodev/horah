@@ -1,4 +1,4 @@
-import { sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612122310';
+import { linkBarbearia, sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612122318';
 
 const A = { lista: [], busca: '', filtro: 'todas' };
 const precoDe = (b) => (PRECOS[b.pais || 'BR'] || PRECOS.BR).mes || 0;
@@ -73,7 +73,7 @@ function desenhar() {
           <div style="min-width:0">
             <div style="font-size:17px;font-weight:600">${(b.pais || 'BR') === 'US' ? '🇺🇸' : '🇧🇷'} ${e(b.nome)}</div>
             <div class="small muted">${e(b.dono_nome || '')} · ${e(b.dono_email || 'sem dono')} · criada em ${data(b.criado_em)}</div>
-            <a class="small" href="${e(base + '#/b/' + b.slug)}" target="_blank" rel="noopener">#/b/${e(b.slug)}</a>
+            <a class="small" href="${e(linkBarbearia(b.slug))}" target="_blank" rel="noopener">${e(location.host + '/' + b.slug)}</a>
           </div>
           <div class="row" style="gap:6px;flex-wrap:nowrap">${b.interna ? '<span class="pill">Conta de teste</span>' : ''}<span class="pill" style="background:${b.sit.cor}22;color:${b.sit.cor}">${e(b.sit.txt)}</span></div>
         </div>

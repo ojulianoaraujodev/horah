@@ -1,5 +1,5 @@
 // Relatórios: métricas do período e exportação de dados
-import { sb, $, e, tr, dm, dmy, toast, erro, money, pad, hhmm, WD, startOfDay, addDays, toMin, iniciais, waLink, IC } from './lib.js?v=202612122310';
+import { linkBarbearia, sb, $, e, tr, dm, dmy, toast, erro, money, pad, hhmm, WD, startOfDay, addDays, toMin, iniciais, waLink, IC } from './lib.js?v=202612122318';
 
 const R = { per: '30d', de: null, ate: null };
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -249,12 +249,12 @@ async function blocoClientes(ctx) {
         <div class="row" style="justify-content:space-between;padding-bottom:6px"><div style="font-weight:600">Clientes sumidos <span class="small muted">(${sumidos.length})</span></div>
           <label class="small row no-print" style="gap:6px">sem vir há mais de <select class="inp" id="sumido" style="width:auto;height:34px">${[30, 45, 60, 90].map((d) => `<option ${d === DIAS_SUMIDO ? 'selected' : ''}>${d}</option>`).join('')}</select> dias</label></div>
         ${sumidos.length ? sumidos.map((x) => `<div class="list-row"><div class="avatar" style="width:34px;height:34px;font-size:11px">${e(iniciais(x.c.nome))}</div>
-          <div style="flex:1;min-width:0"><div style="font-weight:600">${e(x.c.nome)}</div><div class="small muted">última visita ${ult(x.h.ultima)} · ${Math.floor((agora - x.h.ultima) / 86400000)} dias</div></div>${wa(x.c, `Olá, ${x.c.nome.split(' ')[0]}! Sentimos sua falta aqui na ${P.barb.nome}. Que tal agendar seu horário? ${location.origin}${location.pathname}#/b/${P.barb.slug}`)}</div>`).join('') : '<p class="muted small">Ninguém sumido. Ótimo sinal!</p>'}
+          <div style="flex:1;min-width:0"><div style="font-weight:600">${e(x.c.nome)}</div><div class="small muted">última visita ${ult(x.h.ultima)} · ${Math.floor((agora - x.h.ultima) / 86400000)} dias</div></div>${wa(x.c, `Olá, ${x.c.nome.split(' ')[0]}! Sentimos sua falta aqui na ${P.barb.nome}. Que tal agendar seu horário? ${linkBarbearia(P.barb.slug)}`)}</div>`).join('') : '<p class="muted small">Ninguém sumido. Ótimo sinal!</p>'}
       </div>
     </div>
     <div class="card stack" style="gap:4px">
       <div style="font-weight:600;padding-bottom:6px">Aniversariantes deste mês e do próximo <span class="small muted">(${niver.length})</span></div>
-      ${niver.length ? `<div class="chips">${niver.map((c) => `<span class="chip" style="display:inline-flex;align-items:center;gap:8px">${e(c.nome.split(' ').slice(0, 2).join(' '))} · ${dm(new Date(c.nascimento + 'T12:00'))}${wa(c, `Feliz aniversário, ${c.nome.split(' ')[0]}! 🎉 A ${P.barb.nome} preparou um presente para você. Agende seu horário: ${location.origin}${location.pathname}#/b/${P.barb.slug}`)}</span>`).join('')}</div>` : '<p class="muted small">Nenhum aniversário cadastrado neste período.</p>'}
+      ${niver.length ? `<div class="chips">${niver.map((c) => `<span class="chip" style="display:inline-flex;align-items:center;gap:8px">${e(c.nome.split(' ').slice(0, 2).join(' '))} · ${dm(new Date(c.nascimento + 'T12:00'))}${wa(c, `Feliz aniversário, ${c.nome.split(' ')[0]}! 🎉 A ${P.barb.nome} preparou um presente para você. Agende seu horário: ${linkBarbearia(P.barb.slug)}`)}</span>`).join('')}</div>` : '<p class="muted small">Nenhum aniversário cadastrado neste período.</p>'}
     </div>
   </div>`;
   const s = $('#sumido'); if (s) s.onchange = () => { R.sumido = Number(s.value); blocoClientes(ctx).catch(erro); };
