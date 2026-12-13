@@ -1,4 +1,4 @@
-import { linkBarbearia, sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612131412';
+import { linkBarbearia, sb, $, e, app, mount, loading, toast, erro, money, pad, IC, PLANOS, PRECOS, usuario, sair, entrarGoogle, botaoTema, contar, aplicarMarca } from './lib.js?v=202612131431';
 
 const A = { lista: [], busca: '', filtro: 'todas' };
 const precoDe = (b) => (PRECOS[b.pais || 'BR'] || PRECOS.BR).mes || 0;
@@ -36,7 +36,18 @@ export async function admin() {
   A.lista = lista || [];
   const { data: kw } = await sb.rpc('admin_kiwify');
   A.kiwify = kw || [];
+  A.em = new Date();
   desenhar();
+}
+
+async function atualizar(btn) {
+  if (btn) { btn.disabled = true; btn.classList.add('girando'); }
+  try {
+    const [l, k] = await Promise.all([sb.rpc('admin_listar'), sb.rpc('admin_kiwify')]);
+    if (l.error) throw l.error;
+    A.lista = l.data || []; A.kiwify = k.data || A.kiwify; A.em = new Date();
+    desenhar(); toast('Informações atualizadas.');
+  } catch (err) { if (btn) { btn.disabled = false; btn.classList.remove('girando'); } erro(err); }
 }
 
 function desenhar() {
@@ -54,7 +65,7 @@ function desenhar() {
   mount(`<div class="wrap" style="gap:24px">
     <header class="row" style="justify-content:space-between">
       <div><a class="wordmark" href="#/">Hora<span>H</span></a> <span class="pill" style="margin-left:8px">Administração</span></div>
-      <div class="row" style="gap:8px">${botaoTema()}<button class="btn btn-sm" data-a="sair">Sair</button></div>
+      <div class="row" style="gap:8px">${botaoTema()}<button class="btn btn-sm btn-gold" data-a="atualizar" title="Buscar as informações mais recentes"><svg class="ic-at" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg> Atualizar</button><button class="btn btn-sm" data-a="sair">Sair</button></div>
     </header>
     <div class="kpis">
       ${[['Barbearias', todas.length], ['Em teste', cont('teste')], ['Ativas', cont('ativa')], ['Pausadas', cont('pausada')], ['Receita mensal', mrr]]
@@ -65,7 +76,7 @@ function desenhar() {
         .map(([id, l]) => `<button class="btn btn-sm ${A.filtro === id ? 'btn-gold' : ''}" data-f="${id}">${l}</button>`).join('')}</div>
       <input id="busca" class="inp" type="search" placeholder="Buscar nome, e-mail ou link" value="${e(A.busca)}" style="width:280px;height:42px">
     </div>
-    ${internas.length && A.filtro !== 'internas' ? `<p class="small muted" style="margin:-8px 0 0">Os totais não contam ${internas.length} ${internas.length === 1 ? 'conta de teste' : 'contas de teste'} da HoraH.</p>` : ''}
+    <p class="small muted" style="margin:-8px 0 0">${A.em ? `Atualizado às ${A.em.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.` : ''}${internas.length && A.filtro !== 'internas' ? ` Os totais não contam ${internas.length} ${internas.length === 1 ? 'conta de teste' : 'contas de teste'} da HoraH.` : ''}</p>
     ${kiwifyBloco()}
     <div class="stack stagger" style="gap:12px">
       ${vis.length ? vis.map((b) => `<div class="card stack" style="gap:12px" data-id="${b.id}">
@@ -105,6 +116,7 @@ function desenhar() {
     const f = ev.target.closest('[data-f]'); if (f) { A.filtro = f.dataset.f; desenhar(); return; }
     const a = ev.target.closest('[data-a]')?.dataset.a; if (!a) return;
     if (a === 'sair') return sair();
+    if (a === 'atualizar') return atualizar(ev.target.closest('[data-a]'));
     const id = ev.target.closest('[data-id]')?.dataset.id; if (!id) return;
     const nome = A.lista.find((x) => x.id === id)?.nome;
     if (a === 'pausar' && !confirm(`Pausar ${nome}? A agenda online dela para de aceitar horários.`)) return;

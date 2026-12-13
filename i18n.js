@@ -188,6 +188,10 @@ const D = {
 "Concluir atendimento": "Complete appointment",
 "Concluir e agendar": "Finish and book",
 "Concluir e registrar": "Complete and record",
+"Atualizar": "Refresh",
+"Informações atualizadas.": "Information updated.",
+"Buscar as informações mais recentes": "Get the latest information",
+
 "Encontre e agende": "Find and book",
 "Barbearias na minha cidade": "Barbershops in my city",
 "Escolha onde você está para ver as barbearias e salões que agendam pela HoraH.": "Choose where you are to see barbershops and salons that take bookings on HoraH.",
@@ -965,6 +969,7 @@ const plural = (n, um, varios) => (Number(n) === 1 ? um : varios);
 // frases com números e nomes no meio
 const DIAS_EN = { Domingo: 'Sunday', Segunda: 'Monday', 'Terça': 'Tuesday', Quarta: 'Wednesday', Quinta: 'Thursday', Sexta: 'Friday', 'Sábado': 'Saturday' };
 const P = [
+  [/^Atualizado às (\d\d:\d\d)\.(.*)$/, (m) => `Updated at ${m[1]}.${m[2]}`],
   [/^(\d+) (opção|opções) em (.+)$/, (m) => `${m[1]} ${m[1] === '1' ? 'option' : 'options'} in ${m[3]}`],
   [/^Nome da função de (.+) \(ex\.: Esteticista, Maquiadora\):$/, (m) => `Role name for ${m[1]} (e.g.: Esthetician, Makeup artist):`],
   [/^Função de (.+): (.+)\. Permissões continuam as de (.+)\.$/, (m) => `${m[1]}'s role: ${m[2]}. Permissions stay as ${tr(m[3])}.`],

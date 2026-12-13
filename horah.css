@@ -479,3 +479,7 @@ dialog{max-height:calc(100vh - 32px);overflow:auto}
 .lp-dir-btn{flex:0 0 auto;white-space:nowrap}
 @media (max-width:640px){.lp-dir{flex-direction:column;align-items:flex-start;padding:20px}.lp-dir-btn{align-self:stretch;justify-content:center;text-align:center}}
 @media (prefers-reduced-motion:reduce){.lp-dir-pin{animation:none}}
+/* admin: botão atualizar */
+[data-a="atualizar"]{display:inline-flex;align-items:center;gap:6px}
+[data-a="atualizar"].girando .ic-at{animation:girar .8s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
