@@ -1,9 +1,9 @@
 import {
   nomePapel, funcaoDe, linkBarbearia, sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais, tr
-} from './lib.js?v=202612122325';
-import { BARB_KEY } from './negocio.js?v=202612122325';
-import { abaRelatorios } from './relatorios.js?v=202612122325';
+} from './lib.js?v=202612122336';
+import { BARB_KEY } from './negocio.js?v=202612122336';
+import { abaRelatorios } from './relatorios.js?v=202612122336';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -831,6 +831,7 @@ const DIAS_NOME = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 
 const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
 const CENAS = [['barbearia', 'Barbearia', 'Poste e secador'], ['salao', 'Salão de beleza', 'Secador e escova'], ['unhas', 'Unhas', 'Esmalte e lixa'], ['estetica', 'Estética e maquiagem', 'Pincel e batom']];
 const REGRAS_OPC = {
+  passo_min: ['Horários oferecidos a cada', [[10, '10 minutos'], [15, '15 minutos'], [20, '20 minutos'], [30, '30 minutos'], [45, '45 minutos'], [60, '1 hora']]],
   antecedencia_min: ['Antecedência mínima para agendar', [[0, 'Sem mínimo'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [180, '3 horas'], [720, '12 horas'], [1440, '1 dia']]],
   dias_max: ['Até quantos dias à frente', [[7, '7 dias'], [15, '15 dias'], [30, '30 dias'], [60, '60 dias'], [90, '90 dias']]],
   intervalo_min: ['Intervalo entre clientes', [[0, 'Sem intervalo'], [5, '5 minutos'], [10, '10 minutos'], [15, '15 minutos'], [20, '20 minutos'], [30, '30 minutos']]],
@@ -964,7 +965,7 @@ function subAgenda() {
     <div class="stack" style="flex:1 1 320px;min-width:0;gap:14px">
       <div class="card stack" style="gap:12px">
         <div style="font-weight:600">Regras para os clientes</div>
-        ${Object.entries(REGRAS_OPC).map(([k, [l, ops]]) => `<div class="field"><label for="r_${k}">${l}</label><select class="inp" id="r_${k}">${ops.map(([v, t]) => `<option value="${v}" ${Number(rg[k] ?? ({ dias_max: 30, max_futuros: 2 }[k] ?? 0)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}
+        ${Object.entries(REGRAS_OPC).map(([k, [l, ops]]) => `<div class="field"><label for="r_${k}">${l}</label><select class="inp" id="r_${k}">${ops.map(([v, t]) => `<option value="${v}" ${Number(rg[k] ?? ({ dias_max: 30, max_futuros: 2, passo_min: 30 }[k] ?? 0)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}
         <div class="small muted">Essas regras valem para os agendamentos feitos pelo link. A equipe pode encaixar horários pelo painel normalmente.</div>
       </div>
       ${pro() ? `<div class="card stack" style="gap:12px">

@@ -1,10 +1,11 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, definirPais, telPlaceholder, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
-} from './lib.js?v=202612122325';
+} from './lib.js?v=202612122336';
 
 const S = {}; // estado da tela do cliente
-const PASSO = 30; // minutos entre horários oferecidos
+// minutos entre os horários oferecidos (configurável em Personalização > Agenda e regras)
+const passo = () => [10, 15, 20, 30, 45, 60].includes(Number(S.barb?.regras?.passo_min)) ? Number(S.barb.regras.passo_min) : 30;
 const regra = (k, pad) => Number(S.barb?.regras?.[k] ?? pad);
 const precoTxt = (s) => (Number(s.preco) > 0 ? (s.preco_a_partir ? 'a partir de ' : '') + money(s.preco) : '');
 
@@ -417,7 +418,8 @@ function horariosLivres(dia = diaSel(), svc = svcAtual(), proSel = S.pro) {
   const pz = S.barb.pausa ? [toMin(S.barb.pausa.inicio), toMin(S.barb.pausa.fim)] : null;
   const abre = Math.min(...hs.map((x) => toMin(x[1][0]))), fecha = Math.max(...hs.map((x) => toMin(x[1][1])));
   const out = [];
-  for (let m = abre; m + dur <= fecha; m += PASSO) {
+  const pa = passo();
+  for (let m = abre; m + dur <= fecha; m += pa) {
     if (pz && m < pz[1] && m + dur > pz[0]) continue;
     const ini = new Date(dia); ini.setHours(0, m, 0, 0);
     if (ini.getTime() < agora || ini.getTime() > limite) continue;

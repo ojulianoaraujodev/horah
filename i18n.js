@@ -188,6 +188,9 @@ const D = {
 "Concluir atendimento": "Complete appointment",
 "Concluir e agendar": "Finish and book",
 "Concluir e registrar": "Complete and record",
+"Horários oferecidos a cada": "Show time slots every",
+"45 minutos": "45 minutes",
+
 "Cabeleireiro(a)": "Stylist",
 "Esteticista": "Esthetician",
 "Função": "Role",
