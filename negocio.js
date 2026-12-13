@@ -1,4 +1,5 @@
-import { nomePapel, SLUGS_RESERVADOS, sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612130006';
+import { evento } from './metrica.js?v=202612131357';
+import { nomePapel, SLUGS_RESERVADOS, sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612131357';
 
 export const BARB_KEY = 'horah_barb';
 
@@ -171,6 +172,7 @@ export async function criar(planoInicial) {
       const extra = { pais: $('#cpais').value, fuso: $('#cfuso').value };
       if (soDigitos(wa.value).length >= 10) extra.whatsapp = wa.value;
       await sb.from('barbearias').update(extra).eq('id', id);
+      evento('sign_up', { method: 'barbearia', pais: extra.pais });
       toast('Barbearia criada! Seu teste de ' + DIAS_TESTE + ' dias começou.');
       escolher(id);
     } catch (err) { btn.disabled = false; erro(err); }

@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612130006';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612131357';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
@@ -55,7 +55,7 @@ function cartaoPlano(id, pais) {
     <div class="lp-val">${preco(pais, id)}</div><div class="small muted">${T.sub[id][pais]} · ${tri ? T.porMes(fmtv(pais, Math.round(P.tri / 3))) : T.depois}</div>
     ${tri ? `<div class="lp-tudo">${T.tudoMes}</div>` : ''}
     <div class="lp-list">${lista.map((f) => `<div>${ck}<span>${e(f)}</span></div>`).join('')}</div>
-    <a class="btn btn-lg ${tri ? 'btn-gold lp-shine' : ''}" href="#/criar">${T.testar}</a>
+    <a class="btn btn-lg ${tri ? 'btn-gold lp-shine' : ''}" href="#/criar" data-ev="cta_click" data-ev-local="plano_${id}_${pais}">${T.testar}</a>
     <div class="small muted" style="text-align:center">${T.extra(fmtv(pais, P.extra))}</div>
   </div>`;
 }
@@ -77,7 +77,7 @@ export function landing() {
         <div class="eyebrow">${T.eyebrow}</div>
         <h1 class="lp-h1" id="lpTit">${T.h1.map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</h1>
         <p class="lead">${T.lead}</p>
-        <div class="row" style="gap:10px"><a class="btn btn-gold btn-lg lp-shine" href="#/criar">${T.cta}</a><a class="btn btn-lg" href="#lpPassos" data-rolar>${T.como}</a></div>
+        <div class="row" style="gap:10px"><a class="btn btn-gold btn-lg lp-shine" href="#/criar" data-ev="cta_click" data-ev-local="topo">${T.cta}</a><a class="btn btn-lg" href="#lpPassos" data-rolar>${T.como}</a></div>
       </div>
       <div class="lp-stage" id="lpStage" aria-hidden="true">
         <div class="lp-scene" id="lpScene">
@@ -90,7 +90,7 @@ export function landing() {
       </div>
     </section>
 
-    <a class="lp-dir tilt" href="#/perto">
+    <a class="lp-dir tilt" href="#/perto" data-ev="find_city_click" data-ev-local="faixa">
       <span class="lp-dir-pin"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
       <span class="lp-dir-txt"><span class="eyebrow">${T.dirEy}</span><b>${T.dirT}</b><small class="muted">${T.dirS}</small></span>
       <span class="btn btn-gold lp-dir-btn">${T.dirB} →</span>
