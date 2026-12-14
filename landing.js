@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612141530';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612141541';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
@@ -6,6 +6,12 @@ const T = EN ? {
   h1: ['Stop putting down', 'the clippers to', 'answer <span class="g">texts.</span>'],
   lead: `Clients book themselves through your link, 24/7, even at 2 a.m. You just open the schedule and cut. Try it free for ${DIAS_TESTE} days.`,
   semCartao: 'No credit card · Cancel anytime',
+  of: { ey: 'No subscription · No surprises', h: ['Pay for 30 days.', '<span class="g">Renew only if it’s worth it.</span>'],
+    sub: 'No contract, no auto-charge, no fine print. You pay once and decide again when it ends.',
+    a: ['30 days', '$29', 'one payment · renew by hand, only if you want'], b: ['3 months', '$69', (v, m) => `save ${v} · just ${m}/month`], c: ['7 days', 'Free', 'everything unlocked · no card'],
+    pop: 'Best deal', cta: 'Start free now' },
+  dores: ['A client texted at 11 p.m. and you only saw it in the morning? <b>He already booked somewhere else.</b>', 'Every text you answer mid-cut <b>slows down the cut and the line.</b>', 'An empty slot is <b>money that never comes back.</b>'],
+  dorFim: 'Every day without an open booking link is a client booking with someone else.',
   medo: ['A client who can’t book with you', '<span class="g">books with your competitor.</span>'], medoSub: 'With your link open 24/7, they book with you, even while you’re cutting.',
   usoH: 'See HoraH at work', usoSub: 'Two short videos: how your client books, and how your shop runs the day, from the schedule to the register.', usoTabs: ['Client side', 'Shop side'], usoSom: 'Play with sound', usoDesc: ['Your client opens your link, picks a service, a barber and a time, and gets a confirmation ticket.', 'The owner sees the booking, completes it, records the payment, brings back missing clients and checks the reports.'],
   videoH: 'See HoraH in 15 seconds', videoSub: 'Booking link, team schedule, clients who stopped coming and reports.',
@@ -44,6 +50,12 @@ const T = EN ? {
   h1: ['Pare de largar', 'a tesoura pra', 'responder <span class="g">WhatsApp.</span>'],
   lead: `Seu cliente marca sozinho pelo seu link, 24 horas por dia, até de madrugada. Você só abre a agenda e corta. Teste ${DIAS_TESTE} dias grátis.`,
   semCartao: 'Sem cartão de crédito · Cancele quando quiser',
+  of: { ey: 'Sem fidelidade · Sem multa · Sem susto', h: ['Teste grátis.', '<span class="g">Só fica se valer a pena.</span>'],
+    sub: 'Nada de contrato longo nem taxa escondida. Cancele quando quiser, sem multa, e o acesso vai até o fim do período pago.',
+    a: ['Mensal', 'R$ 59', 'por mês · cancele quando quiser'], b: ['3 meses', 'R$ 139', (v, m) => `economize ${v} · sai ${m}/mês`], c: ['7 dias', 'Grátis', 'tudo liberado · sem cartão'],
+    pop: 'Mais vantajoso', cta: 'Começar grátis agora' },
+  dores: ['Cliente mandou mensagem às 23h e você só viu de manhã? <b>Ele já marcou em outro lugar.</b>', 'Cada mensagem respondida no meio do corte <b>atrasa o corte e a fila.</b>', 'Horário vago é <b>dinheiro que não volta.</b>'],
+  dorFim: 'Cada dia sem link de agendamento aberto é cliente marcando no concorrente.',
   medo: ['Cliente que não consegue marcar', '<span class="g">marca no concorrente.</span>'], medoSub: 'Com o seu link aberto 24 horas, ele marca com você, mesmo enquanto você está atendendo.',
   usoH: 'Veja o HoraH funcionando', usoSub: 'Dois vídeos curtos: como o seu cliente agenda e como a barbearia toca o dia, da agenda ao caixa. Narração em inglês com legendas em português.', usoTabs: ['Uso pelo cliente', 'Uso pela barbearia'], usoSom: 'Ouvir com som', usoDesc: ['O cliente abre o seu link, escolhe o serviço, o barbeiro e o horário, e recebe o ticket de confirmação.', 'O dono vê o agendamento, conclui, registra o pagamento, chama clientes sumidos e confere os relatórios.'],
   videoH: 'Veja o HoraH em 15 segundos', videoSub: 'Link de agendamento, agenda da equipe, clientes sumidos e relatórios.',
@@ -133,9 +145,23 @@ export function landing() {
       </div>
     </section>
 
+    <section class="lp-oferta">
+      <div class="lp-of-ey">${T.of.ey}</div>
+      <h2 class="lp-h2">${T.of.h.join('<br>')}</h2>
+      <p class="lead" style="margin:0;max-width:620px">${T.of.sub}</p>
+      <div class="lp-of-cards">
+        ${[['a', 0], ['b', 1], ['c', 0]].map(([k, dest]) => { const o = T.of[k]; const P = PRECOS[EN ? 'US' : 'BR'];
+          const sub = k === 'b' ? o[2](fmtv(EN ? 'US' : 'BR', Math.round(P.mes * 3 - P.tri)), fmtv(EN ? 'US' : 'BR', Math.round(P.tri / 3))) : o[2];
+          return `<div class="lp-of-c ${dest ? 'dest' : ''}">${dest ? `<span class="lp-of-pop">${T.of.pop}</span>` : ''}<div class="lp-of-t">${o[0]}</div><div class="lp-of-v">${o[1]}</div><div class="lp-of-s">${sub}</div></div>`; }).join('')}
+      </div>
+      <a class="btn btn-gold btn-lg lp-shine" href="#/criar" data-ev="cta_click" data-ev-local="oferta">${T.of.cta} →</a>
+    </section>
+
     <section class="lp-medo">
       <h2 class="lp-h2">${T.medo.join('<br>')}</h2>
       <p class="lead" style="margin:0">${T.medoSub}</p>
+      <ul class="lp-dores">${T.dores.map((d) => `<li><span>✕</span><p>${d}</p></li>`).join('')}</ul>
+      <p class="lp-dorfim">${T.dorFim}</p>
     </section>
 
 
@@ -216,7 +242,7 @@ function efeitos() {
   const zf = document.getElementById('lpZapF'), bot = document.getElementById('lpBot');
   if (zf && bot) {
     const abre = (v) => { bot.hidden = !v; zf.setAttribute('aria-expanded', String(v)); zf.classList.toggle('on', v); };
-    zf.onclick = () => { abre(bot.hidden); if (!bot.hidden) import('./metrica.js?v=202612141530').then((m) => m.evento('whatsapp_bot_open')); };
+    zf.onclick = () => { abre(bot.hidden); if (!bot.hidden) import('./metrica.js?v=202612141541').then((m) => m.evento('whatsapp_bot_open')); };
     bot.addEventListener('click', (ev) => { if (ev.target.closest('[data-bot=x]')) abre(false); else if (ev.target.closest('a')) setTimeout(() => abre(false), 300); });
   }
   const uv = document.getElementById('lpUsoVid'), som = document.getElementById('lpSom'); let io2 = null;
@@ -227,7 +253,7 @@ function efeitos() {
       document.querySelectorAll('[data-uso]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); });
       document.getElementById('lpUsoDesc').textContent = T.usoDesc[i];
       uv.src = `img/video/${SRC[i]}.mp4`; uv.poster = `img/video/${SRC[i]}.jpg`; uv.play().catch(() => {});
-      import('./metrica.js?v=202612141530').then((m) => m.evento('video_uso', { aba: SRC[i] }));
+      import('./metrica.js?v=202612141541').then((m) => m.evento('video_uso', { aba: SRC[i] }));
     });
     uv.addEventListener('ended', () => { const tabs = [...document.querySelectorAll('[data-uso]')]; const at = tabs.findIndex((x) => x.classList.contains('on')); if (at === 0) tabs[1].click(); });
     som.onclick = () => { uv.muted = !uv.muted; if (!uv.muted) { uv.currentTime = 0; uv.play().catch(() => {}); } som.classList.toggle('on', !uv.muted); som.textContent = uv.muted ? '🔊 ' + T.usoSom : '🔇'; };

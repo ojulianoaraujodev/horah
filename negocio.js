@@ -1,5 +1,5 @@
-import { evento } from './metrica.js?v=202612141530';
-import { nomePapel, SLUGS_RESERVADOS, sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612141530';
+import { evento } from './metrica.js?v=202612141541';
+import { nomePapel, SLUGS_RESERVADOS, sb, $, e, app, mount, loading, toast, erro, IC, botaoTema, figuras, PAPEIS, PLANOS, PRECOS, DIAS_TESTE, entrarGoogle, entrarEmail, usuario, sair, slugify, mascaraTel, soDigitos, EN, REG, definirPais, money, telPlaceholder, FUSOS, aplicarMarca } from './lib.js?v=202612141541';
 
 export const BARB_KEY = 'horah_barb';
 
