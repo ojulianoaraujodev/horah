@@ -1,10 +1,23 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612141248';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612141303';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
   eyebrow: 'For barbershops and beauty salons',
-  h1: ['Your clients book.', 'You <span class="g">cut.</span>'],
-  lead: `Your own booking link, a schedule for the whole team, cash register and reports. One price for your whole team, with no per-barber fees. Try everything free for ${DIAS_TESTE} days.`,
+  h1: ['Stop putting down', 'the clippers to', 'answer <span class="g">texts.</span>'],
+  lead: `Clients book themselves through your link, 24/7, even at 2 a.m. You just open the schedule and cut. Try it free for ${DIAS_TESTE} days.`,
+  semCartao: 'No credit card · Cancel anytime',
+  medo: ['A client who can’t book with you', '<span class="g">books with your competitor.</span>'], medoSub: 'With your link open 24/7, they book with you, even while you’re cutting.',
+  videoH: 'See HoraH in 15 seconds', videoSub: 'Booking link, team schedule, clients who stopped coming and reports.',
+  faqH: 'Frequently asked questions',
+  faq: [
+    ['Do I need a credit card to try it?', `No. You create your account with Google or your email and get ${DIAS_TESTE} days with everything unlocked, no card required.`],
+    ['Will I be charged automatically after 7 days?', 'No. Nothing is charged when the trial ends. The dashboard asks you to pick a plan, and you only pay if you want to keep going. Everything you set up stays saved.'],
+    ['How do I cancel?', 'In the US the plan is a one-time payment ($29 for 1 month or $69 for 3 months) with no automatic renewal, so there is nothing to cancel. If you don’t renew, the online schedule simply pauses.'],
+    ['What if I change my mind after paying?', 'On your first purchase you can ask for a full refund within 7 days, no questions asked.'],
+    ['How many barbers can I have?', 'Up to 10 professionals for the same price. Each extra one is $5 per month.'],
+    ['Do my clients need to download an app?', 'No. They open your link, sign in with Google or email and book. It works on any phone.'],
+    ['Does it work for salons, nails and spas?', 'Yes. You pick your type of business, and roles and services adapt to it: hairstylist, nail tech, esthetician and more.']],
+  zapH: 'Still have questions?', zapSub: 'Talk to us on WhatsApp. A real person answers.', zapB: 'Chat on WhatsApp', zapMsg: 'Hi! I have a question about HoraH.',
   cta: `Start ${DIAS_TESTE}-day free trial`, como: 'How it works',
   f1: ['Appointment confirmed', 'Lucas · Haircut + Beard · 10:00'], f2: ['New client', 'booked through your link'], f3: ['Today\'s revenue', '$1,290'],
   featH: ['Run the whole shop', '<span class="g">from one screen.</span>'],
@@ -22,8 +35,21 @@ const T = EN ? {
   rodape: 'HoraH · booking for barbershops and salons', pol: 'Privacy Policy', ter: 'Terms of Use', aj: 'Help', perto: 'Barbershops in my city', pertoCurto: 'Near me', dirEy: 'For clients', dirT: 'Looking for a barbershop or salon near you?', dirS: 'See who takes bookings on HoraH in your city and book in seconds. Shop owners: your business shows up here for free.', dirB: 'Find in my city', entrar: 'I have an account · Sign in'
 } : {
   eyebrow: 'Para barbearias e salões de beleza',
-  h1: ['Seu cliente agenda.', 'Você <span class="g">corta.</span>'],
-  lead: `Link de agendamento próprio, agenda da equipe, caixa e relatórios. Para barbearias e salões no Brasil e nos EUA. Teste tudo por ${DIAS_TESTE} dias antes de pagar.`,
+  h1: ['Pare de largar', 'a tesoura pra', 'responder <span class="g">WhatsApp.</span>'],
+  lead: `Seu cliente marca sozinho pelo seu link, 24 horas por dia, até de madrugada. Você só abre a agenda e corta. Teste ${DIAS_TESTE} dias grátis.`,
+  semCartao: 'Sem cartão de crédito · Cancele quando quiser',
+  medo: ['Cliente que não consegue marcar', '<span class="g">marca no concorrente.</span>'], medoSub: 'Com o seu link aberto 24 horas, ele marca com você, mesmo enquanto você está atendendo.',
+  videoH: 'Veja o HoraH em 15 segundos', videoSub: 'Link de agendamento, agenda da equipe, clientes sumidos e relatórios.',
+  faqH: 'Perguntas frequentes',
+  faq: [
+    ['Preciso de cartão para testar?', `Não. Você cria a conta com o Google ou com o seu e-mail e usa tudo liberado por ${DIAS_TESTE} dias, sem cadastrar cartão.`],
+    ['Cobra sozinho depois dos 7 dias?', 'Não. Quando o teste acaba, nada é cobrado. O painel pede para você escolher um plano, e você só paga se quiser continuar. Tudo o que cadastrou fica guardado.'],
+    ['Como cancelar?', 'A assinatura pode ser cancelada a qualquer momento pela Kiwify (pelo e-mail da compra) ou pelo nosso contato. Não tem multa nem fidelidade, e o acesso continua até o fim do período já pago.'],
+    ['E se eu me arrepender depois de pagar?', 'Na primeira compra você tem 7 dias para pedir o reembolso integral, sem precisar justificar.'],
+    ['Quantos barbeiros posso cadastrar?', 'Até 10 profissionais pelo mesmo preço. Cada adicional custa R$ 5 por mês.'],
+    ['Meus clientes precisam baixar aplicativo?', 'Não. Eles abrem o seu link, entram com o Google ou com o e-mail e agendam. Funciona em qualquer celular.'],
+    ['Serve para salão, manicure e estética?', 'Sim. Você escolhe o tipo do negócio e as funções e serviços se adaptam: cabeleireiro(a), manicure, esteticista e outros.']],
+  zapH: 'Ficou com alguma dúvida?', zapSub: 'Chame a gente no WhatsApp. Quem responde é gente de verdade.', zapB: 'Chamar no WhatsApp', zapMsg: 'Olá! Tenho uma dúvida sobre o HoraH.',
   cta: 'Começar teste grátis', como: 'Como funciona',
   f1: ['Horário confirmado', 'Lucas · Corte + Barba · 10:00'], f2: ['Novo cliente', 'agendou pelo seu link'], f3: ['Faturamento de hoje', 'R$ 1.290'],
   featH: ['Toda a barbearia', '<span class="g">numa tela só.</span>'],
@@ -40,6 +66,10 @@ const T = EN ? {
   passos: [['Crie a conta da barbearia', 'Escolha o nome e o seu link. Leva poucos minutos.'], ['Cadastre equipe e serviços', 'Convide os barbeiros, defina as permissões e envie suas fotos.'], ['Mande o link aos clientes', 'Eles entram com o Google e agendam sozinhos.']],
   rodape: 'HoraH · agendamento para barbearias e salões', pol: 'Política de Privacidade', ter: 'Termos de Uso', aj: 'Ajuda', perto: 'Barbearias na minha cidade', pertoCurto: 'Perto de mim', dirEy: 'Para clientes', dirT: 'Procurando barbearia ou salão perto de você?', dirS: 'Veja quem agenda pela HoraH na sua cidade e marque seu horário em segundos. Dono de barbearia: a sua aparece aqui de graça.', dirB: 'Ver na minha cidade', entrar: 'Já sou cliente · Entrar'
 };
+// WhatsApp de atendimento da HoraH (só números, com DDI). Vazio = botões escondidos.
+const ZAP = '';
+const IZ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>';
+const linkZap = () => `https://wa.me/${ZAP}?text=${encodeURIComponent(T.zapMsg)}`;
 const ck = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 const fmtv = (pais, v) => (pais === 'US' ? '$' + (Number.isInteger(v) ? v : v.toFixed(2)) : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }));
 const preco = (pais, id) => fmtv(pais, PRECOS[pais][id]);
@@ -69,7 +99,7 @@ export function landing() {
   <div class="wrap land">
     <header class="row" style="justify-content:space-between">
       <a class="wordmark" href="#/">Hora<span>H</span></a>
-      <div class="row" style="gap:8px">${botaoTema()}<a class="btn btn-sm lp-perto" href="#/perto" title="${T.perto}" aria-label="${T.perto}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${T.pertoCurto}</span></a><a class="btn btn-sm" href="#/entrar">${T.entrar}</a></div>
+      <div class="row" style="gap:8px">${botaoTema()}<a class="btn btn-sm" href="#/entrar">${T.entrar}</a></div>
     </header>
 
     <section class="lp-hero" id="lpHero">
@@ -78,6 +108,7 @@ export function landing() {
         <h1 class="lp-h1" id="lpTit">${T.h1.map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</h1>
         <p class="lead">${T.lead}</p>
         <div class="row" style="gap:10px"><a class="btn btn-gold btn-lg lp-shine" href="#/criar" data-ev="cta_click" data-ev-local="topo">${T.cta}</a><a class="btn btn-lg" href="#lpPassos" data-rolar>${T.como}</a></div>
+        <div class="small muted lp-semcartao">${ck} ${T.semCartao}</div>
       </div>
       <div class="lp-stage" id="lpStage" aria-hidden="true">
         <div class="lp-scene" id="lpScene">
@@ -90,11 +121,16 @@ export function landing() {
       </div>
     </section>
 
-    <a class="lp-dir tilt" href="#/perto" data-ev="find_city_click" data-ev-local="faixa">
-      <span class="lp-dir-pin"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
-      <span class="lp-dir-txt"><span class="eyebrow">${T.dirEy}</span><b>${T.dirT}</b><small class="muted">${T.dirS}</small></span>
-      <span class="btn btn-gold lp-dir-btn">${T.dirB} →</span>
-    </a>
+    <section class="lp-medo">
+      <h2 class="lp-h2">${T.medo.join('<br>')}</h2>
+      <p class="lead" style="margin:0">${T.medoSub}</p>
+    </section>
+
+    <section class="lp-video">
+      <div class="lp-vtx"><h2 class="lp-h2">${T.videoH}</h2><p class="lead" style="margin:0">${T.videoSub}</p>
+        <a class="btn btn-gold btn-lg lp-shine" href="#/criar" data-ev="cta_click" data-ev-local="video" style="align-self:flex-start">${T.cta}</a></div>
+      <div class="lp-vph"><video id="lpVid" src="img/video/demo-${L}.mp4" poster="img/video/demo-${L}.jpg" muted loop playsinline preload="metadata" aria-label="${T.videoH}"></video></div>
+    </section>
 
     <section class="stack" style="gap:22px">
       <h2 class="lp-h2">${T.featH.join(' ')}</h2>
@@ -116,8 +152,17 @@ export function landing() {
         ${T.passos.map(([t, d], i) => `<div class="card tilt" style="padding:22px"><div style="font-family:var(--disp);font-size:28px;color:var(--gold)">${i + 1}</div><div style="margin-top:10px;font-size:16px;font-weight:600">${t}</div><div class="small muted" style="margin-top:6px;line-height:1.55">${d}</div></div>`).join('')}
       </div>
     </section>
-    <footer class="small muted" style="text-align:center">${T.rodape} · <a href="politica.html${EN ? '?lang=en' : ''}">${T.pol}</a> · <a href="termos.html${EN ? '?lang=en' : ''}">${T.ter}</a> · <a href="ajuda.html${EN ? '?lang=en' : ''}">${T.aj}</a> · <a href="#/perto">${T.perto}</a></footer>
-  </div>`);
+    <section class="stack" style="gap:18px" id="lpFaq">
+      <h2 class="lp-h2">${T.faqH}</h2>
+      <div class="lp-faq">${T.faq.map(([q, a], i) => `<details class="card" ${i === 0 ? 'open' : ''}><summary>${q}</summary><p class="muted">${a}</p></details>`).join('')}</div>
+    </section>
+    ${ZAP ? `<section class="card lp-zap">
+      <div><div class="lp-ft" style="font-size:22px">${T.zapH}</div><div class="muted" style="margin-top:6px">${T.zapSub}</div></div>
+      <a class="btn btn-lg lp-zapb" href="${linkZap()}" target="_blank" rel="noopener" data-ev="whatsapp_click" data-ev-local="faq">${IZ} ${T.zapB}</a>
+    </section>` : ''}
+    <footer class="small muted" style="text-align:center">${T.rodape} · <a href="politica.html${EN ? '?lang=en' : ''}">${T.pol}</a> · <a href="termos.html${EN ? '?lang=en' : ''}">${T.ter}</a> · <a href="ajuda.html${EN ? '?lang=en' : ''}">${T.aj}</a></footer>
+  </div>
+  ${ZAP ? `<a class="lp-zapf" href="${linkZap()}" target="_blank" rel="noopener" aria-label="${T.zapB}" data-ev="whatsapp_click" data-ev-local="flutuante">${IZ}</a>` : ''}`);
   efeitos();
 }
 
@@ -147,6 +192,12 @@ function efeitos() {
     document.querySelectorAll('.lp-flip').forEach((f, i) => setTimeout(() => { const us = b.dataset.p === 'US'; if (f.classList.contains('us') === us) return; f.classList.toggle('us', us); if (!reduce) { f.classList.remove('gira'); void f.offsetWidth; f.classList.add('gira'); } }, i * 120));
   });
   document.querySelector('[data-rolar]')?.addEventListener('click', (ev) => { ev.preventDefault(); document.getElementById('lpPassos')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
-  limpar = () => { removeEventListener('scroll', onScroll); if (toque) removeEventListener('deviceorientation', onTilt); clearInterval(troca); cancelAnimationFrame(raf); limpar = null; };
+  const vid = document.getElementById('lpVid'); let io = null;
+  if (vid) {
+    if (reduce) vid.controls = true;
+    else if ('IntersectionObserver' in window) { io = new IntersectionObserver(([en]) => { if (en.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }, { threshold: 0.35 }); io.observe(vid); }
+    else vid.play().catch(() => {});
+  }
+  limpar = () => { io?.disconnect(); removeEventListener('scroll', onScroll); if (toque) removeEventListener('deviceorientation', onTilt); clearInterval(troca); cancelAnimationFrame(raf); limpar = null; };
   addEventListener('hashchange', () => limpar && limpar(), { once: true });
 }
