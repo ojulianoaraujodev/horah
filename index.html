@@ -10,16 +10,52 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="horah.css?v=202612141315">
+<link rel="stylesheet" href="horah.css?v=202612141321">
+<style id="splashCss">
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0B0B0C;transition:opacity .45s ease,visibility .45s}
+[data-theme=light] #splash{background:#F5F1EA}
+#splash.sai{opacity:0;visibility:hidden}
+#splash svg{width:132px;height:132px;overflow:visible;transition:transform .5s cubic-bezier(.3,0,.2,1)}
+#splash.sai svg{transform:scale(1.18)}
+#splash .anel{fill:none;stroke:#C9A45C;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:152.7;stroke-dashoffset:152.7;transform:rotate(-90deg);transform-origin:32px 32px;animation:spAnel 1.15s cubic-bezier(.65,0,.35,1) .15s forwards}
+#splash .trilho{fill:none;stroke:#C9A45C;stroke-opacity:.14;stroke-width:2.4}
+#splash .ponta{transform-origin:32px 32px;animation:spGira 1.15s cubic-bezier(.65,0,.35,1) .15s forwards}
+#splash .ponta circle{fill:#C9A45C;filter:drop-shadow(0 0 3px #C9A45C)}
+#splash .ponta{opacity:1}
+#splash .tick{stroke:#C9A45C;stroke-width:1.6;stroke-linecap:round;opacity:0;animation:spTick .3s ease-out forwards}
+#splash .h{fill:#C9A45C;transform-origin:32px 32px;transform:scale(.6);opacity:0;animation:spH .45s cubic-bezier(.3,1.5,.5,1) 1.2s forwards}
+#splash .brilho{fill:none;stroke:#C9A45C;stroke-width:1.2;opacity:0;transform-origin:32px 32px;animation:spBrilho .7s ease-out 1.3s forwards}
+@keyframes spAnel{to{stroke-dashoffset:0}}
+@keyframes spGira{0%{transform:rotate(0)}99%{opacity:1}100%{transform:rotate(360deg);opacity:0}}
+@keyframes spTick{from{opacity:0}to{opacity:.55}}
+@keyframes spH{to{transform:scale(1);opacity:1}}
+@keyframes spBrilho{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+@media (prefers-reduced-motion:reduce){#splash .anel,#splash .ponta,#splash .tick,#splash .h,#splash .brilho{animation-duration:.01s;animation-delay:0s}}
+</style>
 <script>try{var t=localStorage.getItem('horah_tema')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="icon" href="/favicon.ico" sizes="48x48" id="fvIco">
 <link rel="icon" href="/icon-site.svg" type="image/svg+xml" id="fvSvg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" id="fvApple">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 64 64">
+<circle class="trilho" cx="32" cy="32" r="24.3"/>
+<line class="tick" x1="32" y1="11.2" x2="32" y2="13.6" style="animation-delay:.15s"/><line class="tick" x1="52.8" y1="32" x2="50.4" y2="32" style="animation-delay:.47s"/><line class="tick" x1="32" y1="52.8" x2="32" y2="50.4" style="animation-delay:.72s"/><line class="tick" x1="11.2" y1="32" x2="13.6" y2="32" style="animation-delay:.98s"/>
+<circle class="anel" cx="32" cy="32" r="24.3"/>
+<g class="ponta"><circle cx="32" cy="7.7" r="2.3"/></g>
+<g class="h"><rect x="21.6" y="21" width="5.6" height="22.5" rx=".6"/><rect x="36.8" y="21" width="5.6" height="22.5" rx=".6"/><rect x="21.6" y="29.9" width="20.8" height="4.6" rx=".4"/></g>
+<circle class="brilho" cx="32" cy="32" r="24.3"/>
+</svg></div>
+<script>(function(){var s=document.getElementById('splash');var rota=location.hash+location.pathname;
+var cliente=/^#\/b\//.test(location.hash)||(location.pathname.length>1&&!/\.(html)$/.test(location.pathname)&&!/^\/(perto|cidade|buscar)\/?$/.test(location.pathname));
+var visto=false;try{visto=sessionStorage.getItem('horah_splash')==='1';sessionStorage.setItem('horah_splash','1');}catch(e){}
+if(cliente||visto){s.remove();return;}
+var reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+setTimeout(function(){s.classList.add('sai');setTimeout(function(){s.remove();var c=document.getElementById('splashCss');c&&c.remove();},520);},reduz?350:1900);
+})();</script>
 <div id="app" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Ative o JavaScript para usar a HoraH.</noscript>
-<script type="module" src="app.js?v=202612141315"></script>
+<script type="module" src="app.js?v=202612141321"></script>
 </body>
 </html>
