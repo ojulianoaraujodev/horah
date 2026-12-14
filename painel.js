@@ -1,9 +1,9 @@
 import {
   nomePapel, funcaoDe, linkBarbearia, sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais, tr
-} from './lib.js?v=202612131431';
-import { BARB_KEY } from './negocio.js?v=202612131431';
-import { abaRelatorios } from './relatorios.js?v=202612131431';
+} from './lib.js?v=202612141248';
+import { BARB_KEY } from './negocio.js?v=202612141248';
+import { abaRelatorios } from './relatorios.js?v=202612141248';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora
@@ -817,6 +817,19 @@ function perfilPro(m) {
 // =====================================================================
 // PERSONALIZAÇÃO
 // =====================================================================
+// reduz fotos grandes (de celular) antes de enviar: lado maior até `max` px, JPEG
+async function reduzirImagem(file, max = 1800) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    if (k === 1 && file.size < 1.5 * 1024 * 1024) return file;
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.82));
+    return blob ? new File([blob], 'fundo.jpg', { type: 'image/jpeg' }) : file;
+  } catch (_) { return file; }
+}
+
 async function enviarImagem(file) {
   if (!file) return null;
   if (file.size > 5 * 1024 * 1024) throw new Error('A imagem precisa ter até 5 MB.');
@@ -928,6 +941,43 @@ function lerEndereco() {
   return a;
 }
 
+// ---------- Plano de fundo do app dos clientes (fica em barbearias.regras) ----------
+function cartaoFundo(b) {
+  const rg = b.regras || {}, url = rg.fundo_url, esc = Number(rg.fundo_esc ?? 65), onde = rg.fundo_onde || 'todas';
+  return `<div class="card stack" style="gap:12px" id="fundoCard">
+    <div class="row" style="justify-content:space-between;gap:10px"><div><div style="font-weight:600">Plano de fundo do app</div>
+      <div class="small muted">Uma foto do seu espaço atrás das telas do app dos clientes. Fica escurecida para o texto continuar legível.</div></div></div>
+    <div class="fundo-prev" style="--esc:${esc / 100}">${url ? `<img src="${e(url)}" alt="">` : '<div class="stripes"></div>'}
+      <div class="fundo-prev-tx"><div class="small" style="letter-spacing:3px;text-transform:uppercase;opacity:.8">${e(b.nome)}</div><div style="font-weight:700;font-size:20px">Bem-vindo</div></div></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <label class="btn btn-sm ${url ? '' : 'btn-gold'}" style="cursor:pointer">${url ? 'Trocar foto' : 'Escolher foto'}<input type="file" accept="image/*" id="fundoUp" class="sr"></label>
+      ${url ? '<button type="button" class="btn btn-sm btn-ghost" id="fundoTirar">Remover</button>' : ''}
+    </div>
+    ${url ? `<div class="field"><label for="fundoEsc">Escurecer a foto: <b id="fundoEscV">${esc}%</b></label>
+      <input type="range" id="fundoEsc" min="35" max="90" step="5" value="${esc}" style="accent-color:var(--gold)"></div>
+    <div class="field"><label for="fundoOnde">Mostrar em</label><select class="inp" id="fundoOnde">
+      <option value="todas" ${onde === 'todas' ? 'selected' : ''}>Todas as telas do app</option>
+      <option value="entrada" ${onde === 'entrada' ? 'selected' : ''}>Só na tela de entrada</option></select></div>` : ''}
+  </div>`;
+}
+
+function ligarFundo(f) {
+  const salvar = async (mud, msg) => { await salvarBarb({ regras: { ...(P.barb.regras || {}), ...mud } }); if (msg) toast(msg); };
+  const up = f.querySelector('#fundoUp');
+  if (up) up.onchange = async () => {
+    try { toast('Enviando foto…'); const url = await enviarImagem(await reduzirImagem(up.files[0])); await salvar({ fundo_url: url }, 'Plano de fundo atualizado!'); subIdentidade(); } catch (err) { erro(err); }
+  };
+  const tirar = f.querySelector('#fundoTirar');
+  if (tirar) tirar.onclick = async () => { try { const r = { ...(P.barb.regras || {}) }; delete r.fundo_url; await salvarBarb({ regras: r }); toast('Plano de fundo removido.'); subIdentidade(); } catch (err) { erro(err); } };
+  const esc = f.querySelector('#fundoEsc');
+  if (esc) {
+    esc.oninput = () => { f.querySelector('#fundoEscV').textContent = esc.value + '%'; f.querySelector('.fundo-prev').style.setProperty('--esc', esc.value / 100); };
+    esc.onchange = async () => { try { await salvar({ fundo_esc: Number(esc.value) }, 'Ajuste salvo.'); } catch (err) { erro(err); } };
+  }
+  const onde = f.querySelector('#fundoOnde');
+  if (onde) onde.onchange = async () => { try { await salvar({ fundo_onde: onde.value }, 'Ajuste salvo.'); } catch (err) { erro(err); } };
+}
+
 function subIdentidade() {
   const b = P.barb, dono = P.papel === 'dono', cor = (b.cor || '#C9A45C').toUpperCase();
   $('#subtab').innerHTML = `<form id="fIdent" class="step row" style="align-items:flex-start;gap:18px">
@@ -940,6 +990,7 @@ function subIdentidade() {
         <div style="flex:1"><div style="font-weight:600">Logo</div><div class="small muted">Aparece no topo do app dos seus clientes. De preferência quadrada, com fundo transparente.</div></div>
         <div class="stack" style="gap:6px"><label class="btn btn-sm" style="cursor:pointer">Enviar<input type="file" accept="image/*" data-up="logo_url" class="sr"></label>${b.logo_url ? '<button type="button" class="btn btn-sm btn-ghost" data-semlogo>Remover</button>' : ''}</div>
       </div>
+      ${cartaoFundo(b)}
       <div class="card stack" style="gap:12px">
         <div style="font-weight:600">Cor da marca</div>
         <div class="row" style="gap:10px">${CORES_MARCA.map((c) => `<button type="button" class="swatch ${c === cor ? 'on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}
@@ -991,6 +1042,7 @@ function subIdentidade() {
   f.querySelectorAll('[data-up]').forEach((inp) => (inp.onchange = async () => {
     try { toast('Enviando imagem…'); const url = await enviarImagem(inp.files[0]); await salvarBarb({ [inp.dataset.up]: url }); toast('Imagem atualizada!'); subIdentidade(); } catch (err) { erro(err); }
   }));
+  ligarFundo(f);
   const sl = f.querySelector('[data-semlogo]'); if (sl) sl.onclick = async () => { try { await salvarBarb({ logo_url: null }); subIdentidade(); } catch (err) { erro(err); } };
   f.onsubmit = async (ev) => {
     ev.preventDefault();

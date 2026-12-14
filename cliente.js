@@ -1,7 +1,7 @@
 import {
   sb, $, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, CATEGORIAS, botaoTema, figuras, celebrar, aplicarMarca, aplicarTema, temaSalvo, definirPais, telPlaceholder, entrarGoogle, entrarEmail, usuario, sair, nomeDoUsuario, fotoDoUsuario
-} from './lib.js?v=202612131431';
+} from './lib.js?v=202612141248';
 
 const S = {}; // estado da tela do cliente
 // minutos entre os horários oferecidos (configurável em Personalização > Agenda e regras)
@@ -277,7 +277,11 @@ function telaMeus() {
 function render() {
   const telas = { welcome: telaWelcome, email: telaEmail, perfil: telaPerfil, home: telaHome, pro: telaPro, hora: telaHora, ok: telaOk, meus: telaMeus };
   const faixa = S.preview ? `<div class="preview-bar">${IC.lock}<span>Visualização como cliente · nada é salvo</span></div>` : '';
-  mount(`${S.step === 'welcome' ? '' : figuras(8)}${faixa}<div class="phone">${topo()}${telas[S.step]()}</div>`);
+  const rg = S.barb.regras || {};
+  const fundo = rg.fundo_url && (rg.fundo_onde !== 'entrada' || ['welcome', 'email'].includes(S.step));
+  document.body.classList.toggle('com-fundo', !!fundo);
+  const camada = fundo ? `<div class="cli-fundo" style="--esc:${Math.min(0.9, Math.max(0.35, Number(rg.fundo_esc ?? 65) / 100))}"><img src="${e(rg.fundo_url)}" alt=""></div>` : '';
+  mount(`${camada}${S.step === 'welcome' || fundo ? '' : figuras(8)}${faixa}<div class="phone">${topo()}${telas[S.step]()}</div>`);
   if (S.step === 'welcome') tiltStage('stage', 'stageIn');
   if (S.step === 'home') { tiltStage('coverBox', 'cover'); proximoLivre(); cartaoFid(); }
   if (S.step === 'meus') carregarMeus();

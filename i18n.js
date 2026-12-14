@@ -188,6 +188,16 @@ const D = {
 "Concluir atendimento": "Complete appointment",
 "Concluir e agendar": "Finish and book",
 "Concluir e registrar": "Complete and record",
+"Plano de fundo do app": "App background",
+"Uma foto do seu espaço atrás das telas do app dos clientes. Fica escurecida para o texto continuar legível.": "A photo of your space behind your clients' app screens. It's darkened so text stays readable.",
+"Bem-vindo": "Welcome",
+"Mostrar em": "Show on",
+"Todas as telas do app": "Every app screen",
+"Só na tela de entrada": "Only the welcome screen",
+"Plano de fundo atualizado!": "Background updated!",
+"Plano de fundo removido.": "Background removed.",
+"Ajuste salvo.": "Setting saved.",
+
 "Atualizar": "Refresh",
 "Informações atualizadas.": "Information updated.",
 "Buscar as informações mais recentes": "Get the latest information",
@@ -969,6 +979,7 @@ const plural = (n, um, varios) => (Number(n) === 1 ? um : varios);
 // frases com números e nomes no meio
 const DIAS_EN = { Domingo: 'Sunday', Segunda: 'Monday', 'Terça': 'Tuesday', Quarta: 'Wednesday', Quinta: 'Thursday', Sexta: 'Friday', 'Sábado': 'Saturday' };
 const P = [
+  [/^Escurecer a foto: (\d+%)$/, (m) => `Darken photo: ${m[1]}`],
   [/^Atualizado às (\d\d:\d\d)\.(.*)$/, (m) => `Updated at ${m[1]}.${m[2]}`],
   [/^(\d+) (opção|opções) em (.+)$/, (m) => `${m[1]} ${m[1] === '1' ? 'option' : 'options'} in ${m[3]}`],
   [/^Nome da função de (.+) \(ex\.: Esteticista, Maquiadora\):$/, (m) => `Role name for ${m[1]} (e.g.: Esthetician, Makeup artist):`],
