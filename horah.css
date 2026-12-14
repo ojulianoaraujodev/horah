@@ -560,3 +560,5 @@ body.com-fundo .phone .card,body.com-fundo .phone .pro,body.com-fundo .phone .sv
 .lp-som{position:absolute;right:18px;top:18px;border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;background:rgba(11,11,12,.82);color:#F4EFE6;border:1px solid rgba(201,164,92,.5);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lp-som.on{padding:10px 13px}
 @media (max-width:720px){.lp-uso-tx{text-align:center;align-items:center}.lp-uso-sw{align-self:center}}
+.lp-uso-cta{align-self:flex-start}
+@media (max-width:720px){.lp-uso-cta{align-self:center}}

@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612141522';
-import { EN, tr, botaoIdioma } from './i18n.js?v=202612141522';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612141530';
+import { EN, tr, botaoIdioma } from './i18n.js?v=202612141530';
 export { EN, tr };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -121,13 +121,13 @@ export function rotaAtual() {
 
 export async function entrarGoogle() {
   lembrarDestino(rotaAtual());
-  import('./metrica.js?v=202612141522').then((m) => m.evento('login_start', { method: 'google' }));
+  import('./metrica.js?v=202612141530').then((m) => m.evento('login_start', { method: 'google' }));
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: voltaPara() } });
   if (error) erro(error);
 }
 export async function entrarEmail(email) {
   lembrarDestino(rotaAtual());
-  import('./metrica.js?v=202612141522').then((m) => m.evento('login_start', { method: 'email' }));
+  import('./metrica.js?v=202612141530').then((m) => m.evento('login_start', { method: 'email' }));
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: voltaPara() } });
   if (error) { erro(error); return false; }
   return true;
@@ -328,4 +328,4 @@ export function aplicarMarca(hex) {
 }
 export function temaSalvo() { try { return localStorage.getItem(TEMA); } catch (_) { return null; } }
 
-export const VERSAO = '202612141522';
+export const VERSAO = '202612141530';

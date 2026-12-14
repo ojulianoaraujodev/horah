@@ -1,5 +1,5 @@
 // HoraH · Barbearias na minha cidade (diretório público)
-import { sb, e, mount, loading, botaoTema, figuras, aplicarMarca, definirPais, EN, REG, linkBarbearia, iniciais, tr } from './lib.js?v=202612141522';
+import { sb, e, mount, loading, botaoTema, figuras, aplicarMarca, definirPais, EN, REG, linkBarbearia, iniciais, tr } from './lib.js?v=202612141530';
 
 const CHAVE = 'horah_cidade';
 const D = { pais: 'BR', cidades: [], uf: '', cidade: '' };
