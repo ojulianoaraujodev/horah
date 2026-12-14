@@ -356,7 +356,7 @@ dialog{max-height:calc(100vh - 32px);overflow:auto}
 .lp-ico{position:absolute;color:var(--gold);opacity:.2;font-size:44px;transform:translateZ(var(--z,-100px));pointer-events:none}
 .lp-h2{font-family:var(--disp);font-weight:700;font-size:clamp(26px,3.4vw,40px);letter-spacing:-1px;margin:0;line-height:1.15}
 .lp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.lp-feat{padding:24px 20px;min-height:190px}
+.lp-feat{padding:22px 20px}
 .lp-fic{width:44px;height:44px;border-radius:14px;background:var(--goldbg);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:21px;transform:translateZ(30px)}
 .lp-ft{font-family:var(--disp);font-size:17px;margin:18px 0 6px}
 .lp-sw{display:inline-flex;align-self:flex-start;border:1px solid var(--line2);border-radius:999px;padding:4px}
@@ -520,3 +520,16 @@ body.com-fundo .phone .card,body.com-fundo .phone .pro,body.com-fundo .phone .sv
 .lp-zapf{position:fixed;right:18px;bottom:18px;z-index:20;width:58px;height:58px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .2s}
 .lp-zapf:hover{transform:scale(1.08)}
 .lp-zapf svg{width:30px;height:30px}
+/* cards de funções e passos mais compactos no celular */
+@media (max-width:520px){
+  .lp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .lp-feat{padding:14px 14px 16px;border-radius:20px}
+  .lp-fic{width:34px;height:34px;border-radius:11px;font-size:17px}
+  .lp-ft{font-size:15px;margin:10px 0 4px}
+  .lp-feat .small{font-size:12.5px;line-height:1.45!important}
+  #lpPassos .lp-grid{grid-template-columns:1fr!important}
+  #lpPassos .card{padding:14px 16px!important;display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:start}
+  #lpPassos .card>div:first-child{font-size:24px!important;grid-row:span 2;line-height:1.1}
+  #lpPassos .card>div:nth-child(2){margin-top:2px!important}
+  #lpPassos .card>div:nth-child(3){margin-top:4px!important}
+}
