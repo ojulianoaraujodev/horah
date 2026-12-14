@@ -1,9 +1,9 @@
 import {
   nomePapel, funcaoDe, linkBarbearia, sb, $, $$, e, app, mount, loading, toast, erro, money, pad, hhmm, WD, MO, dataLonga, startOfDay, addDays, sameDay, toMin,
   iniciais, mascaraTel, soDigitos, waLink, IC, PERMS, PAPEIS, PLANOS, PRECOS, linkPagar, ehPro, LIMITE_PROFS, usuario, sair, ICONES, CATEGORIAS, CATALOGO, botaoTema, contar, aplicarMarca, CORES_MARCA, definirPais, SIM, dm, telPlaceholder, FUSOS, REG, msgPais, tr
-} from './lib.js?v=202612141327';
-import { BARB_KEY } from './negocio.js?v=202612141327';
-import { abaRelatorios } from './relatorios.js?v=202612141327';
+} from './lib.js?v=202612141522';
+import { BARB_KEY } from './negocio.js?v=202612141522';
+import { abaRelatorios } from './relatorios.js?v=202612141522';
 
 const P = { tab: 'agenda', dia: startOfDay(new Date()), sel: null, busca: '' };
 const ROW = 34; // px por meia hora

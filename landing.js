@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612141327';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612141522';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
@@ -7,6 +7,7 @@ const T = EN ? {
   lead: `Clients book themselves through your link, 24/7, even at 2 a.m. You just open the schedule and cut. Try it free for ${DIAS_TESTE} days.`,
   semCartao: 'No credit card · Cancel anytime',
   medo: ['A client who can’t book with you', '<span class="g">books with your competitor.</span>'], medoSub: 'With your link open 24/7, they book with you, even while you’re cutting.',
+  usoH: 'See it in action', usoSub: 'From the client’s booking to the shop’s register, step by step.', usoTabs: ['Client side', 'Shop side'], usoSom: 'Play with sound', usoDesc: ['Your client opens your link, picks a service, a barber and a time, and gets a confirmation ticket.', 'The owner sees the booking, completes it, records the payment, brings back missing clients and checks the reports.'],
   videoH: 'See HoraH in 15 seconds', videoSub: 'Booking link, team schedule, clients who stopped coming and reports.',
   faqH: 'Frequently asked questions',
   faq: [
@@ -44,6 +45,7 @@ const T = EN ? {
   lead: `Seu cliente marca sozinho pelo seu link, 24 horas por dia, até de madrugada. Você só abre a agenda e corta. Teste ${DIAS_TESTE} dias grátis.`,
   semCartao: 'Sem cartão de crédito · Cancele quando quiser',
   medo: ['Cliente que não consegue marcar', '<span class="g">marca no concorrente.</span>'], medoSub: 'Com o seu link aberto 24 horas, ele marca com você, mesmo enquanto você está atendendo.',
+  usoH: 'Veja na prática', usoSub: 'Do agendamento do cliente ao caixa da barbearia, passo a passo. Narração em inglês com legendas em português.', usoTabs: ['Uso pelo cliente', 'Uso pela barbearia'], usoSom: 'Ouvir com som', usoDesc: ['O cliente abre o seu link, escolhe o serviço, o barbeiro e o horário, e recebe o ticket de confirmação.', 'O dono vê o agendamento, conclui, registra o pagamento, chama clientes sumidos e confere os relatórios.'],
   videoH: 'Veja o HoraH em 15 segundos', videoSub: 'Link de agendamento, agenda da equipe, clientes sumidos e relatórios.',
   faqH: 'Perguntas frequentes',
   faq: [
@@ -142,6 +144,14 @@ export function landing() {
       <div class="lp-vph" style="flex:0 0 auto;width:min(280px,74vw);padding:9px;border-radius:38px;background:linear-gradient(145deg,#2c2c30,#0b0b0c);box-shadow:0 40px 90px rgba(0,0,0,.45),inset 0 0 0 2px #3a3a40"><video id="lpVid" src="img/video/demo-${L}.mp4" poster="img/video/demo-${L}.jpg" width="540" height="960" muted loop playsinline webkit-playsinline preload="metadata" aria-label="${T.videoH}" style="display:block;width:100%;height:auto;border-radius:30px;background:#0B0B0C"></video></div>
     </section>
 
+    <section class="lp-uso" id="lpUso">
+      <div class="lp-uso-tx"><h2 class="lp-h2">${T.usoH}</h2><p class="lead" style="margin:0">${T.usoSub}</p>
+        <div class="lp-sw lp-uso-sw" role="tablist">${T.usoTabs.map((l, i) => `<button role="tab" data-uso="${i}" class="${i ? '' : 'on'}" aria-selected="${!i}">${l}</button>`).join('')}</div>
+        <p class="muted lp-uso-desc" id="lpUsoDesc">${T.usoDesc[0]}</p></div>
+      <div class="lp-uso-v"><video id="lpUsoVid" src="img/video/uso-cliente.mp4" poster="img/video/uso-cliente.jpg" width="540" height="676" muted playsinline webkit-playsinline preload="metadata" style="display:block;width:100%;height:auto;border-radius:24px;background:#0B0B0C"></video>
+        <button class="lp-som" id="lpSom">🔊 ${T.usoSom}</button></div>
+    </section>
+
     <section class="stack" style="gap:22px">
       <h2 class="lp-h2">${T.featH.join(' ')}</h2>
       <div class="lp-grid">${T.feats.map(([ic, t, d]) => `<div class="card tilt lp-feat"><div class="lp-fic">${ic}</div><div class="lp-ft">${t}</div><div class="small muted" style="line-height:1.55">${d}</div></div>`).join('')}</div>
@@ -210,8 +220,23 @@ function efeitos() {
   const zf = document.getElementById('lpZapF'), bot = document.getElementById('lpBot');
   if (zf && bot) {
     const abre = (v) => { bot.hidden = !v; zf.setAttribute('aria-expanded', String(v)); zf.classList.toggle('on', v); };
-    zf.onclick = () => { abre(bot.hidden); if (!bot.hidden) import('./metrica.js?v=202612141327').then((m) => m.evento('whatsapp_bot_open')); };
+    zf.onclick = () => { abre(bot.hidden); if (!bot.hidden) import('./metrica.js?v=202612141522').then((m) => m.evento('whatsapp_bot_open')); };
     bot.addEventListener('click', (ev) => { if (ev.target.closest('[data-bot=x]')) abre(false); else if (ev.target.closest('a')) setTimeout(() => abre(false), 300); });
+  }
+  const uv = document.getElementById('lpUsoVid'), som = document.getElementById('lpSom'); let io2 = null;
+  if (uv) {
+    const SRC = ['uso-cliente', 'uso-barbearia'];
+    document.querySelector('.lp-uso-sw')?.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-uso]'); if (!b) return; const i = Number(b.dataset.uso);
+      document.querySelectorAll('[data-uso]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); });
+      document.getElementById('lpUsoDesc').textContent = T.usoDesc[i];
+      uv.src = `img/video/${SRC[i]}.mp4`; uv.poster = `img/video/${SRC[i]}.jpg`; uv.play().catch(() => {});
+      import('./metrica.js?v=202612141522').then((m) => m.evento('video_uso', { aba: SRC[i] }));
+    });
+    uv.addEventListener('ended', () => { const tabs = [...document.querySelectorAll('[data-uso]')]; const at = tabs.findIndex((x) => x.classList.contains('on')); if (at === 0) tabs[1].click(); });
+    som.onclick = () => { uv.muted = !uv.muted; if (!uv.muted) { uv.currentTime = 0; uv.play().catch(() => {}); } som.classList.toggle('on', !uv.muted); som.textContent = uv.muted ? '🔊 ' + T.usoSom : '🔇'; };
+    if (!reduce && 'IntersectionObserver' in window) { io2 = new IntersectionObserver(([en]) => { if (en.isIntersecting) uv.play().catch(() => {}); else uv.pause(); }, { threshold: 0.4 }); io2.observe(uv); }
+    else uv.controls = true;
   }
   const vid = document.getElementById('lpVid'); let io = null;
   if (vid) {
@@ -219,6 +244,6 @@ function efeitos() {
     else if ('IntersectionObserver' in window) { io = new IntersectionObserver(([en]) => { if (en.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }, { threshold: 0.35 }); io.observe(vid); }
     else vid.play().catch(() => {});
   }
-  limpar = () => { io?.disconnect(); removeEventListener('scroll', onScroll); if (toque) removeEventListener('deviceorientation', onTilt); clearInterval(troca); cancelAnimationFrame(raf); limpar = null; };
+  limpar = () => { io?.disconnect(); io2?.disconnect(); removeEventListener('scroll', onScroll); if (toque) removeEventListener('deviceorientation', onTilt); clearInterval(troca); cancelAnimationFrame(raf); limpar = null; };
   addEventListener('hashchange', () => limpar && limpar(), { once: true });
 }

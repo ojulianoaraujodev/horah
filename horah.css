@@ -550,3 +550,13 @@ body.com-fundo .phone .card,body.com-fundo .phone .pro,body.com-fundo .phone .sv
 .lp-bot-ops{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
 .lp-bot-ops a{display:block;padding:11px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#25D366 55%,var(--line));color:var(--tx);text-decoration:none;font-weight:600;font-size:14px;background:color-mix(in srgb,#25D366 8%,transparent)}
 .lp-bot-ops a:hover{background:color-mix(in srgb,#25D366 18%,transparent)}
+/* vídeos de uso (cliente e barbearia) */
+.lp-uso{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:30px}
+.lp-uso-tx{flex:1 1 320px;display:flex;flex-direction:column;gap:14px}
+.lp-uso-tx .lp-h2{margin:0}
+.lp-uso-sw{align-self:flex-start}
+.lp-uso-desc{margin:0;line-height:1.55;min-height:3em}
+.lp-uso-v{flex:0 0 auto;width:min(380px,88vw);position:relative;padding:8px;border-radius:30px;background:linear-gradient(145deg,#2c2c30,#0b0b0c);box-shadow:0 40px 90px rgba(0,0,0,.45),inset 0 0 0 2px #3a3a40}
+.lp-som{position:absolute;right:18px;top:18px;border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;background:rgba(11,11,12,.82);color:#F4EFE6;border:1px solid rgba(201,164,92,.5);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lp-som.on{padding:10px 13px}
+@media (max-width:720px){.lp-uso-tx{text-align:center;align-items:center}.lp-uso-sw{align-self:center}}

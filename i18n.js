@@ -990,6 +990,7 @@ const P = [
   [/^Anotado em (.+), recebido$/, (m) => `On tab since ${m[1]}, received`],
   [/^Recebido · (.+) no (.+)\.$/, (m) => `Received · ${m[1]} via ${tr(m[2])}.`],
   [/^Concluído · (.+) anotado para pagar depois\.$/, (m) => `Completed · ${m[1]} put on tab.`],
+  [/^(Concluído|Recebido) · (.+) no (Pix|Dinheiro|Crédito|Débito|Outro)\.$/, (m) => `${m[1] === 'Recebido' ? 'Received' : 'Completed'} · ${m[2]} by ${({ Pix: 'Pix', Dinheiro: 'cash', 'Crédito': 'credit', 'Débito': 'debit', Outro: 'other' })[m[3]]}.`],
   [/^(.+) · anotado em (.+)$/, (m) => `${tr(m[1])} · on tab since ${m[2]}`],
   [/^sem agendar há (\d+)\+ dias$/, (m) => `no booking in ${m[1]}+ days`],
   [/^Última visita há (\d+) dias$/, (m) => `Last visit ${m[1]} days ago`],
