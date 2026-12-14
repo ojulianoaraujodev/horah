@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612141303';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612141311';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
@@ -126,10 +126,10 @@ export function landing() {
       <p class="lead" style="margin:0">${T.medoSub}</p>
     </section>
 
-    <section class="lp-video">
-      <div class="lp-vtx"><h2 class="lp-h2">${T.videoH}</h2><p class="lead" style="margin:0">${T.videoSub}</p>
+    <section class="lp-video" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px">
+      <div class="lp-vtx" style="flex:1 1 300px;display:flex;flex-direction:column;gap:14px"><h2 class="lp-h2">${T.videoH}</h2><p class="lead" style="margin:0">${T.videoSub}</p>
         <a class="btn btn-gold btn-lg lp-shine" href="#/criar" data-ev="cta_click" data-ev-local="video" style="align-self:flex-start">${T.cta}</a></div>
-      <div class="lp-vph"><video id="lpVid" src="img/video/demo-${L}.mp4" poster="img/video/demo-${L}.jpg" muted loop playsinline preload="metadata" aria-label="${T.videoH}"></video></div>
+      <div class="lp-vph" style="flex:0 0 auto;width:min(280px,74vw);padding:9px;border-radius:38px;background:linear-gradient(145deg,#2c2c30,#0b0b0c);box-shadow:0 40px 90px rgba(0,0,0,.45),inset 0 0 0 2px #3a3a40"><video id="lpVid" src="img/video/demo-${L}.mp4" poster="img/video/demo-${L}.jpg" width="540" height="960" muted loop playsinline webkit-playsinline preload="metadata" aria-label="${T.videoH}" style="display:block;width:100%;height:auto;border-radius:30px;background:#0B0B0C"></video></div>
     </section>
 
     <section class="stack" style="gap:22px">
