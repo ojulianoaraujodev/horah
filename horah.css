@@ -533,3 +533,20 @@ body.com-fundo .phone .card,body.com-fundo .phone .pro,body.com-fundo .phone .sv
   #lpPassos .card>div:nth-child(2){margin-top:2px!important}
   #lpPassos .card>div:nth-child(3){margin-top:4px!important}
 }
+/* mini atendimento do WhatsApp */
+.lp-zapf{border:0;cursor:pointer}
+.lp-zapf.on{transform:rotate(-8deg) scale(.96)}
+.lp-bot{position:fixed;right:18px;bottom:88px;z-index:21;width:min(330px,calc(100vw - 36px));border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45);animation:botEntra .28s cubic-bezier(.2,1.2,.4,1)}
+.lp-bot[hidden]{display:none}
+@keyframes botEntra{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.lp-bot-top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#075E54;color:#fff}
+.lp-bot-top div{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.lp-bot-top small{opacity:.8;font-size:12px}
+.lp-bot-av{width:34px;height:34px;border-radius:50%;background:#25D366;display:grid;place-items:center}
+.lp-bot-av svg{width:20px;height:20px;color:#fff}
+.lp-bot-x{background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+.lp-bot-msg{margin:14px 14px 10px;padding:12px 14px;border-radius:4px 16px 16px 16px;background:var(--bg);display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45}
+.lp-bot-msg span{color:var(--muted,#9C968B);font-size:13px}
+.lp-bot-ops{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
+.lp-bot-ops a{display:block;padding:11px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#25D366 55%,var(--line));color:var(--tx);text-decoration:none;font-weight:600;font-size:14px;background:color-mix(in srgb,#25D366 8%,transparent)}
+.lp-bot-ops a:hover{background:color-mix(in srgb,#25D366 18%,transparent)}

@@ -1,4 +1,4 @@
-import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612141321';
+import { mount, e, DIAS_TESTE, botaoTema, figuras, aplicarMarca, definirPais, EN, PRECOS } from './lib.js?v=202612141327';
 
 // textos da página inicial nos dois idiomas (a página escolhe pelo idioma do visitante)
 const T = EN ? {
@@ -17,7 +17,12 @@ const T = EN ? {
     ['How many barbers can I have?', 'Up to 10 professionals for the same price. Each extra one is $5 per month.'],
     ['Do my clients need to download an app?', 'No. They open your link, sign in with Google or email and book. It works on any phone.'],
     ['Does it work for salons, nails and spas?', 'Yes. You pick your type of business, and roles and services adapt to it: hairstylist, nail tech, esthetician and more.']],
-  zapH: 'Still have questions?', zapSub: 'Talk to us on WhatsApp. A real person answers.', zapB: 'Chat on WhatsApp', zapMsg: 'Hi! I have a question about HoraH.',
+  zapH: 'Still have questions?', zapSub: 'Talk to us on WhatsApp. A real person answers.', zapB: 'Chat on WhatsApp', zapMsg: 'Hi! I found HoraH on your website and I have a question about the booking system.',
+  bot: { oi: 'Hi! 👋 How can we help?', sub: 'Pick a topic and we’ll continue on WhatsApp.', fechar: 'Close',
+    op: [['Start my free trial', 'Hi! I’d like to try HoraH free for 7 days. Can you help me set up my shop?'],
+      ['Prices and plans', 'Hi! I have a question about HoraH’s prices and plans.'],
+      ['How it works for my shop', 'Hi! I’d like to understand how HoraH works for my barbershop/salon.'],
+      ['Something else', 'Hi! I found HoraH on your website and I have a question.']] },
   cta: `Start ${DIAS_TESTE}-day free trial`, como: 'How it works',
   f1: ['Appointment confirmed', 'Lucas · Haircut + Beard · 10:00'], f2: ['New client', 'booked through your link'], f3: ['Today\'s revenue', '$1,290'],
   featH: ['Run the whole shop', '<span class="g">from one screen.</span>'],
@@ -49,7 +54,12 @@ const T = EN ? {
     ['Quantos barbeiros posso cadastrar?', 'Até 10 profissionais pelo mesmo preço. Cada adicional custa R$ 5 por mês.'],
     ['Meus clientes precisam baixar aplicativo?', 'Não. Eles abrem o seu link, entram com o Google ou com o e-mail e agendam. Funciona em qualquer celular.'],
     ['Serve para salão, manicure e estética?', 'Sim. Você escolhe o tipo do negócio e as funções e serviços se adaptam: cabeleireiro(a), manicure, esteticista e outros.']],
-  zapH: 'Ficou com alguma dúvida?', zapSub: 'Chame a gente no WhatsApp. Quem responde é gente de verdade.', zapB: 'Chamar no WhatsApp', zapMsg: 'Olá! Tenho uma dúvida sobre o HoraH.',
+  zapH: 'Ficou com alguma dúvida?', zapSub: 'Chame a gente no WhatsApp. Quem responde é gente de verdade.', zapB: 'Chamar no WhatsApp', zapMsg: 'Olá! Vim pelo site do HoraH e tenho uma dúvida sobre o sistema de agendamento.',
+  bot: { oi: 'Olá! 👋 Como podemos ajudar?', sub: 'Escolha o assunto e a conversa continua no WhatsApp.', fechar: 'Fechar',
+    op: [['Quero testar grátis', 'Olá! Quero testar o HoraH grátis por 7 dias. Pode me ajudar a configurar a minha barbearia?'],
+      ['Dúvida sobre preços e planos', 'Olá! Tenho uma dúvida sobre os preços e planos do HoraH.'],
+      ['Como funciona na minha barbearia', 'Olá! Quero entender como o HoraH funciona na minha barbearia/salão.'],
+      ['Outra dúvida', 'Olá! Vim pelo site do HoraH e tenho uma dúvida.']] },
   cta: 'Começar teste grátis', como: 'Como funciona',
   f1: ['Horário confirmado', 'Lucas · Corte + Barba · 10:00'], f2: ['Novo cliente', 'agendou pelo seu link'], f3: ['Faturamento de hoje', 'R$ 1.290'],
   featH: ['Toda a barbearia', '<span class="g">numa tela só.</span>'],
@@ -67,9 +77,9 @@ const T = EN ? {
   rodape: 'HoraH · agendamento para barbearias e salões', pol: 'Política de Privacidade', ter: 'Termos de Uso', aj: 'Ajuda', perto: 'Barbearias na minha cidade', pertoCurto: 'Perto de mim', dirEy: 'Para clientes', dirT: 'Procurando barbearia ou salão perto de você?', dirS: 'Veja quem agenda pela HoraH na sua cidade e marque seu horário em segundos. Dono de barbearia: a sua aparece aqui de graça.', dirB: 'Ver na minha cidade', entrar: 'Já sou cliente · Entrar'
 };
 // WhatsApp de atendimento da HoraH (só números, com DDI). Vazio = botões escondidos.
-const ZAP = '';
+const ZAP = '5551991708027';
 const IZ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>';
-const linkZap = () => `https://wa.me/${ZAP}?text=${encodeURIComponent(T.zapMsg)}`;
+const linkZap = (msg = T.zapMsg) => `https://wa.me/${ZAP}?text=${encodeURIComponent(msg)}`;
 const ck = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 const fmtv = (pais, v) => (pais === 'US' ? '$' + (Number.isInteger(v) ? v : v.toFixed(2)) : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }));
 const preco = (pais, id) => fmtv(pais, PRECOS[pais][id]);
@@ -162,7 +172,12 @@ export function landing() {
     </section>` : ''}
     <footer class="small muted" style="text-align:center">${T.rodape} · <a href="politica.html${EN ? '?lang=en' : ''}">${T.pol}</a> · <a href="termos.html${EN ? '?lang=en' : ''}">${T.ter}</a> · <a href="ajuda.html${EN ? '?lang=en' : ''}">${T.aj}</a></footer>
   </div>
-  ${ZAP ? `<a class="lp-zapf" href="${linkZap()}" target="_blank" rel="noopener" aria-label="${T.zapB}" data-ev="whatsapp_click" data-ev-local="flutuante">${IZ}</a>` : ''}`);
+  ${ZAP ? `<div class="lp-bot" id="lpBot" hidden role="dialog" aria-label="${T.zapB}">
+    <div class="lp-bot-top"><span class="lp-bot-av">${IZ}</span><div><b>HoraH</b><small>${EN ? 'Usually replies in minutes' : 'Costuma responder em minutos'}</small></div><button class="lp-bot-x" data-bot="x" aria-label="${T.bot.fechar}">×</button></div>
+    <div class="lp-bot-msg"><b>${T.bot.oi}</b><span>${T.bot.sub}</span></div>
+    <div class="lp-bot-ops">${T.bot.op.map(([l, m], i) => `<a href="${linkZap(m)}" target="_blank" rel="noopener" data-ev="whatsapp_click" data-ev-local="bot_${i + 1}">${l} →</a>`).join('')}</div>
+  </div>
+  <button class="lp-zapf" id="lpZapF" aria-label="${T.zapB}" aria-expanded="false">${IZ}</button>` : ''}`);
   efeitos();
 }
 
@@ -192,6 +207,12 @@ function efeitos() {
     document.querySelectorAll('.lp-flip').forEach((f, i) => setTimeout(() => { const us = b.dataset.p === 'US'; if (f.classList.contains('us') === us) return; f.classList.toggle('us', us); if (!reduce) { f.classList.remove('gira'); void f.offsetWidth; f.classList.add('gira'); } }, i * 120));
   });
   document.querySelector('[data-rolar]')?.addEventListener('click', (ev) => { ev.preventDefault(); document.getElementById('lpPassos')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+  const zf = document.getElementById('lpZapF'), bot = document.getElementById('lpBot');
+  if (zf && bot) {
+    const abre = (v) => { bot.hidden = !v; zf.setAttribute('aria-expanded', String(v)); zf.classList.toggle('on', v); };
+    zf.onclick = () => { abre(bot.hidden); if (!bot.hidden) import('./metrica.js?v=202612141327').then((m) => m.evento('whatsapp_bot_open')); };
+    bot.addEventListener('click', (ev) => { if (ev.target.closest('[data-bot=x]')) abre(false); else if (ev.target.closest('a')) setTimeout(() => abre(false), 300); });
+  }
   const vid = document.getElementById('lpVid'); let io = null;
   if (vid) {
     if (reduce) vid.controls = true;
